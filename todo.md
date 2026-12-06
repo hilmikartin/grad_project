@@ -16,7 +16,7 @@
 **Bitti sayılması için:** Sonuç `teori.md`'de ve jüri sorduğunda arkasındaki teoriyi bir formül ve bir sayıyla anlatabiliyorum.
 
 ### 0.1 Taban: hattı tanı (5–8 Aralık, 2 oturum)
-- [ ] `iz_surme.ipynb` Durak 1–6: tek bir laptop ve bir ısıtıcı kaydı boru hattında adım adım. Her duraktaki ❓ soruyu teori.md'ye bakmadan cevapla, sonra karşılaştır. Alıştırmaları (ex02–ex06) yalnızca takılınan durakta aç.
+- [x] `iz_surme.ipynb` Durak 1–6 (6 Aralık, Projedeki ayrı bir sohbette): tek bir laptop ve bir ısıtıcı kaydı boru hattında adım adım. Her duraktaki ❓ soruyu teori.md'ye bakmadan cevapla, sonra karşılaştır. Alıştırmaları (ex02–ex06) yalnızca takılınan durakta aç.
 - [ ] Durak 7 (boz-gör): tek periyot / filtresiz / akımdan kesme.
 - Yol haritası: `kod haritası.md`. Her oturumun başında o günkü dosyanın kartına bak.
 
