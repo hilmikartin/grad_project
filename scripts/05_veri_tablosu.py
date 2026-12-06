@@ -17,6 +17,10 @@ Eşleme ve dışarıda bırakılanların gerekçesi: src/loader.py → PROJECT_C
   results/05_oznitelikler_6sinif.csv   kayıt başına bir satır (öznitelikler + grup bilgisi)
   results/05_sinif_ozeti.csv           sınıf × veri seti: cihaz/ev ve kayıt sayıları
   results/05_oznitelik_uzayi.png       iki öznitelik düzleminde 6 sınıf
+  results/05_periyotlar.npz            her satırın temsilci periyodu (v, i; 256 örnek).
+                                       Yeni bir öznitelik (rezistif artık, V-I) bütün
+                                       hattı yeniden çalıştırmadan buradan hesaplanır.
+                                       .npz git'e girmez; --yeniden ile üretilir.
 
 Çalıştırma:
     python scripts/05_veri_tablosu.py            (data/ altındaki dosyaları kullanır)
@@ -43,6 +47,7 @@ DATA = ROOT / "data"
 OUT = ROOT / "results"
 OUT.mkdir(exist_ok=True)
 TABLE = OUT / "05_oznitelikler_6sinif.csv"
+CYCLES = OUT / "05_periyotlar.npz"
 
 COLORS = {"rezistif": "#d1495b", "sac_kurutma": "#edae49", "laptop": "#00798c",
           "vantilator": "#30638e", "akkor_ampul": "#8f2d56", "supurge": "#5b8e7d"}
@@ -53,20 +58,21 @@ MARKERS = {"PLAID": "o", "WHITED": "s", "COOLL": "^"}
 # 1. Bir kaydı işle
 # ---------------------------------------------------------------------------
 def process_one(job):
-    """job = (veri seti, proje sınıfı, Record). Bir satır döndürür, işlenemezse None."""
+    """job = (veri seti, proje sınıfı, Record). (satır, v_cycle, i_cycle) döndürür."""
     dataset, label, r = job
     try:
         p = pp.process_record(r.v, r.i, r.fs, r.f_grid)
     except ValueError as e:                      # sıfır geçiş bulunamadı vb.
-        return {"dataset": dataset, "label": label, "orig_label": r.label,
-                "group": f"{dataset}/{r.location}", "rid": r.rid, "hata": str(e)}
-    return {"dataset": dataset, "label": label, "orig_label": r.label,
+        nan = np.full(256, np.nan)
+        return ({"dataset": dataset, "label": label, "orig_label": r.label,
+                 "group": f"{dataset}/{r.location}", "rid": r.rid, "hata": str(e)}, nan, nan)
+    return ({"dataset": dataset, "label": label, "orig_label": r.label,
             "group": f"{dataset}/{r.location}", "rid": r.rid,
             "region": getattr(r, "region", "ABD" if dataset == "PLAID" else "FR"),
             "f_grid": r.f_grid, "delay_ms": getattr(r, "delay_ms", np.nan),
             "steady_ok": p.steady_ok, "f_est": p.f_est,
             **ft.feature_vector(p.v_cycle, p.i_cycle),
-            **ft.transient_features(p.I, p.steady, p.f_est)}
+            **ft.transient_features(p.I, p.steady, p.f_est)}, p.v_cycle, p.i_cycle)
 
 
 def jobs():
@@ -89,17 +95,22 @@ def jobs():
 
 
 def build_table(rebuild=False):
-    if TABLE.exists() and not rebuild:
+    if TABLE.exists() and CYCLES.exists() and not rebuild:
         return pd.read_csv(TABLE)
-    rows = []
+    rows, vs, is_ = [], [], []
     with Pool(2) as pool:
-        for k, row in enumerate(pool.imap(process_one, jobs(), chunksize=2)):
+        for k, (row, vc, ic) in enumerate(pool.imap(process_one, jobs(), chunksize=2)):
             rows.append(row)
+            vs.append(vc)
+            is_.append(ic)
             if (k + 1) % 100 == 0:
                 print(f"  {k + 1} kayıt işlendi", flush=True)
     df = pd.DataFrame(rows)
     df.to_csv(TABLE, index=False)
+    np.savez_compressed(CYCLES, v=np.array(vs), i=np.array(is_),
+                        dataset=df.dataset.to_numpy(), rid=df.rid.to_numpy())
     return df
+
 
 
 # ---------------------------------------------------------------------------

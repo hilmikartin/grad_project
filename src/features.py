@@ -153,3 +153,83 @@ def feature_vector(v_cycle: np.ndarray, i_cycle: np.ndarray) -> dict:
         out[f"h{h}_faz_sin"] = float(np.sin(rel))
     out.update({k: pq[k] for k in ABSOLUTE})
     return out
+
+
+# ---------------------------------------------------------------------------
+# Rezistif artık (D-10): akımın, gerilimin ölçeklenmiş kopyasından ne kadar saptığı
+# ---------------------------------------------------------------------------
+"""
+Fikir: Saf bir dirençte akım her an gerilimle orantılıdır, i[n] = g·v[n]. Bir
+periyodun 256 noktasına en küçük kareler ile tek bir g oturtulursa
+
+    ĝ = Σ v·i / Σ v²            (i vektörünün v doğrultusuna izdüşümü)
+    r = i − ĝ·v                 (artık: v'ye dik kalan kısım)
+    ρ = ‖r‖ / ‖i‖               (akımın "dirençle açıklanamayan" payı)
+
+Kettle'da ρ ≈ 0 beklenir. Saç kurutma makinesinde ısıtıcıya ek olarak küçük bir
+fan motoru var (çoğu modelde köprü diyotla beslenen DC motor). Motorun doğrusal
+olmayan akımı r'de kalmalı.
+
+İnce nokta, faz: Gerilim ve akım kanalları arasında küçük bir zaman kayması varsa
+(sensör, filtre ya da veri setinin kendi ölçüm zinciri) saf bir direnç bile artık
+bırakır: δ derecelik kayma ρ ≈ sin δ demek (1° → %1.7), yani aradığımız motor izi
+kadar. Bu yüzden ikinci bir model daha oturtuluyor:
+
+    i ≈ a·v + b·v_q             v_q: v'nin 90° kaydırılmışı (Hilbert dönüşümü)
+
+Bu model "direnç + doğrusal reaktif yük + faz kayması" olan her şeyi açıklar.
+Geriye kalan ρ_lin yalnızca doğrusal olmayan kısmı, yani gerilimin şeklini takip
+etmeyen akımı ölçer. Gerilimin kendi bozulması (şebeke harmonikleri) da otomatik
+olarak dışarıda kalır: rezistif yük o bozulmayı aynen taşıdığı için a·v onu açıklar.
+THD'ye göre avantajı bu: THD şebekeye bağlı (D-07), ρ_lin bağlı değil.
+"""
+
+RESIDUAL = ["artik_rho", "artik_rho_lin", "artik_h2", "artik_h3", "artik_h5",
+            "artik_cift", "artik_yuksek"]
+
+
+def quadrature(x: np.ndarray) -> np.ndarray:
+    """Periyodik bir periyodun 90° kaydırılmış hâli (her harmoniğin fazı −90°)."""
+    X = np.fft.rfft(x - x.mean())
+    X[0] = 0
+    return np.fft.irfft(-1j * X, n=len(x))
+
+
+def resistive_residual(v_cycle: np.ndarray, i_cycle: np.ndarray,
+                       n_harm: int = config.N_HARMONICS) -> dict:
+    """
+    Dönüş:
+      artik_rho      saf direnç modelinden artık / ‖i‖
+      artik_rho_lin  direnç + doğrusal reaktif (faz dahil) modelden artık / ‖i‖
+      artik_faz      doğrusal modelin eşdeğer faz kayması [derece] (yalnızca tanı için,
+                     öznitelik setine girmez: veri setinin ölçüm faz hatasını da içerir)
+      artik_h2/h3/h5 doğrusal artığın 2., 3., 5. harmoniği / akımın temel genliği
+      artik_cift     artığın çift harmonikleri (2, 4, …) toplamı / temel
+      artik_yuksek   artığın 8.–15. harmonikleri toplamı / temel
+    """
+    v = v_cycle - v_cycle.mean()
+    i = i_cycle - i_cycle.mean()
+    ni = np.linalg.norm(i)
+    if ni == 0 or np.linalg.norm(v) == 0:
+        return {k: np.nan for k in RESIDUAL + ["artik_faz"]}
+
+    g = (v @ i) / (v @ v)
+    r1 = i - g * v
+    A = np.column_stack([v, quadrature(v)])
+    coef, *_ = np.linalg.lstsq(A, i, rcond=None)
+    r2 = i - A @ coef
+
+    amp_i, _ = harmonic_spectrum(i, n_harm)
+    amp_r, _ = harmonic_spectrum(r2, n_harm)
+    i1 = amp_i[0] if amp_i[0] > 0 else np.nan
+    h = np.arange(1, n_harm + 1)
+    return {
+        "artik_rho": float(np.linalg.norm(r1) / ni),
+        "artik_rho_lin": float(np.linalg.norm(r2) / ni),
+        "artik_faz": float(np.degrees(np.arctan2(coef[1], coef[0]))),
+        "artik_h2": float(amp_r[1] / i1),
+        "artik_h3": float(amp_r[2] / i1),
+        "artik_h5": float(amp_r[4] / i1),
+        "artik_cift": float(np.sqrt(np.sum(amp_r[h % 2 == 0] ** 2)) / i1),
+        "artik_yuksek": float(np.sqrt(np.sum(amp_r[h >= 8] ** 2)) / i1),
+    }

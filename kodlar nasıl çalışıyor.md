@@ -262,6 +262,17 @@ Her periyodun RMS'i kararlı RMS'e bölünüyor (yani kararlı durum = 1.0). Aç
 ### `feature_vector(v_cycle, i_cycle)`
 Yukarıdakileri tek sözlükte topluyor: SCALE_FREE + ABSOLUTE. Açılış öznitelikleri ayrı fonksiyondan geliyor çünkü temsilci periyot değil tüm periyotlar (`I`) gerekiyor.
 
+### `resistive_residual(v_cycle, i_cycle)` — rezistif artık (D-10)
+
+Akımın "gerilimle açıklanamayan" payını ölçüyor. İki model oturtuluyor:
+
+1. **Saf direnç:** ĝ = Σv·i / Σv² (i'nin v üzerine izdüşümü), artık r₁ = i − ĝ·v.
+2. **Direnç + doğrusal reaktif (faz dahil):** `np.linalg.lstsq` ile i ≈ a·v + b·v₉₀, artık r₂. `quadrature(v)`, v'nin 90° kaydırılmış hâlini FFT ile üretiyor: her harmoniğin katsayısı −j ile çarpılıp geri çevriliyor (Hilbert dönüşümü). sin → −cos olduğu kodda test edildi.
+
+Önce iki sinyalin de ortalaması çıkarılıyor (DC). Dönüş: `artik_rho` (‖r₁‖/‖i‖), `artik_rho_lin` (‖r₂‖/‖i‖), `artik_faz` (atan2(b, a), derece; yalnızca tanı), r₂'nin 2., 3., 5. harmonikleri, çift harmonikleri ve 8–15. harmonikleri (hepsi akımın temel genliğine oranla). Liste `RESIDUAL` (artik_faz hariç 7 öznitelik).
+
+**Sayıyla:** Saf dirençte 1° faz kayması `artik_rho`'yu 0.0175 yapıyor (= sin 1°), `artik_rho_lin` 0.0009'da kalıyor.
+
 ---
 
 ## 7. `scripts/01_onisleme.py` — ön işlemeyi görmek
@@ -448,7 +459,7 @@ Log'dan: açılış öznitelikleriyle 4 saç kurutmadan 3'ü 20/20 doğru, Hair_
 
 **Dikkat (grup):** PLAID'de grup = ev. Bir evde birden fazla sınıftan cihaz olabildiği için tablodaki "sınıf × grup" çiftleri 177, ama farklı grup sayısı 96. Cihaz bazlı bölmede bir ev bütünüyle ya eğitimde ya testte; bu da LOHO (leave-one-house-out) demek.
 
-**Çıktılar:** `05_oznitelikler_6sinif.csv` (önbellek ve train.py'nin girdisi), `05_sinif_ozeti.csv`, `05_oznitelik_uzayi.png`, `05_log.txt`.
+**Çıktılar:** `05_oznitelikler_6sinif.csv` (önbellek ve train.py'nin girdisi), `05_periyotlar.npz` (her satırın 256 noktalık temsilci gerilim ve akım periyodu; yeni bir öznitelik bütün hattı yeniden çalıştırmadan buradan hesaplanır, git'e girmez), `05_sinif_ozeti.csv`, `05_oznitelik_uzayi.png`, `05_log.txt`.
 
 ---
 
@@ -475,11 +486,33 @@ Log'dan: açılış öznitelikleriyle 4 saç kurutmadan 3'ü 20/20 doğru, Hair_
 
 **Çıktılar:** `06_temel_ozet.csv` (ayar başına ortalama/std/sınıf F1), `06_temel_seed.csv` (her seed'in ham sonucu), `06_temel_f1.png`, `06_temel_karisiklik.png`, `06_log.txt`.
 
+**Sonradan eklenenler (D-10):**
+- `load_table(with_cycles=False)`: 05'in tablosunu okur, hatalı satırları atar. `with_cycles=True` ile `(df, V, I)` döndürür; V ve I temsilci periyotlar (satır × 256), `05_periyotlar.npz`'den. npz'nin tabloyla aynı sırada olduğu (veri seti + rid) kontrol ediliyor; değilse hata veriyor.
+- `add_fine_labels(df)`: `label_ince` sütunu. Şimdilik yalnızca saç kurutmanın düşük kademesi (h2/h1 > 0.3 → `sac_kurutma_dusuk`).
+- `evaluate(..., fine=True)`: model ince etiketle eğitilir, tahminler `coarse_of` ile ana sınıfa çevrilip ana sınıflarla puanlanır. Sonuç `fine=False` ile birebir karşılaştırılabilir.
+
 **Sonraki deneyler bunu nasıl kullanacak:** Yeni öznitelik tabloya sütun olarak eklenir, `evaluate(df, eski_sütunlar + yeni_sütunlar)` çağrılır, sonuç T-01'deki 0.900 ± 0.018 ile karşılaştırılır.
 
 ---
 
-## 13. Çalıştırma sırası ve bağımlılıklar
+## 13. `scripts/07_rezistif_artik.py` — kettle ile saç kurutma (D-10)
+
+**Soru:** Saç kurutmanın fan motoru, akımın gerilimle açıklanamayan kısmında (artık) görünüyor mu? Görünüyorsa kettle/saç kurutma ayrımı güçlenir mi?
+
+**Çalıştırma:** `python scripts/07_rezistif_artik.py` (05'ten sonra, `05_periyotlar.npz` gerekli; ~5 dakika).
+
+**Adımlar:**
+1. `residual_table()`: `train.load_table(with_cycles=True)` ile tablo ve periyotlar, her satıra `resistive_residual`, sonra `add_fine_labels`. `07_artik_oznitelikler.csv`'ye yazılıyor.
+2. `diagnose()`: rezistif kayıtlarda iki artığın medyanı ve eşdeğer faz kayması, veri seti bazında. Burada PLAID ve WHITED'ın ~4°'lik ölçüm faz hatası ortaya çıktı.
+3. `plot_distributions()`: solda kettle ve yüksek kademe saç kurutmanın `artik_rho_lin` dağılımı (log), sağda rezistif yüklerin faz kayması.
+4. `evaluate_sets()`: ikili problem (yalnız rezistif ve saç kurutma) ve 6 sınıf için `train.evaluate` ile öznitelik seti karşılaştırması, 10 seed.
+5. `plot_pair()`: ikili sonuçlar, eylem-plani 3.5'teki karar kapısı bantlarıyla.
+
+**Çıktılar:** `07_artik_oznitelikler.csv`, `07_sonuclar.csv`, `07_artik_dagilim.png`, `07_ikili_f1.png`, `07_log.txt`. Isınma işinin (ince etiket) sonucu: `07_ince_etiket.csv`.
+
+---
+
+## 14. Çalıştırma sırası ve bağımlılıklar
 
 ```
 pip install -r requirements.txt       (+ COOLL için ffmpeg kurulu olmalı)
@@ -491,6 +524,7 @@ python scripts/03_aktarim_deneyi.py  data/6170897.zip data/whited_ana_kayitlar.z
 python scripts/04_cooll_deneyi.py                                 # 03'ten sonra; COOLL'u data/ altında bulur
 python scripts/05_veri_tablosu.py                                 # 6 sınıflı tablo (PLAID + WHITED + COOLL)
 python -m src.train                                               # 05'ten sonra; temel çizgi (T-01)
+python scripts/07_rezistif_artik.py                               # 05'ten sonra; D-10
 ```
 
 Komutlar `sinyal işleme` klasörünün içinden çalıştırılmalı. Scriptler `src`'yi bulmak için kendi konumlarından bir üst klasörü Python yoluna ekliyor.
@@ -503,6 +537,7 @@ Komutlar `sinyal işleme` klasörünün içinden çalıştırılmalı. Scriptler
 | `results/03_oznitelikler.csv` | 03 | `preprocess.py` veya `features.py` değişirse |
 | `results/04_cooll_oznitelikler.csv` | 04 | Aynı şekilde |
 | `results/05_oznitelikler_6sinif.csv` | 05 | Aynı şekilde; ayrıca `loader.py`'deki sınıf eşlemesi değişirse |
+| `results/05_periyotlar.npz` | 05 | Tabloyla birlikte; ikisi hep birlikte üretilir (`--yeniden`) |
 
 **Script ↔ modül bağımlılığı:**
 
@@ -515,10 +550,11 @@ Komutlar `sinyal işleme` klasörünün içinden çalıştırılmalı. Scriptler
 | 04 | | COOLL (+ 03'ün CSV'si) | ✓ | ✓ |
 | 05 | | PLAID + WHITED + COOLL | ✓ | ✓ |
 | `src.train` | | sınıf listesi | | öznitelik setleri (+ 05'in CSV'si) |
+| 07 | | | | `resistive_residual` (+ 05'in CSV ve npz'si, `train`) |
 
 ---
 
-## 14. Sözlük
+## 15. Sözlük
 
 | Terim | Anlamı |
 |---|---|
@@ -539,3 +575,6 @@ Komutlar `sinyal işleme` klasörünün içinden çalıştırılmalı. Scriptler
 | Standart hata (sh) | Ortalamanın belirsizliği: std / √n. 10 seed'le std'nin ~üçte biri |
 | StratifiedGroupKFold | Grupları bölmeden, sınıf oranlarını koruyarak 5 kat oluşturan bölücü |
 | Temel çizgi | Sonraki deneylerin karşılaştırılacağı referans sonuç (T-01: 0.900 ± 0.018) |
+| En küçük kareler | Bir modelin parametresini, artıkların kareleri toplamı en küçük olacak şekilde seçmek. Tek parametrede ĝ = Σvi / Σv²: i'nin v üzerine izdüşümü |
+| Artık (residual) | Ölçülen − modelin açıkladığı. Rezistif artık: akımın gerilimle açıklanamayan kısmı |
+| Hilbert / 90° kaydırma | Her harmoniği çeyrek periyot kaydırmak. v ile v₉₀ birlikte her faz kaymasını temsil edebilir |

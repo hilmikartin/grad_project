@@ -960,6 +960,85 @@ Denediğimiz her şey, olumsuz sonuç verse bile buraya yazılıyor. Amaç, rapo
   - Hiperparametreler ayarlanmadı (300 ağaç, varsayılanlar). Ayar yapılırsa iç içe çapraz doğrulama gerekir, yoksa test verisi ayara sızar.
 - **Dosyalar:** `src/train.py` (`evaluate()`, `summarize()`, `python -m src.train`); `results/06_temel_ozet.csv`, `06_temel_seed.csv`, `06_temel_f1.png`, `06_temel_karisiklik.png`, `06_log.txt`
 
+### D-10 · Kettle ile saç kurutma: kademe etiketi ve rezistif artık
+
+- **Basitçe:** İki fikri denedik. (1) Saç kurutmanın düşük kademesini ayrı öğretmek: hiçbir şey değiştirmedi, çünkü düşük kademe zaten %100 doğru tanınıyordu. (2) Saç kurutmanın fan motorunu, akımın "gerilimle açıklanamayan" kısmında aramak: motor izi ölçüm gürültüsünün altında kaldı, hipotez doğrulanmadı. Ayrımda küçük bir katkı var (ikili F1 0.83 → 0.84, anlamlı değil). Beklenmedik ve değerli bir bulgu da çıktı: PLAID ile WHITED'ın ölçüm zincirinde **~4°'lik bir faz hatası** var. Bizim donanımda da benzeri olacak, kalibrasyon bu yüzden şart.
+- **Tarih:** 6 Aralık 2026
+- **Soru:** T-01'deki en zayıf halka (rezistif F1 0.69; kettle'ların %36'sı saç kurutma sanılıyor) güçlendirilebilir mi?
+
+**Bölüm A · Isınma: saç kurutmanın düşük kademesi ayrı etiket (iş I)**
+- **Yöntem:** 2. harmonik / temel > 0.3 olan saç kurutma kayıtları `sac_kurutma_dusuk` diye etiketlendi. Dağılım çift tepeli, eşik keyfi değil: 0.2–0.4 arasında hiç kayıt yok. Sonuç 34 kayıt, hepsi PLAID'den, 7 evden; bu 7 evin bütün kayıtları düşük kademe. Model ince etiketle eğitildi, tahminler ana sınıfa geri çevrilip puanlandı (`train.evaluate(..., fine=True)`).
+- **Sonuç:** Makro F1 0.900 → 0.898 (RF, hepsi, 10 seed), yani **fark yok**. Doğrusal bir modelle (LDA) de fark yok (0.828 → 0.828).
+- **Neden:** Düşük kademe kayıtlarının **hepsi** zaten doğru tanınıyor (3 seed'de %100). 2. harmoniği o kadar belirgin ki (h2/h1 ≈ 0.45) karıştırılacak başka bir şey yok. Hatanın tamamı yüksek kademe ile kettle arasında. Karar ağaçları zaten bir sınıfın içindeki farklı "adacıkları" ayrı ayrı öğrenebiliyor.
+- **Karar:** `fine` seçeneği kodda kalıyor (kendi verimizde kademeler önemli olabilir), varsayılan değil. recommendations madde 7 bu sonuçla güncellendi.
+
+**Bölüm B · Rezistif artık**
+
+> **Sezgi: En küçük kareler bir izdüşümdür.** Bir periyodun 256 gerilim değerini 256 boyutlu uzayda bir ok (v) gibi, akımı da başka bir ok (i) gibi düşün. Kettle'da i, v ile aynı doğrultuda: i = g·v. En iyi g, i'nin v üzerine düşürdüğü **gölge**: ĝ = (v·i)/(v·v) = Σvi/Σv². Gölgeden geriye kalan r = i − ĝv, v'ye **dik** olan kısım. Yani "akımın gerilimle açıklanamayan payı" geometrik olarak bir dik bileşen. ρ = ‖r‖/‖i‖ bu dik bileşenin, akımın tamamına oranı. Kettle'da sıfır olmalı.
+
+> **Sezgi: Faz hatası neden artık bırakır?** Akım gerilime göre δ kadar kaymışsa akım oku v'den δ açısıyla ayrılır. Dik bileşen ‖i‖·sin δ olur. 1° → ρ = 0.017, 4° → 0.07. Aradığımız motor izi %1–3 civarında, yani 1°'lik ölçüm hatası bile izi gömer. Çözüm: v'nin yanına 90° kaydırılmış bir kopyasını (v₉₀) da açıklayıcı olarak koymak: i ≈ a·v + b·v₉₀. Bu model faz kaymasını ve doğrusal her şeyi yutar. Geriye yalnızca gerilimin şeklini takip etmeyen (doğrusal olmayan) akım kalır: ρ_lin.
+
+- **Yöntem:** Her kaydın temsilci periyodundan (`05_periyotlar.npz`) `features.resistive_residual()`:
+  - `artik_rho`: saf direnç modelinin artığı.
+  - `artik_rho_lin`: faz düzeltmeli modelin artığı.
+  - Faz düzeltmeli artığın 2., 3., 5. harmonikleri, çift harmonikleri ve 8–15. harmonikleri (akımın temel genliğine oranla).
+  - `artik_faz`: eşdeğer faz kayması. Yalnızca tanı için; modele girmiyor.
+
+  **Sentetik doğrulama:** 1°'lik gecikmede ρ = 0.0175 (sin 1° = 0.01745), ρ_lin = 0.0009. Akımın %3'ü kadar doğrultuculu bir motor akımında ρ = ρ_lin = 0.011, yani faz düzeltmesi motor izini silmiyor.
+
+  **Değerlendirme:** İkili problem (rezistif ↔ saç kurutma; 430 kayıt, 54 grup) ve 6 sınıf; cihaz bazlı, 10 seed, RF.
+- **Sonuç 1 · Veri setlerinin faz hatası** (rezistif yüklerde, saf dirençte 0° olmalı):
+
+| | Faz (medyan) | Artık, faz düzeltmesiz | Artık, faz düzeltmeli |
+| --- | --- | --- | --- |
+| PLAID ısıtıcı | **−4.0°** | 0.086 | 0.011 |
+| WHITED kettle | **−4.2°** | 0.074 | 0.011 |
+| COOLL saç kurutma / akkor lamba | **+0.3° / 0.0°** | — | 0.008 |
+
+  PLAID ve WHITED'da akım gerilimden ~4° **önde** görünüyor. Bir kettle için fiziksel olarak anlamsız; bu, ölçüm zincirinin hatası. Gerilim tarafındaki trafo ya da bölücü gerilimi biraz geç ölçüyor olabilir (doğrulanmadı). Faz düzeltmesiz artığın neredeyse tamamı bu hata: sin 4.2° = 0.073. COOLL'un ölçüm zinciri ise fazda doğru. Üç PLAID ısıtıcı kaydı +11°'de: triyaklı güç ayarı (Bölüm 4.3).
+- **Sonuç 2 · Motor izi:** Faz düzeltmeli artık (medyan):
+
+| | Kettle | Saç kurutma (yüksek kademe) |
+| --- | --- | --- |
+| PLAID | 0.011 | 0.016 |
+| WHITED | 0.011 | 0.008 |
+| COOLL | — | 0.008 |
+
+  Saç kurutmalar kettle'lardan **ayrışmıyor**. WHITED ve COOLL'da saç kurutmanın artığı kettle'ınkinden bile küçük. Kettle'larda ~%1'lik bir taban var, motorun izi bu tabanın altında kalıyor. Bu taban ölçüm zincirinin kendi doğrusalsızlığı ve gürültüsü olabilir. Bazı cihazlarda artık 0.03–0.06'ya çıkıyor (`07_artik_dagilim.png`), ama bu sınıfa değil cihaza bağlı.
+
+  ![Artık dağılımı ve faz hatası](results/07_artik_dagilim.png)
+
+- **Sonuç 3 · Sınıflandırma** (makro F1, 10 seed):
+
+| Öznitelik seti | İkili (kettle ↔ saç kurutma) | Rezistif F1 |
+| --- | --- | --- |
+| ölçeksiz | 0.737 ± 0.031 | 0.60 |
+| ölçeksiz + artık | 0.782 ± 0.033 | 0.67 |
+| ölçeksiz + açılış | 0.825 ± 0.035 | 0.74 |
+| ölçeksiz + açılış + artık | **0.839 ± 0.031** | 0.76 |
+| yalnız artık (7 öznitelik) | 0.793 ± 0.036 | 0.71 |
+
+  6 sınıfta: T-01 0.900 ± 0.018 → hepsi + artık 0.908 ± 0.018 (rezistif 0.69 → 0.72).
+
+  ![İkili sonuç](results/07_ikili_f1.png)
+
+  **Hangi fark gerçek?** İkilide standart hata ~0.011, eşik (T-01'deki kural) ~0.03. Bu ölçüyle:
+  - ölçeksiz → + artık: +0.045. Eşiğin biraz üstünde, **zayıf ama gerçek**.
+  - + açılış → + açılış + artık: +0.014. **Anlamlı değil.**
+  - 6 sınıfta +0.008. Eşik 0.017, **anlamlı değil**.
+- **Yorum:**
+  1. **Motor hipotezi doğrulanmadı.** Fan motorunun akımı bu veri setlerinde ölçüm tabanının (~%1) altında. Artığın küçük katkısı ρ'nin kendisinden değil, artığın yüksek harmoniklerindeki küçük farklardan geliyor.
+  2. **"Yalnız artık" (7 öznitelik), 25 öznitelikli ölçeksiz setten iyi (0.79'a karşı 0.74).** Muhtemel sebep: artık, gerilimin kendi bozulmasını dışarıda bırakıyor. THD ve harmonik oranları ise şebekeye bağlı, yani ülkeden ülkeye değişiyor (D-07). Bu bir hipotez, ayrıca sınanmadı.
+  3. **Asıl değerli bulgu faz hatası.** İki büyük açık veri setinde 4°'lik sistematik bir hata var. `cos_phi1` ve `q1` öznitelikleri bu hatayı taşıyor: rezistif bir yükte Q1 sıfır yerine negatif çıkıyor (Q1/P medyanı PLAID'de −0.071, WHITED'da −0.074; tan 4° = 0.070). Bu, modelin veri setini "tanımasına" yol açabilecek bir iz. Bizim ZMPT modülü de bir trafo ve op-amp katı içeriyor; benzer bir faz hatası beklemeliyiz.
+- **Karar:**
+  - **Karar kapısı (eylem-plani 3.5):** İkili F1 en iyi 0.84, yani 0.75–0.90 bandında. Kettle ve saç kurutma için **hiyerarşik çıktı** planlanıyor: önce "rezistif ısıtıcı", sonra güven skoruyla alt tahmin ("muhtemelen kettle, %72"). Son karar kendi verimizle (sınıf başına en az 3 cihaz) verilecek.
+  - **Artık öznitelikleri varsayılan sete eklenmiyor:** katkıları anlamlı değil. `features.RESIDUAL` olarak kodda duruyor.
+  - **Kalibrasyon (iş H) için zorunlu adım:** Kettle ile faz kalibrasyonu. Hedef: kettle'ın eşdeğer fazı 0° ± 0.3° (`artik_faz` bunu ölçmek için hazır bir araç). recommendations madde 3 bu bulguyla güncellendi.
+  - **Yeni fikir (sınanmadı):** Açık veri setlerinde veri seti başına faz düzeltmesi (PLAID ve WHITED'a +4°). Hem öznitelikleri bizim kalibre edilmiş donanıma benzetir hem de veri seti izini siler. todo'ya eklendi.
+- **Ek gözlem (faz hatasının türü):** Bir WHITED kettle'ının akımı FFT ile tam 4.2° geciktirilince (her harmonik h × 4.2°, yani sabit bir zaman gecikmesi) saf direnç artığı 0.0745 → 0.0168'e iniyor, ama faz düzeltmeli artık 0.0109 → 0.0168'e **çıkıyor**. Yani ölçüm hatası harmoniklerde basit bir zaman gecikmesi gibi değil, frekanstan bağımsız bir faz kayması gibi davranıyor. Tek bir gecikme düzeltmesi yetmiyor; kalibrasyonda (iş H) **harmonik başına** faz düzeltmesi planı bu yüzden doğru.
+- **Kısıtlar:** Artık tabanının (~%1) kaynağı belirlenmedi. Tek bir 90° bileşen, harmonik başına farklı faz kaymasını (sabit zaman gecikmesi) tam yakalamıyor; tahmini etkisi ~0.003, tabanın yanında küçük. Saç kurutma motor devreleri markaya göre değişiyor (bazılarında AC motor; onun akımı doğrusal olduğu için artıkta görünmez).
+- **Dosyalar:** `src/features.py` → `resistive_residual()`, `quadrature()`, `RESIDUAL`; `src/train.py` → `add_fine_labels()`, `evaluate(fine=...)`, `load_table()`; `scripts/05_veri_tablosu.py` (artık `05_periyotlar.npz` da yazıyor); `scripts/07_rezistif_artik.py`; `results/07_ince_etiket.csv`, `07_artik_oznitelikler.csv`, `07_sonuclar.csv`, `07_artik_dagilim.png`, `07_ikili_f1.png`, `07_log.txt`
+
 ---
 
 ## Kaynakça

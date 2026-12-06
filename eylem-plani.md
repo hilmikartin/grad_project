@@ -212,6 +212,8 @@ Tek periyot ya da açılış yerine **ilk 5–30 saniye**:
 
 > Üçüncü satır bile kötü bir sonuç değil: "neden ayrılamadığını üç veri setinde fiziksel olarak gösterdik" bir bitirme raporu için güçlü bir bölüm.
 
+**Açık verideki sonuç (D-10, 6 Aralık):** İkili makro F1 en iyi **0.839 ± 0.031** (ölçeksiz + açılış + artık), yani orta bant: **hiyerarşik çıktı.** Rezistif artığın motor izini yakalayacağı hipotezi doğrulanmadı: iz ~%1'lik ölçüm tabanının altında. Son karar kendi verimizle (sınıf başına ≥ 3 cihaz) verilecek. Yan bulgu: PLAID ve WHITED'da ~4°'lik ölçüm faz hatası; kalibrasyonun önemini sayıyla gösteriyor (teori.md D-10).
+
 ---
 
 ## 4. Zayıf nokta 2: listede olmayan cihazlar

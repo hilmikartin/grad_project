@@ -58,6 +58,55 @@ FEATURE_SETS = {
 
 
 # ---------------------------------------------------------------------------
+# Tabloyu ve temsilci periyotları okumak (05_veri_tablosu.py yazar)
+# ---------------------------------------------------------------------------
+TABLE = ROOT / "results" / "05_oznitelikler_6sinif.csv"
+CYCLES = ROOT / "results" / "05_periyotlar.npz"
+
+
+def load_table(with_cycles: bool = False):
+    """
+    6 sınıflı tabloyu okur, işlenemeyen satırları (hata) atar.
+    with_cycles=True: (df, V, I) döndürür; V ve I (satır sayısı × 256), df ile aynı
+    sırada. npz'nin tabloyla birebir eşleştiği (veri seti + rid) kontrol edilir.
+    """
+    df = pd.read_csv(TABLE)
+    keep = df["hata"].isna().to_numpy() if "hata" in df else np.ones(len(df), bool)
+    if not with_cycles:
+        return df[keep].reset_index(drop=True)
+    z = np.load(CYCLES, allow_pickle=True)
+    if not (np.array_equal(z["dataset"], df.dataset.to_numpy())
+            and np.array_equal(z["rid"], df.rid.to_numpy())):
+        raise ValueError("05_periyotlar.npz tabloyla eşleşmiyor; 05'i --yeniden ile çalıştır.")
+    return df[keep].reset_index(drop=True), z["v"][keep], z["i"][keep]
+
+
+# ---------------------------------------------------------------------------
+# İnce etiketler (iş I): bir sınıfın içindeki farklı imzaları ayrı öğrenmek
+# ---------------------------------------------------------------------------
+H2_LOW_MODE = 0.3     # saç kurutma düşük kademe: 2. harmonik / temel > 0.3 (teori.md 4.4)
+
+
+def add_fine_labels(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    `label_ince` sütunu ekler. Şimdilik tek ayrım: saç kurutmanın düşük kademesi.
+    Düşük kademede ısıtıcıya seri bir diyot akımı yalnızca yarım periyotta geçirir;
+    yarım dalga simetrisi bozulur ve 2. harmonik çıkar (h2/h1 ≈ 0.45). Yüksek kademe
+    neredeyse rezistif (h2/h1 ≈ 0.02). İki imza o kadar farklı ki tek sınıf olarak
+    öğretmek, modelden iki ayrı şekli tek bir kalıba sokmasını istemek demek.
+    """
+    out = df.copy()
+    low = (out.label == "sac_kurutma") & (out.h2_oran > H2_LOW_MODE)
+    out["label_ince"] = np.where(low, "sac_kurutma_dusuk", out.label)
+    return out
+
+
+def coarse_of(fine: str) -> str:
+    """İnce etiketin ana sınıfı: 'sac_kurutma_dusuk' → 'sac_kurutma'."""
+    return "sac_kurutma" if fine.startswith("sac_kurutma") else fine
+
+
+# ---------------------------------------------------------------------------
 # Modeller
 # ---------------------------------------------------------------------------
 def make_model(name: str, seed: int):
@@ -107,15 +156,27 @@ def make_splitter(split: str, seed: int):
 
 def evaluate(df: pd.DataFrame, cols: list[str], model: str = "RF", split: str = "cihaz",
              seeds=range(N_SEEDS), feature_set: str = "", classes: list[str] | None = None,
-             keep_predictions: bool = False) -> Result:
+             keep_predictions: bool = False, fine: bool = False) -> Result:
     """
     Her seed için 5 katlı çapraz doğrulama: her kayıt tam bir kez testte. Seed başına
     metrikler bütün kayıtların test tahminlerinden (katlar birleştirilerek) hesaplanır.
     df'te gereken sütunlar: label, group, f_grid ve cols.
+
+    fine=True: model `label_ince` ile eğitilir (bkz. add_fine_labels), tahminler ana
+    sınıfa geri çevrilip ana sınıflarla puanlanır. Böylece sonuç fine=False ile
+    birebir karşılaştırılabilir. Bölme yine ana sınıfa göre tabakalanır.
     """
     classes = classes or [c for c in loader.PROJECT_CLASSES_6 if c in set(df.label)]
     X = df[cols].to_numpy(dtype=float)
     y = np.array([classes.index(c) for c in df.label])
+    if fine:
+        if "label_ince" not in df:
+            df = add_fine_labels(df)
+        fine_classes = sorted(set(df.label_ince))
+        y_train = np.array([fine_classes.index(c) for c in df.label_ince])
+        back = np.array([classes.index(coarse_of(c)) for c in fine_classes])
+    else:
+        y_train, back = y, None
     groups = df["group"].to_numpy()
     is50 = (df["f_grid"] == 50).to_numpy()
 
@@ -126,7 +187,8 @@ def evaluate(df: pd.DataFrame, cols: list[str], model: str = "RF", split: str = 
         splitter = make_splitter(split, seed)
         args = (X, y, groups) if split == "cihaz" else (X, y)
         for tr, te in splitter.split(*args):
-            pred[te] = fit_predict(model, seed, X[tr], y[tr], X[te])
+            p = fit_predict(model, seed, X[tr], y_train[tr], X[te])
+            pred[te] = back[p] if fine else p
         rows.append({"seed": seed,
                      "makro_f1": f1_score(y, pred, average="macro"),
                      "dogruluk": accuracy_score(y, pred),
@@ -205,11 +267,9 @@ def _plot_confusion(r: Result, path: Path, title: str):
 
 def main():
     out = ROOT / "results"
-    table = out / "05_oznitelikler_6sinif.csv"
-    if not table.exists():
+    if not TABLE.exists():
         sys.exit("Önce scripts/05_veri_tablosu.py çalıştırılmalı.")
-    df = pd.read_csv(table)
-    df = df[df["hata"].isna()] if "hata" in df else df
+    df = load_table()
     print(f"{len(df)} kayıt, {df.group.nunique()} grup, {df.label.nunique()} sınıf")
 
     results, summ, per_seed = {}, [], []

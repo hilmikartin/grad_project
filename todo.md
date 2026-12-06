@@ -48,6 +48,16 @@
 - [x] Adım 1 (6 Aralık): 6 sınıflı öznitelik tablosu (`scripts/05_veri_tablosu.py`, teori.md 10.6). 1279 kayıt, 96 farklı ev/cihaz. 50 Hz'de yalnızca 1 laptop var.
 - [x] Adım 2 (6 Aralık): `src/train.py` ve temel çizgi (teori.md T-01). Cihaz bazlı makro F1: RF/hepsi **0.900 ± 0.018** (rastgele bölme 0.997). En zayıf sınıf rezistif (F1 0.69): kettle'ların %36'sı saç kurutma sanılıyor. Bundan sonra bir iyileşme ≥ ~0.015 ise gerçek sayılır.
 
+**Durak 5 (I ve B) tamam, 6 Aralık** (teori.md D-10):
+- [x] I: saç kurutma düşük kademe ayrı etiket. **Fark yok** (0.900 → 0.898): düşük kademe zaten %100 doğru. Seçenek kodda (`fine=True`), varsayılan değil.
+- [x] B: rezistif artık. İkili (kettle ↔ saç kurutma) en iyi 0.839 ± 0.031 → **hiyerarşik çıktı** bandı. Motor izi ölçüm tabanının altında; artık varsayılan sete eklenmedi.
+- Yan bulgu: PLAID ve WHITED'da ~4° ölçüm faz hatası (COOLL 0°). H'ye girdi.
+
+**D-10'dan çıkan görevler:**
+- [ ] H'ye ekle: kettle ile **harmonik başına** faz kalibrasyonu; hedef kettle `artik_faz` = 0° ± 0.3°.
+- [ ] Fikir (sınanmadı): açık veride veri seti başına faz düzeltmesi (PLAID ve WHITED'a +4°). Öznitelikleri kalibre edilmiş donanıma benzetir, veri seti izini siler. T-01'e karşı ölç.
+- [ ] Hiyerarşik çıktı: "rezistif ısıtıcı → muhtemelen kettle %x". E ("tanımadım") ile aynı olasılık eşiği altyapısını kullanır, onunla birlikte yaz.
+
 Sıra: A önce, çünkü B, C, D, E'nin sonucunu ölçen araç o. 21–27 Aralık donanım haftası (Hafta 4): teori ilk kez gerçek veriyle sınanıyor.
 
 Aşağıdaki haftalık liste (Bölüm 3) ayrıntı ve geçmiş için duruyor. Çakışırsa bu bölüm geçerli.
@@ -230,3 +240,4 @@ Hafta 3'teki simülatörlü canlı demo ve veri setleri üzerindeki sonuçlar su
 | 6 Ara 2026 | Klasör düzenlendi: kökte `resmi/`, `sunum/`, `kaynaklar/`, `donanim/`, `tubitak/` alt klasörleri; eski sürümler `_arsiv/`'e; kullanılmayan `WhiteD.zip` (2 GB) `_arsiv/disari_tasinacak/`'ta. `sinyal işleme` git ile sürüm kontrolüne alındı (`data/` hariç). Makale listesi resimden metne çevrildi (Bölüm 1, Kaynaklar). |
 | 6 Ara 2026 | `iz_surme.ipynb` Durak 7 tamam (tahmin + Kontrol). Sıradaki iş A: `train.py`. |
 | 6 Ara 2026 | A tamam: 6 sınıflı tablo (teori.md 10.6) ve `train.py` ile temel çizgi (T-01): cihaz bazlı makro F1 0.900 ± 0.018. Sıradaki iş I ve B (D-10). |
+| 6 Ara 2026 | Durak 5 tamam (D-10): kademe etiketi etkisiz, rezistif artık ikilide 0.84 (hiyerarşik çıktı bandı). PLAID/WHITED'da ~4° ölçüm faz hatası bulundu. Sıradaki durak 6: E ("tanımadım"). |

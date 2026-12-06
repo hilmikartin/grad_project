@@ -24,6 +24,7 @@ PLAID üzerindeki örtüşme deneyinde (teori.md, D-05) mevcut RC filtre ve 12.8
 Kettle saf rezistif bir yük, akım ile gerilim aynı fazda olmalı. Ölçtüğünüz faz farkı doğrudan sistemin hatasıdır: CT, ZMPT modülü ve filtrelerden gelir. Bu değeri yazılımda düzeltin.
 - **Neden:** Faz hatası PF'yi, Q'yu ve V-I yörüngesinin şeklini bozar, bu üçü de en önemli özniteliklerin. Ek ekipman gerektirmeyen bir kalibrasyon.
 - **ZMPT için ayrıca önemli:** Modülün kart üstü op-amp katı ve kendi filtre elemanları akım kanalındaki RC filtreyle birebir eşleşmez. Bu yüzden iki kanal arasında ek faz kayması beklenmeli. Gerekirse farklı frekanslarda (harmonikler için) faz farkını ayrıca ölçün.
+- **Kanıt (D-10):** PLAID ve WHITED'ın ölçüm zincirlerinde kettle akımı gerilimden ~4° önde görünüyor (COOLL'da 0°). Bu hata rezistif bir yükte Q1/P'yi −0.07 yapıyor. Ayrıca harmoniklerde basit bir zaman gecikmesi gibi davranmıyor, yani tek bir gecikme düzeltmesi yetmez; harmonik başına faz ölçün. Hedef: kalibrasyondan sonra kettle'ın eşdeğer fazı 0° ± 0.3° (`features.resistive_residual` → `artik_faz`).
 
 ### 3b. ZMPT modülünü 5 V ile besleyin, çıkışı bölücüyle 3.3 V'a indirin
 Çoğu ZMPT101B modülünde LM358 op-amp var. LM358'in çıkışı besleme geriliminin ~1.5 V altına kadar çıkabiliyor: 3.3 V ile beslenirse tepeler kırpılır.
@@ -47,6 +48,7 @@ Aynı fiziksel cihazın kayıtları hem eğitimde hem testte olursa model cihaz�
 ### 7. Saç kurutma makinesinin modlarını ayrı etiketleyin
 Düşük kademede genelde diyotla yarım dalga çalışır, bu da çift harmonik ve DC bileşen demek. Yüksek kademe ise neredeyse rezistif.
 - **Öneri:** Önce `sac_kurutma_dusuk` ve `sac_kurutma_yuksek` diye ayrı sınıflar olarak eğitin, sonuçta ikisini "saç kurutma" diye birleştirin. Tek sınıf yaparsanız model iki farklı imzayı tek şeymiş gibi öğrenmeye çalışır.
+- **Sonuç (D-10, açık veri):** Denendi, fark çıkmadı (makro F1 0.900 → 0.898). Düşük kademe kayıtları zaten %100 doğru tanınıyor; hata yüksek kademe ile kettle arasında. Seçenek kodda duruyor (`train.evaluate(..., fine=True)`). Kendi verimizde saç kurutmanın her kademesini yine ayrı etiketleyin: kayıt sırasında etiketlemek bedava, sonradan ayırmak zor.
 
 ---
 

@@ -1,0 +1,29 @@
+Tanı: rezistif yüklerde artık (medyan) ve eşdeğer faz kayması [derece]:
+         kayit  rho_faz_duzeltmesiz  rho_faz_duzeltmeli  faz_medyan  faz_min  faz_max
+dataset                                                                              
+PLAID       35               0.0856              0.0106     -4.0315  -5.0378  11.0152
+WHITED      89               0.0741              0.0106     -4.2075  -4.7440  -0.8513
+
+Artık özniteliklerinin sınıf medyanları:
+                   artik_rho  artik_rho_lin  artik_h2  artik_h3  artik_h5  artik_cift  artik_yuksek
+label_ince                                                                                         
+akkor_ampul           0.1494         0.0173    0.0011    0.0118    0.0057      0.0020        0.0027
+laptop                0.8506         0.8295    0.0105    0.9366    0.7493      0.0229        0.5372
+rezistif              0.0745         0.0106    0.0002    0.0103    0.0023      0.0002        0.0011
+sac_kurutma           0.0730         0.0098    0.0003    0.0084    0.0045      0.0004        0.0028
+sac_kurutma_dusuk     0.4351         0.4238    0.4539    0.0136    0.0066      0.4659        0.0281
+supurge               0.2459         0.2113    0.0006    0.2145    0.0246      0.0012        0.0195
+vantilator            0.2471         0.0413    0.0011    0.0283    0.0194      0.0019        0.0089
+
+İkili problem: 430 kayıt, 54 grup
+  ikili   olceksiz                     makro F1 0.737 ± 0.031   rezistif 0.601  sac_kurutma 0.873
+  ikili   olceksiz+acilis              makro F1 0.825 ± 0.035   rezistif 0.743  sac_kurutma 0.908
+  ikili   olceksiz+artik               makro F1 0.782 ± 0.033   rezistif 0.667  sac_kurutma 0.897
+  ikili   olceksiz+acilis+artik        makro F1 0.839 ± 0.031   rezistif 0.762  sac_kurutma 0.915
+  ikili   yalniz artik                 makro F1 0.793 ± 0.036   rezistif 0.705  sac_kurutma 0.882
+
+6 sınıf:
+  6 sinif hepsi (T-01)                 makro F1 0.900 ± 0.018   rezistif 0.693  sac_kurutma 0.889  laptop 0.960  vantilator 0.928  akkor_ampul 0.969  supurge 0.958
+  6 sinif hepsi+artik                  makro F1 0.908 ± 0.018   rezistif 0.722  sac_kurutma 0.899  laptop 0.960  vantilator 0.930  akkor_ampul 0.973  supurge 0.962
+
+Yazıldı: 07_artik_oznitelikler.csv, 07_sonuclar.csv, 07_artik_dagilim.png, 07_ikili_f1.png

@@ -2,7 +2,7 @@
 
 Bu belge kodun ne yaptığını anlatmıyor; o iş `kodlar nasıl çalışıyor.md` ve `teori.md`'de. Burada başka bir soruya cevap var: **Bitirme projesini yürütürken aynı anda bu konuyu gerçekten nasıl öğrenirim?**
 
-> **Güncel (6 Aralık):** Bölüm 3.5'e `train.py` için boz-gör denemeleri ve ölçülmüş cevapları, Bölüm 10'a yeni jüri soruları eklendi.
+> **Güncel (6 Aralık):** Bölüm 3.6'ya rezistif artık (D-10) boz-gör'ü eklendi. Bölüm 3.5'e `train.py` için boz-gör denemeleri ve ölçülmüş cevapları, Bölüm 10'a yeni jüri soruları eklendi.
 >
 > **Güncel (5 Aralık):** Çalışma sırası artık `todo.md` Bölüm 0'da: önce `iz_surme.ipynb` ile hattı tek kayıtla izle (2 oturum), sonra kalan geliştirme işlerini (A–I) yaparken her birinin teorisini öğren. Bu belgedeki yöntem (tahmin et → çalıştır → karşılaştır → yaz) ve Bölüm 10'daki jüri soruları geçerli.
 
@@ -141,6 +141,36 @@ Ek gözlem: 5 seed'in ortalaması 0.886, 10 seed'inki 0.900. Bu fark (0.014) T-0
 
 </details>
 
+### 3.6 Rezistif artık — `features.resistive_residual` (teori.md D-10)
+
+Bu bölüm 5. durağın (zor çifti ayırmak) boz-gör'ü. Başlangıç kodu:
+
+```python
+import numpy as np
+from src import features as ft, train as T
+df, V, I = T.load_table(with_cycles=True)          # tablo + temsilci periyotlar
+k = np.where((df.label == "rezistif") & (df.dataset == "WHITED"))[0][0]   # bir kettle
+print(ft.resistive_residual(V[k], I[k]))
+```
+
+| # | Değiştir / dene | Önce tahmin et | Neye bak |
+|---|---|---|---|
+| 1 | Kettle için `artik_rho` ile `artik_rho_lin`'i karşılaştır | Saf dirençte ikisi de ~0 mı çıkar? | iki sayı ve `artik_faz` |
+| 2 | ĝ'yi elle hesapla: `v = V[k]-V[k].mean(); i = I[k]-I[k].mean(); (v@i)/(v@v)` ve `np.linalg.lstsq(v[:,None], i)` | Aynı mı çıkar? 1/ĝ neyi verir? | iki sayı |
+| 3 | Aynı fonksiyonu bir laptop kaydına uygula | Artık büyük mü küçük mü? Neden? | `artik_rho_lin` |
+| 4 | `train.evaluate(..., fine=True)` ile saç kurutmanın düşük kademesini ayrı öğret | Makro F1 ne kadar artar? | `makro_f1_ort` |
+| 5 | Kettle akımını FFT ile 4.2° geciktir: `X = np.fft.rfft(I[k]); h = np.arange(len(X)); np.fft.irfft(X*np.exp(-1j*np.deg2rad(4.2)*h), n=256)` | Faz hatası düzeltilince iki artık da sıfıra iner mi? | iki artık |
+
+<details><summary><b>Kontrol</b> (6 Aralık'ta ölçüldü)</summary>
+
+1. **`artik_rho` = 0.0745, `artik_rho_lin` = 0.0109, `artik_faz` = −4.2°.** Saf direnç modelinin artığı sıfır değil, %7.5. Bu neredeyse tamamen ölçüm zincirinin 4.2°'lik faz hatası: sin 4.2° = 0.073. Faz düzeltmeli model bu hatayı yutuyor ve geriye ~%1'lik bir taban kalıyor. Ders: "saf direnç" bile, ölçüm zinciri kusurlu olduğunda saf görünmüyor.
+2. **İkisi de 0.03322.** Tek parametreli en küçük kareler gerçekten Σvi/Σv². 1/ĝ = **30.1 Ω**: kettle'ın sıcak direnci. 230 V'ta 230²/30.1 ≈ 1760 W, yani etiketteki 1800 W'a yakın. Bir öznitelikten fiziksel bir sayıya ulaşmak, formülün doğru anlaşıldığının iyi bir testi.
+3. **`artik_rho_lin` ≈ 0.81.** Laptop akımının %80'i gerilimle açıklanamıyor: kondansatörlü giriş akımı yalnızca gerilimin tepesinde çekiyor (Bölüm 0.5'teki "kapı" benzetmesi). Artık, THD'ye benzer bir şey ölçüyor ama gerilimin kendi bozulmasını dışarıda bırakarak.
+4. **Fark yok:** 0.900 → 0.898. Düşük kademe kayıtları zaten %100 doğru tanınıyordu; hata yüksek kademe ile kettle arasında. Tahmin muhtemelen "biraz artar" idi. Ders: bir iyileştirmeyi denemeden önce hatanın nerede olduğuna bak (karışıklık matrisi).
+5. **Hayır.** `artik_rho` 0.0168'e iniyor ama sıfıra inmiyor, `artik_rho_lin` ise 0.0109'dan 0.0168'e **çıkıyor**. Sabit bir zaman gecikmesi her harmoniği h × 4.2° kaydırır. Ölçüm hatası ise harmoniklerde böyle davranmıyor. Kalibrasyonda (iş H) tek bir gecikme yerine harmonik başına faz düzeltmesi gerekmesinin sebebi bu. Bu denemenin cevabı teori.md'de değil, burada bulundu; kendi deneyin gibi düşün.
+
+</details>
+
 ---
 
 ## 4. Sıfırdan yazma alıştırmaları
@@ -152,6 +182,7 @@ Boz-gör seni 2. seviyeye taşır. 3. seviyeye geçmek için bazı parçaları *
 3. **Harmonik spektrumu ve THD:** ex01'e bakmadan, `2/N` ölçeklemesini kendin türeterek yaz.
 4. **RC filtre:** Sayısal filtreyi yazmadan önce kâğıtta hesapla: 750 Hz'te |H| kaç? Sonra `scipy.signal.freqz` ile koddaki filtrenin cevabını çizdir ve hesabınla karşılaştır.
 5. **Grup bazlı bölme:** `StratifiedGroupKFold` kullanmadan, 15–20 satırda kendi "cihaz bazlı 5 kat"ını yaz: grupları karıştır, beşe böl, her kat için o gruplara ait kayıtları test yap. Sonra kendi bölmende hiçbir grubun hem eğitimde hem testte olmadığını bir `assert` ile kontrol et (`train.py`'yi yazarken de aynı kontrol yapıldı). Sınıf oranlarını korumadığın için hangi katta hangi sınıfın hiç olmayabileceğini düşün: `StratifiedGroupKFold`'daki "Stratified" bu sorunu çözüyor.
+6. **En küçük kareler:** Sentetik bir sinüs gerilim üret, akımı `v/30` yap ve üstüne %1 gürültü ekle. ĝ'yi önce tek satırda (Σvi/Σv²) bul, sonra `a·v + b·v₉₀` modelini kendi normal denklemlerinle (2×2 matris) çöz. `np.linalg.lstsq` ile karşılaştır. Akımı 3° kaydırınca a ve b nasıl değişiyor? atan2(b, a) kaç çıkıyor?
 
 Takıldığın yerde koda bakmak serbest. Ama önce en az 10 dakika kendin dene: o 10 dakikada kafanda oluşan soru, cevabı okuduğunda onu kalıcı yapan şey.
 
@@ -291,6 +322,8 @@ Bu soruların her birine kağıda bakmadan, kendi cümlelerinle 1–2 dakikada c
 - [ ] "0.90" ne demek: hangi bölmeyle, kaç seed'le, hangi ölçütle? Neden doğruluk değil de makro F1? (T-01)
 - [ ] Standart sapma ile standart hata arasındaki fark ne? İki sonuç arasındaki fark ne zaman gerçek sayılır? (T-01, Bölüm 3.5 Kontrol 1 ve 4)
 - [ ] Sonuçlarınızdaki oynama nereden geliyor: modelden mi, veriden mi? Nasıl gösterdiniz? (Bölüm 3.5 Kontrol 4)
+- [ ] Kettle ile saç kurutmayı ayırmak için ne denediniz, neden tam olmadı? Şimdiki çözümünüz ne? (D-08, D-09, D-10: hiyerarşik çıktı)
+- [ ] Açık veri setlerinin ölçüm faz hatasını nasıl buldunuz, kendi donanımınızda bunu nasıl önleyeceksiniz? (D-10, kettle kalibrasyonu)
 - [ ] Sisteminizin en zayıf yanı ne? Daha fazla zamanınız olsa neyi değiştirirdiniz?
 
 Son soru hemen her jüride gelir. Bu soruya dürüst ve somut bir cevap vermek ("cihaz bazlı doğruluğumuz %59, sebebi şu, şunu denerdik") projeyi gerçekten anladığını en iyi gösteren şeydir.
