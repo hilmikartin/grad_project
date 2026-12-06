@@ -244,6 +244,34 @@ USB (sanal seri port) → receiver.py → [ham v, i] → preprocess → features
 - [ ] Kutu kapalıyken çalıştırılıyor, enerji varken kapak açılmıyor
 - [ ] İlk ölçümler önce düşük güçlü, basit bir yükle (akkor ampul) yapılıyor
 
+### 8.1 İlk şebeke testi, adım adım (izolasyon trafosu olmadan)
+
+> **Sezgi:** Tasarımın kendisi yalıtılmış: akım trafosu kabloya dokunmuyor, ZMPT bir trafo, bilgisayar tarafında ADuM izolatörü var. İzolasyon trafosu yalnızca "ilk açılışta bir şey yanlış bağlandıysa" diye ek bir emniyetti. Yoksa aşağıdaki sıra o emniyetin yerini tutuyor: hatayı fişe takmadan önce multimetreyle yakala, takarken de kaçak akım koruması ve ikinci bir kişi olsun.
+
+1. **Fişe takmadan önce, multimetreyle (direnç kademesi):**
+   - [ ] Faz–kart GND, nötr–kart GND, toprak–kart GND: üçü de açık devre (MΩ ya da OL). Biri düşük çıkarsa şebeke tarafı ile düşük gerilim tarafı arasında bir bağlantı var: **enerji verme**, kabloyu bul.
+   - [ ] Faz–nötr arasında kısa devre yok (çıkış prizi boşken).
+   - [ ] Toprak, giriş fişinden çıkış prizinin toprak ucuna kadar kesintisiz (~0 Ω).
+2. **Kutu:**
+   - [ ] ZMPT'nin şebeke tarafındaki vida klemensleri ve lehim noktaları kutunun içinde, elle erişilemez.
+   - [ ] ZMPT girişinde 250 mA sigorta takılı.
+   - [ ] Kablolar rakorla sabit (çekince klemensten çıkmıyor), uçlarda yüksük var.
+   - [ ] Kapak kapalı.
+3. **Priz ve enerji:**
+   - [ ] Kaçak akım rölesi olan bir priz ve anahtarlı bir uzatma. Anahtar bir kişinin elinde, kutu ondan uzakta değil.
+   - [ ] Kutudaki RCBO'nun test butonu denendi: basınca atıyor.
+   - [ ] Enerji verirken kimsenin eli kutuda değil.
+4. **Bilgisayar:**
+   - [ ] Laptop **bataryada**, şarj aletine takılı değil. Böylece izolatör arıza yapsa bile laptopun şebekeyle bağı yok.
+   - [ ] Veri yalnızca CP2102 + ADuM üzerinden; ST-LINK'in Micro-USB'si takılı değil.
+5. **Adım adım yük:**
+   - [ ] Yüksüz: gerilim kanalı 50 Hz sinüs gösteriyor mu, akım kanalı ~0 mı? Burada 10 s kayıt al: sıfır yük kalibrasyonu ve gürültü ölçümü (D-13, D-14) bu kayıttan.
+   - [ ] Lamba (~0.4 A): akım ×8 kanalında, gerilimle aynı fazda mı?
+   - [ ] Kettle: akım ×1 kanalında, sığıyor mu (taşma yok)?
+6. **Kişiler:**
+   - [ ] Yanında en az bir kişi, tercihen montajı yapan donanım sorumlusu. Bağlantıları enerji vermeden önce o da kontrol etti.
+   - [ ] Bir sorun olursa ilk hareket: uzatmanın anahtarını kapatmak. Kutuya dokunmak değil.
+
 ---
 
 ## 9. Kullanılmayan bileşenler ve ileriki sürüm
