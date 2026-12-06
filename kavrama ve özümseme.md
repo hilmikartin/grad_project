@@ -214,6 +214,41 @@ rf = RandomForestClassifier(300, class_weight="balanced", random_state=0).fit(X[
 
 </details>
 
+### 3.8 Olay tespiti — `src/events.py` (teori.md D-12)
+
+Bu bölüm 7. durağın boz-gör'ü. Başlangıç kodu (önbellek varsa birkaç saniye):
+
+```python
+import importlib.util, numpy as np
+from src import events as E
+spec = importlib.util.spec_from_file_location("m9", "scripts/09_olay_tespiti.py")
+m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+df, series = m.build_cache()
+truth = [E.oracle_events(s.astype(float)) for s in series]
+k = int(df[(df.dataset == "WHITED") & (df.label == "Kettle")].index[0])
+x = E.to_log(series[k].astype(float))
+print(np.round(series[k][:8], 3), truth[k])
+print([(e.kind, e.onset, e.alarm, e.settled) for e in E.ThresholdDetector(h=0.8).run(x)])
+```
+
+| # | Değiştir / dene | Önce tahmin et | Neye bak |
+|---|---|---|---|
+| 1 | Yukarıdaki kettle | Olay hangi periyotta, kaç periyot gecikmeyle, kaç periyotta oturur? | `onset`, `alarm`, `settled` |
+| 2 | Aynı kettle'da `CusumDetector(nu=0.1, h=0.5)` ile her periyottan sonra `d.gp`'yi yazdır (ilk 12 periyot) | Kumbara yavaş mı dolar, bir anda mı? | g⁺ dizisi |
+| 3 | `m.evaluate(E.ThresholdDetector(h=0.8, merge=0), df, series, truth)` ve `m.summarize` | Birleştirme kuralı kapanınca ne değişir? | `yanlis_alarm_saat` |
+| 4 | h = 0.3 ve h = 2 ile aynı ölçüm | Eşik 7 kat değişince yakalama ne kadar değişir? | `yakalama_acma`, `yanlis_alarm_saat` |
+| 5 | Bir PLAID laptop ve bir PLAID ısıtıcı kaydının son 50 periyodunda RMS'in std'si ve log RMS'in std'si | Hangisi daha "gürültülü"? Log neyi değiştirir? | iki std |
+
+<details><summary><b>Kontrol</b> (6 Aralık'ta ölçüldü)</summary>
+
+1. **RMS: 0.138, 0.138, 0.138, 0.137, 0.926, 7.38 … Doğru cevap: periyot 4. Dedektör: açma, başlangıç 5, alarm 5, oturma 9.** 4. periyot yarım bir periyot (kettle periyodun ortasında açılmış, RMS 0.93). Dedektör o periyodu kaçırıyor, çünkü ilk 5 periyodu tabanı kurmak için kullanıyor ve 4. periyot da o 5'in içinde. Kaydın en başındaki bir kısıt; canlı akışta cihaz takılmadan önce saatlerce taban var. Oturma 4 periyot (80 ms): kettle neredeyse anında oturuyor. Bir de dikkat: bu WHITED kettle'ı "kapalıyken" 0.14 A gösteriyor. Bu bir ölçüm ofseti, kendi donanımımızda kalibrasyonla sıfırlanacak.
+2. **0, 0, 0, 0, 0, 3.44, 3.44, 3.44, 3.44, 0, 0, 0.** Kumbara bir anda 3.44'e dolup eşiği (0.5) 7 kat aşıyor; "biriktirme"ye hiç gerek kalmıyor. Sonraki 3 periyot oturma beklendiği için kumbara donuk, oturunca sıfırlanıyor. D-12'nin ana sonucu bu tek satırda: olaylarımız CUSUM'un üstün olduğu "küçük kayma" türünden değil.
+3. **Yanlış alarm saatte 50 → 105.** Birleştirme kuralı olmadan iki kademeli açılışlar (mikrodalgada önce lamba sonra magnetron, ısıtıcıda önce fan sonra rezistans) iki ayrı olay sayılıyor. Yakalama hemen hiç değişmiyor (0.963 → 0.966). Dersi: istatistiksel test kadar karar mantığı da önemli.
+4. **h = 0.3: yakalama 0.965, yanlış alarm 90 / saat. h = 2: yakalama 0.917, yanlış alarm 34 / saat.** Eşik 7 kat değişince yakalama yalnızca 5 puan değişiyor: olaylar eşiğin çok üstünde. h = 2 (7.4 kat değişim) en küçük yükleri ve kademe değişimlerini kaçırmaya başlıyor.
+5. **Laptop: RMS medyanı 0.189 A, std 0.006 A; log std 0.029. Isıtıcı: 11.98 A, std 0.023 A; log std 0.002.** Amper cinsinden ısıtıcının oynaması 4 kat büyük, ama oran olarak laptop 15 kat daha oynak. Log, oranı ölçüyor: bir eşik iki cihazda da aynı anlamı taşıyor ("2.2 kat değişim"). Laptopun %3'lük oynaması CUSUM'da birikip "değişim" alarmı üretiyor; tek periyot eşiğinde hiç birikmiyor.
+
+</details>
+
 ---
 
 ## 4. Sıfırdan yazma alıştırmaları
@@ -228,6 +263,8 @@ Boz-gör seni 2. seviyeye taşır. 3. seviyeye geçmek için bazı parçaları *
 6. **En küçük kareler:** Sentetik bir sinüs gerilim üret, akımı `v/30` yap ve üstüne %1 gürültü ekle. ĝ'yi önce tek satırda (Σvi/Σv²) bul, sonra `a·v + b·v₉₀` modelini kendi normal denklemlerinle (2×2 matris) çöz. `np.linalg.lstsq` ile karşılaştır. Akımı 3° kaydırınca a ve b nasıl değişiyor? atan2(b, a) kaç çıkıyor?
 
 7. **Mahalanobis kapısı:** İki boyutlu iki sınıf üret: biri yuvarlak (σ = 1, 1), biri uzun ve yatık (σ = 3, 0.3, 30° döndürülmüş). Her sınıfın ortalamasını ve kovaryansını `np.cov` ile hesapla, `np.linalg.inv` ile tersini al, (x−μ)ᵀ Σ⁻¹ (x−μ)'yü yaz. Uzun bulutun ekseni boyunca 3 birim ötedeki nokta ile ona dik 3 birim ötedeki noktanın d²'sini karşılaştır. Öklid mesafesi ikisine aynı der; Mahalanobis neden farklı der? Sonra bir sınıftan yalnızca 5 nokta al: kovaryans ne kadar oynuyor?
+
+8. **CUSUM:** 1000 örneklik beyaz gürültü (σ = 1) üret, 600. örnekten sonra ortalamayı 0.5 artır. Kendi CUSUM'unu yaz (ν = 0.25, h = 5) ve alarm anını bul. Aynı veride "tek örnek > 3" kuralı ne zaman alarm veriyor? Sonra kaymayı 0.5 yerine 5 yap ve tekrarla. Hangi durumda CUSUM açık ara kazanıyor, hangisinde fark kalmıyor? (D-12'nin cevabı bu ikinci durum.)
 
 Takıldığın yerde koda bakmak serbest. Ama önce en az 10 dakika kendin dene: o 10 dakikada kafanda oluşan soru, cevabı okuduğunda onu kalıcı yapan şey.
 
@@ -374,6 +411,9 @@ Bu soruların her birine kağıda bakmadan, kendi cümlelerinle 1–2 dakikada c
 - [ ] Eşiği nasıl seçtiniz? Bilinmeyen cihaz verisini eşik seçiminde kullandınız mı? (D-11, `OpenSetClassifier.fit`)
 - [ ] AUROC'u en yüksek yöntemi neden seçmediniz? (D-11 Sonuç 1, Bölüm 3.7 Kontrol 3)
 - [ ] "Rezistif ısıtıcı (muhtemelen …)" çıktısı ne kadar dürüst, bedeli ne? (D-11 Sonuç 3)
+- [ ] Cihazın takıldığını nasıl anlıyorsunuz? Ne kadar sürede, kaç yanlış alarmla? (D-12)
+- [ ] Neden CUSUM değil de basit eşik? CUSUM hangi durumda daha iyi olurdu? (D-12 Yorum 1–2, Bölüm 3.8 Kontrol 2)
+- [ ] Takmadan kaç saniye sonra cevap veriyorsunuz, neden o kadar? (D-12 Sonuç 3: oturma süresi)
 - [ ] Sisteminizin en zayıf yanı ne? Daha fazla zamanınız olsa neyi değiştirirdiniz?
 
 Son soru hemen her jüride gelir. Bu soruya dürüst ve somut bir cevap vermek ("cihaz bazlı doğruluğumuz %59, sebebi şu, şunu denerdik") projeyi gerçekten anladığını en iyi gösteren şeydir.

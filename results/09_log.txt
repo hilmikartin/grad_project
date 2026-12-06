@@ -1,0 +1,134 @@
+3253 kayıt, 4.26 saat; açma olayı 2943, kapama olayı 869; olaysız kayıt 310
+         acma  kapama
+dataset              
+COOLL     840     835
+PLAID     877       2
+WHITED   1226      32
+  CUSUM ν=0.05 tamam
+  CUSUM ν=0.1 tamam
+  CUSUM ν=0.2 tamam
+  CUSUM ν=0.5 tamam
+
+Tarama (açma yakalama, gecikme, yanlış alarm/saat):
+         dedektor   nu   h  yakalama_acma  yakalama_kapama  gecikme_acma_ms  yanlis_alarm_saat  yanlis_acma_kapama_saat
+            CUSUM 0.05 0.1          0.965            0.885            1.076            143.112                   37.068
+            CUSUM 0.05 0.2          0.966            0.886            1.087            138.185                   36.364
+            CUSUM 0.05 0.3          0.966            0.885            1.105            133.023                   36.364
+            CUSUM 0.05 0.5          0.966            0.884            1.134            125.047                   36.364
+            CUSUM 0.05 0.8          0.966            0.878            1.270            117.305                   37.068
+            CUSUM 0.05 1.2          0.965            0.871            1.563            114.489                   38.711
+            CUSUM 0.05 2.0          0.965            0.853            2.984            116.366                   42.464
+            CUSUM 0.10 0.1          0.969            0.969            1.226            108.624                   36.364
+            CUSUM 0.10 0.2          0.968            0.969            1.319            109.328                   36.130
+            CUSUM 0.10 0.3          0.969            0.969            1.361            111.205                   35.895
+            CUSUM 0.10 0.5          0.969            0.969            1.481            107.686                   36.130
+            CUSUM 0.10 0.8          0.969            0.969            1.709            104.401                   35.191
+            CUSUM 0.10 1.2          0.969            0.968            2.171            103.228                   34.957
+            CUSUM 0.10 2.0          0.969            0.965            3.916             95.486                   35.426
+            CUSUM 0.20 0.1          0.962            0.972            1.109            102.524                   43.637
+            CUSUM 0.20 0.2          0.962            0.972            1.121            102.055                   43.637
+            CUSUM 0.20 0.3          0.962            0.972            1.133            101.351                   43.168
+            CUSUM 0.20 0.5          0.962            0.972            1.244            100.882                   42.230
+            CUSUM 0.20 0.8          0.963            0.972            1.464             98.067                   41.291
+            CUSUM 0.20 1.2          0.963            0.972            1.847             91.498                   40.587
+            CUSUM 0.20 2.0          0.962            0.972            3.762             90.325                   41.995
+            CUSUM 0.50 0.1          0.957            0.972            1.117             69.679                   42.699
+            CUSUM 0.50 0.2          0.957            0.972            1.221             68.975                   42.933
+            CUSUM 0.50 0.3          0.957            0.972            1.358             68.740                   42.933
+            CUSUM 0.50 0.5          0.957            0.972            1.648             68.740                   45.280
+            CUSUM 0.50 0.8          0.957            0.972            2.166             67.333                   44.810
+            CUSUM 0.50 1.2          0.957            0.972            3.237             67.333                   44.810
+            CUSUM 0.50 2.0          0.957            0.972            6.949             66.160                   44.810
+tek periyot eşiği 0.10 0.1          0.968            0.968            1.067            103.697                   37.303
+tek periyot eşiği 0.10 0.2          0.966            0.970            1.096             95.251                   38.476
+tek periyot eşiği 0.10 0.3          0.965            0.970            1.070             90.090                   38.007
+tek periyot eşiği 0.10 0.5          0.967            0.971            1.033             71.790                   33.315
+tek periyot eşiği 0.10 0.8          0.963            0.953            1.244             50.441                   28.388
+tek periyot eşiği 0.10 1.2          0.954            0.953            1.267             43.637                   26.276
+tek periyot eşiği 0.10 2.0          0.917            0.942            1.387             34.488                   24.399
+
+En iyi CUSUM: ν=0.2, h=2.0
+dedektor                       CUSUM
+nu                               0.2
+h                                2.0
+yakalama_acma               0.961604
+gecikme_acma_ms             3.762073
+yakalama_kapama             0.972382
+gecikme_kapama_ms           2.863905
+baslangic_hatasi_ort        0.184762
+tur_dogru                   0.965714
+yanlis_alarm_saat          90.324543
+yanlis_acma_kapama_saat    41.995047
+saat                        4.262407
+
+En iyi tek periyot eşiği: h=0.8
+dedektor                   tek periyot eşiği
+nu                                       0.1
+h                                        0.8
+yakalama_acma                       0.963303
+gecikme_acma_ms                     1.243974
+yakalama_kapama                     0.952819
+gecikme_kapama_ms                        0.0
+baslangic_hatasi_ort                0.067158
+tur_dogru                           0.970789
+yanlis_alarm_saat                  50.440978
+yanlis_acma_kapama_saat            28.387713
+saat                                4.262407
+
+Seçilen (demo): tek periyot eşiği, h=0.8
+
+En çok yanlış alarm veren tipler (seçilen ayar):
+                                   olay  yakalama  oturma_periyot  yanlis_alarm  saat  yanlis_alarm_saat
+dataset label                                                                                           
+WHITED  Charger                    50.0      0.44            11.5          25.0  0.10             252.10
+PLAID   Washing Machine            22.0      1.00            19.0          24.0  0.04             648.16
+WHITED  TV                         40.0      0.50            58.5          20.0  0.06             352.94
+PLAID   Fridge                     25.0      0.92             5.0          16.0  0.04             376.80
+        Compact Fluorescent Lamp  170.0      0.92             8.0          14.0  0.13             110.73
+WHITED  CFL                        10.0      0.70            65.0          13.0  0.03             458.82
+PLAID   Laptop                     15.0      0.93            14.0          13.0  0.14              90.25
+WHITED  LEDLight                   90.0      0.88            21.0          11.0  0.13              86.27
+        Projector                   NaN       NaN             NaN          10.0  0.01             705.88
+PLAID   Air Conditioner            63.0      0.98             5.0          10.0  0.07             145.55
+WHITED  DesktopPC                  10.0      0.10            33.0           9.0  0.01             635.29
+        MosquitoRepellent           1.0      1.00            19.0           9.0  0.01             635.29
+
+Kaçırılan olaylar:
+dataset  label                     kind  
+COOLL    Lamp                      acma       2
+                                   kapama    18
+PLAID    Air Conditioner           acma       1
+         Compact Fluorescent Lamp  acma      14
+         Fridge                    kapama     2
+         Laptop                    acma       1
+         Microwave                 acma       3
+WHITED   CFL                       acma       3
+         Charger                   acma      28
+         DesktopPC                 acma       9
+         Desoldering               kapama     1
+         GameConsole               acma       4
+         LEDLight                  acma      11
+         Laptop                    acma       7
+         LaserPrinter              kapama     1
+         Massage                   acma       8
+                                   kapama     8
+         Monitor                   acma       1
+         NetworkSwitch             acma       5
+         PowerSupply               acma       1
+         Shredder                  kapama     1
+         TV                        acma      10
+                                   kapama    10
+
+Yanlış alarm türleri: {'degisim': 94, 'acma': 80, 'kapama': 41}
+
+Açık durumdaki akım seviyesine göre (seçilen ayar):
+           olay  yakalama  yanlis_alarm  yanlis_acma_kapama   saat  yanlis_alarm_saat  yanlis_acma_kapama_saat  kayit
+seviye                                                                                                               
+< 50 mA      75     0.547            15                  15  0.096            156.597                  156.597     68
+50–200 mA   552     0.880            85                  34  0.723            117.596                   47.038    578
+0.2–1 A     945     0.957            52                  13  1.165             44.627                   11.157    953
+> 1 A      2240     0.996            63                  59  2.279             27.649                   25.893   1654
+
+Yalnız proje sınıflarının kayıtları (1329 kayıt, 1.60 saat): açma yakalama 0.991, kapama 0.946, yanlış alarm/saat 15.6 (açma/kapama türünde 6.2)
+
+Oturma süresi (açma, periyot): medyan 9, %90 37, oturmayan 0.010

@@ -69,6 +69,16 @@
 - [ ] Açık soru: büzmesiz (EmpiricalCovariance) kapının 10 seed'de çalışma noktası nasıl? Tek katta AUROC'u daha yüksek çıktı (0.83 > 0.78), ama bilinenlerin mesafesi de 10 kat büyüdü (kavrama 3.7, Kontrol 3).
 - [ ] Kendi verimizle eşiği yeniden seç (donanım haftası sonrası).
 
+**Durak 7 (F) tamam, 6 Aralık** (teori.md D-12):
+- [x] `src/events.py`: olay tespiti (CUSUM ve tek periyot eşiği, ortak karar mantığı: oturma, sıçrama, birleştirme). 3253 kayıtta, proje sınıflarında takma anını %99 yakalıyor, aynı periyotta. Oturma medyan 0.18 s, %90'ı 0.74 s.
+- [x] CUSUM basit eşikten iyi çıkmadı: olaylar çok büyük (10–1000 kat). Demo: `ThresholdDetector(h=0.8)`.
+- [x] Açılış için kenar atmayan bölütleme: olay anı ile oturma anı arası (D-08 görevinin canlı hat karşılığı).
+
+**D-12'den çıkan görevler:**
+- [ ] Canlı hat (uçtan uca): akış → `events` → oturunca 10 periyot → öznitelik → `OpenSetClassifier` → ekran. Açılış öznitelikleri olay anından hesaplansın. Simülatörle (veri setinden akış) sına.
+- [ ] Kendi uzun kaydımızla (≥ 1 saat; laptop, buzdolabı) saatte yanlış alarmı doğrula. Açık veri kayıtları 2–6 s.
+- [ ] İş C ile birlikte: < 50 mA bandında, ölçülmüş donanım gürültüsüyle CUSUM ↔ eşik yeniden.
+
 Sıra: A önce, çünkü B, C, D, E'nin sonucunu ölçen araç o. 21–27 Aralık donanım haftası (Hafta 4): teori ilk kez gerçek veriyle sınanıyor.
 
 Aşağıdaki haftalık liste (Bölüm 3) ayrıntı ve geçmiş için duruyor. Çakışırsa bu bölüm geçerli.
@@ -170,7 +180,7 @@ Aşağıdaki haftalık liste (Bölüm 3) ayrıntı ve geçmiş için duruyor. Ç
 - [x] D-09: COOLL ile 50 Hz doğrulaması. Hat 840 kaydın hepsinde çalıştı. PLAID + WHITED modeli COOLL saç kurutmalarını kararlı durumdan %92.5 doğru tanıyor, ama açılış özniteliği eklenince %75'e düşüyor: D-08'in iyileşmesi kırılgan.
 
 **D-08'den çıkan görevler:**
-- [ ] Açılış için kenar atmayan ayrı bir bölütleme yaz. Şu an ilk 3 periyot atıldığı için WHITED'da açılışın bir kısmı kayboluyor.
+- [x] Açılış için kenar atmayan ayrı bir bölütleme yaz. Şu an ilk 3 periyot atıldığı için WHITED'da açılışın bir kısmı kayboluyor. → `events.py` (D-12): olay anından oturmaya kadar.
 - [ ] Kendi veri toplama protokolüne ekle: **kayıt, cihaz prize takılmadan önce başlamalı**, açılış anı mutlaka kaydedilmeli.
 - [ ] Sonuçların oynaklığını ölç: farklı seed'lerle tekrarla, ortalama ± std raporla.
 
@@ -195,7 +205,7 @@ Aşağıdaki haftalık liste (Bölüm 3) ayrıntı ve geçmiş için duruyor. Ç
 - [ ] MCU→PC veri paketi formatında firmware tarafıyla anlaş (başlık baytı, kanal sırası, örnek tipi, sayaç)
 - [ ] `receiver.py`: USB/seri porttan paketleri oku, kayıp paket kontrolü yap
 - [ ] `simulator.py`: veri setinden aynı formatta, gerçek zamanlı sahte akış üret
-- [ ] `events.py`: RMS veya P serisinde CUSUM ile açma/kapama tespiti
+- [x] `events.py`: RMS veya P serisinde CUSUM ile açma/kapama tespiti (D-12)
 - [ ] Uçtan uca canlı akış: simülatör → alıcı → olay tespiti → öznitelik → sınıflandırma → ekrana sonuç
 - **Çıktı:** Donanımsız çalışan canlı demo. Aynı zamanda B planı.
 
@@ -253,3 +263,4 @@ Hafta 3'teki simülatörlü canlı demo ve veri setleri üzerindeki sonuçlar su
 | 6 Ara 2026 | A tamam: 6 sınıflı tablo (teori.md 10.6) ve `train.py` ile temel çizgi (T-01): cihaz bazlı makro F1 0.900 ± 0.018. Sıradaki iş I ve B (D-10). |
 | 6 Ara 2026 | Durak 5 tamam (D-10): kademe etiketi etkisiz, rezistif artık ikilide 0.84 (hiyerarşik çıktı bandı). PLAID/WHITED'da ~4° ölçüm faz hatası bulundu. Sıradaki durak 6: E ("tanımadım"). |
 | 6 Ara 2026 | Durak 6 tamam (D-11): "tanımadım" kapısı yabancıların ~%40'ını yakalıyor (≤ 5 puan kayıpla), hiyerarşik çıktı yanlış ismi %14.6'dan %5'e indiriyor. Ana bulgu: öznitelikler yük fiziğini tanımlıyor; demo çıktısı "yük tipi · muhtemelen cihaz" olacak. Demo paketi `OpenSetClassifier`. Sıradaki durak 7: F (CUSUM olay tespiti). |
+| 6 Ara 2026 | Durak 7 tamam (D-12): olay tespiti. Proje sınıflarında takma anı %99, aynı periyotta; oturma çoğunlukla < 1 s. CUSUM basit eşikten iyi çıkmadı (olaylar çok büyük); demo basit eşikle. Sıradaki durak 8: donanıma hazırlık (C kuantalama, H kalibrasyon, D V-I). Canlı hat (uçtan uca) görevi eklendi. |

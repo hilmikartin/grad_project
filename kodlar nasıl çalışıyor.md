@@ -553,6 +553,50 @@ Log'dan: açılış öznitelikleriyle 4 saç kurutmadan 3'ü 20/20 doğru, Hair_
 
 **Çıktılar:** `08_bilinmeyen_havuz.csv` (önbellek), `08_havuz_log.txt`, `08_calisma_noktasi.csv`, `08_tip_bazinda.csv`, `08_sinif_disarida.csv`, `08_hiyerarsik.csv`, `08_demo_paketi.csv`, `08_esik_egrisi.png`, `08_tip_bazinda.png`, `08_hiyerarsik.png`, `08_log.txt`.
 
+## 13d. `src/events.py` — olay tespiti (D-12)
+
+Canlı akışta "cihaz şimdi takıldı / çıkarıldı / kademesi değişti" diyen parça. Periyot periyot beslenir.
+
+**Girdi hazırlığı:**
+- `cycle_rms_blocks(i, fs, f_grid)`: akımı nominal periyot uzunluğunda bloklara bölüp her bloğun RMS'i. Sıfır geçişi gerekmiyor; MCU'da da en ucuz hesap bu.
+- `to_log(rms)`: x = log(I_rms + I0), I0 = 10 mA. "İki katına çıktı" her seviyede aynı büyüklükte görünür.
+
+**`CusumDetector`** (`update(x)` her periyotta bir kez çağrılır, `run(xs)` bütün diziyi verir):
+1. İlk 5 periyottan taban μ.
+2. Her periyotta iki kumbara: g⁺ = max(0, g⁺ + (x − μ) − ν), g⁻ = max(0, g⁻ − (x − μ) − ν). Kumbaraların en son boş olduğu periyot da tutuluyor.
+3. Biri h'yi geçerse alarm. Olayın başlangıcı = o kumbaranın en son boş olduğu periyot + 1. Olay "bekleyen" listesine giriyor.
+4. Bekleme: son 5 periyodun yayılımı ν/2'den küçük olunca (ya da 150 periyot geçince) oturdu. Yeni taban = bu 5 periyodun ortalaması.
+5. Karar:
+   - Son olaydan 150 periyot içindeyse ve kapama değilse → önceki olayla **birleştir** (iki kademeli açılış, yavaş hızlanan motor).
+   - Yeni taban eskisine ν'den yakınsa → **sıçrama**, olay değil (laptopun kondansatör darbesi).
+   - Değilse türünü `_classify` ile belirle: `acma`, `kapama`, `degisim`.
+6. Değişim kanıtı yokken (iki kumbara da boş) taban yavaşça takip edilir (alpha = 0.02): ısınan rezistansın yavaş kayması alarm vermesin diye.
+
+**`ThresholdDetector`**: CUSUM'un yerine tek kural: |x − μ| > h ise alarm. Oturma, birleştirme, sıçrama ve tür kuralları birebir aynı (CUSUM sınıfından miras). D-12'de demo için seçilen bu (h = 0.8).
+
+**`Event`**: alarm, onset (başlangıç), settled (oturma; −1 = oturmadı), kind, before, after (log tabanlar). `delay` = alarm − onset.
+
+**`oracle_events(rms)`**: değerlendirme için "doğru cevap"; kaydın tamamına bakar (canlıda kullanılamaz). Kurallar teori.md D-12'de.
+
+---
+
+## 13e. `scripts/09_olay_tespiti.py` — D-12
+
+**Soru:** Olaylar ne kadar hızlı ve kaç yanlış alarmla yakalanıyor? CUSUM basit eşikten iyi mi?
+
+**Çalıştırma:** `python scripts/09_olay_tespiti.py` (ilk sefer ham kayıtları okuduğu için ~5 dk, sonra önbellekten ~2 dk). `--yeniden` önbelleği baştan üretir.
+
+**Adımlar:**
+1. `build_cache()`: PLAID (11 sınıf), WHITED (hepsi) ve COOLL (hepsi, kapanış kesilmeden) kayıtlarının periyot RMS dizileri → `09_rms.npz`. Ham kayıtları `Pool(2)` ile paralel okur. Üst bilgiyi `gen_tee` ana süreçte toplar.
+2. `oracle_events` ile her kaydın doğru olayları.
+3. `evaluate(det, …)`: dedektörü her kayıtta çalıştırır, olayları eşleştirir (±3 periyot, en fazla 25 periyot gecikme). Eşleşmeyen alarmlar yanlış alarm.
+4. `summarize`: yakalama, gecikme (ms), başlangıç hatası, tür doğruluğu, saatte yanlış alarm.
+5. `sweep`: CUSUM (4 ν × 7 h) ve tek periyot eşiği (7 h).
+6. Çalışma noktası seçimi, seçilenle sınıf bazında ve akım seviyesine göre tablolar.
+7. Grafikler: `09_takas.png` (yakalama ve gecikme ↔ yanlış alarm), `09_ornekler.png` (kettle, laptop, süpürge, matkap üzerinde olaylar).
+
+**Çıktılar:** `09_rms.npz` (önbellek), `09_kayitlar.csv`, `09_tarama.csv`, `09_calisma_noktasi.csv`, `09_sinif_bazinda.csv`, `09_seviye.csv`, `09_takas.png`, `09_ornekler.png`, `09_log.txt`.
+
 ---
 
 ## 14. Çalıştırma sırası ve bağımlılıklar
@@ -569,6 +613,7 @@ python scripts/05_veri_tablosu.py                                 # 6 sınıflı
 python -m src.train                                               # 05'ten sonra; temel çizgi (T-01)
 python scripts/07_rezistif_artik.py                               # 05'ten sonra; D-10
 python scripts/08_tanimadim.py                                    # 05'ten sonra; D-11 (tanımadım + hiyerarşik çıktı)
+python scripts/09_olay_tespiti.py                                 # bağımsız (ham veriyi kendisi okur); D-12 olay tespiti
 ```
 
 Komutlar `sinyal işleme` klasörünün içinden çalıştırılmalı. Scriptler `src`'yi bulmak için kendi konumlarından bir üst klasörü Python yoluna ekliyor.
@@ -582,6 +627,7 @@ Komutlar `sinyal işleme` klasörünün içinden çalıştırılmalı. Scriptler
 | `results/04_cooll_oznitelikler.csv` | 04 | Aynı şekilde |
 | `results/05_oznitelikler_6sinif.csv` | 05 | Aynı şekilde; ayrıca `loader.py`'deki sınıf eşlemesi değişirse |
 | `results/05_periyotlar.npz` | 05 | Tabloyla birlikte; ikisi hep birlikte üretilir (`--yeniden`) |
+| `results/09_rms.npz` | 09 | `loader.py` değişirse ya da veri eklenirse (`--yeniden`); git'e girmez |
 | `results/08_bilinmeyen_havuz.csv` | 08 | `preprocess.py`/`features.py` değişirse ya da havuzdaki etiket listesi değişirse (`--yeniden`) |
 
 **Script ↔ modül bağımlılığı:**
@@ -597,6 +643,7 @@ Komutlar `sinyal işleme` klasörünün içinden çalıştırılmalı. Scriptler
 | `src.train` | | sınıf listesi | | öznitelik setleri (+ 05'in CSV'si) |
 | 07 | | | | `resistive_residual` (+ 05'in CSV ve npz'si, `train`) |
 | 08 | | PLAID + WHITED + COOLL (05'in `jobs`/`process_one`'ı ile) | ✓ | ✓ (+ `train`, `openset`) |
+| 09 | | PLAID + WHITED + COOLL (ham) | | (yalnız `events`) |
 
 ---
 
@@ -631,3 +678,9 @@ Komutlar `sinyal işleme` klasörünün içinden çalıştırılmalı. Scriptler
 | Çalışma noktası | Cihazın gerçekten kullanacağı tek eşik. Bizde: bilinen doğrulukta ≤ 5 puan kayıp |
 | OOF (out-of-fold) | Her kaydın, kendisini eğitimde hiç görmemiş bir modelle skorlanması |
 | Hiyerarşik çıktı | Emin olunmayan durumda önce üst grubu söylemek: "rezistif ısıtıcı (muhtemelen kettle, %62)" |
+| Olay tespiti | Akım dizisinde "bir şey değişti" anını bulmak: cihaz takıldı, çıkarıldı, kademesi değişti |
+| CUSUM | Kümülatif toplam: sapmaları biriktiren, ν kadarını her periyotta geri alan, h'yi geçince alarm veren test (Page, 1954) |
+| ν, h | CUSUM'un toleransı (bundan küçük sapma birikmez) ve alarm eşiği |
+| Değişim noktası | Değişimin başladığı an. CUSUM'da kumbaranın en son boş olduğu periyot |
+| Oturma | Olaydan sonra akımın sabitlendiği an. Olay ile oturma arası açılış, sonrası kararlı durum |
+| Yanlış alarm / saat | Olay yokken verilen alarm sayısının kayıt süresine oranı |

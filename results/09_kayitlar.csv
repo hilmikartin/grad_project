@@ -1,0 +1,3254 @@
+dataset,label,group,f_grid,olay_sayisi,acma,kapama,sure_s
+PLAID,Hairdryer,PLAID/house1,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house1,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house1,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house2,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house2,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house2,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house2,60.0,1,True,False,2.0
+PLAID,Laptop,PLAID/house2,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house2,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house2,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house2,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house2,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house3,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house3,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house3,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house3,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house3,60.0,0,False,False,2.0
+PLAID,Hairdryer,PLAID/house4,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house4,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house4,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house4,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house4,60.0,1,True,False,2.0
+PLAID,Laptop,PLAID/house4,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house4,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house4,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house4,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house4,60.0,0,False,False,2.0
+PLAID,Hairdryer,PLAID/house6,60.0,1,True,False,1.6666666666666667
+PLAID,Hairdryer,PLAID/house6,60.0,1,True,False,2.2333333333333334
+PLAID,Hairdryer,PLAID/house6,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house6,60.0,1,True,False,1.6666666666666667
+PLAID,Hairdryer,PLAID/house6,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house6,60.0,1,True,False,1.3333333333333333
+PLAID,Laptop,PLAID/house6,60.0,1,True,False,6.133333333333334
+PLAID,Laptop,PLAID/house6,60.0,1,True,False,5.966666666666667
+PLAID,Laptop,PLAID/house6,60.0,1,True,False,5.466666666666667
+PLAID,Laptop,PLAID/house6,60.0,1,True,False,6.166666666666667
+PLAID,Laptop,PLAID/house6,60.0,1,True,False,6.166666666666667
+PLAID,Hairdryer,PLAID/house7,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house7,60.0,1,True,False,2.8
+PLAID,Hairdryer,PLAID/house7,60.0,1,True,False,2.8333333333333335
+PLAID,Hairdryer,PLAID/house7,60.0,1,True,False,3.3666666666666667
+PLAID,Hairdryer,PLAID/house7,60.0,1,True,False,3.466666666666667
+PLAID,Heater,PLAID/house7,60.0,1,True,False,3.0
+PLAID,Heater,PLAID/house7,60.0,1,True,False,2.0
+PLAID,Heater,PLAID/house7,60.0,1,True,False,2.0
+PLAID,Heater,PLAID/house7,60.0,1,True,False,2.0
+PLAID,Heater,PLAID/house7,60.0,1,True,False,2.0
+PLAID,Heater,PLAID/house7,60.0,1,True,False,2.0
+PLAID,Laptop,PLAID/house7,60.0,0,False,False,2.966666666666667
+PLAID,Laptop,PLAID/house7,60.0,0,False,False,2.933333333333333
+PLAID,Laptop,PLAID/house7,60.0,0,False,False,1.7666666666666666
+PLAID,Laptop,PLAID/house7,60.0,0,False,False,2.7
+PLAID,Laptop,PLAID/house7,60.0,0,False,False,4.366666666666666
+PLAID,Hairdryer,PLAID/house8,60.0,1,True,False,4.933333333333334
+PLAID,Hairdryer,PLAID/house8,60.0,1,True,False,5.133333333333334
+PLAID,Hairdryer,PLAID/house8,60.0,1,True,False,4.766666666666667
+PLAID,Hairdryer,PLAID/house8,60.0,1,True,False,3.933333333333333
+PLAID,Hairdryer,PLAID/house8,60.0,1,True,False,4.266666666666667
+PLAID,Hairdryer,PLAID/house9,60.0,1,True,False,3.6333333333333333
+PLAID,Hairdryer,PLAID/house9,60.0,1,True,False,3.2333333333333334
+PLAID,Hairdryer,PLAID/house9,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house9,60.0,1,True,False,3.566666666666667
+PLAID,Hairdryer,PLAID/house9,60.0,1,True,False,4.233333333333333
+PLAID,Laptop,PLAID/house9,60.0,0,False,False,3.0
+PLAID,Laptop,PLAID/house9,60.0,0,False,False,3.3333333333333335
+PLAID,Laptop,PLAID/house9,60.0,0,False,False,3.066666666666667
+PLAID,Laptop,PLAID/house9,60.0,0,False,False,3.9
+PLAID,Laptop,PLAID/house9,60.0,0,False,False,3.466666666666667
+PLAID,Hairdryer,PLAID/house10,60.0,1,True,False,3.7666666666666666
+PLAID,Hairdryer,PLAID/house10,60.0,1,True,False,3.8
+PLAID,Hairdryer,PLAID/house10,60.0,1,True,False,3.6
+PLAID,Hairdryer,PLAID/house10,60.0,1,True,False,3.7666666666666666
+PLAID,Hairdryer,PLAID/house10,60.0,1,True,False,4.066666666666666
+PLAID,Heater,PLAID/house10,60.0,1,True,False,5.433333333333334
+PLAID,Heater,PLAID/house10,60.0,1,True,False,5.766666666666667
+PLAID,Heater,PLAID/house10,60.0,1,True,False,5.933333333333334
+PLAID,Heater,PLAID/house10,60.0,1,True,False,4.566666666666666
+PLAID,Laptop,PLAID/house10,60.0,0,False,False,2.6333333333333333
+PLAID,Laptop,PLAID/house10,60.0,0,False,False,3.033333333333333
+PLAID,Laptop,PLAID/house10,60.0,0,False,False,2.7666666666666666
+PLAID,Laptop,PLAID/house10,60.0,0,False,False,2.5
+PLAID,Laptop,PLAID/house10,60.0,0,False,False,3.8333333333333335
+PLAID,Hairdryer,PLAID/house11,60.0,1,True,False,4.9
+PLAID,Hairdryer,PLAID/house11,60.0,1,True,False,3.7666666666666666
+PLAID,Hairdryer,PLAID/house11,60.0,1,True,False,4.933333333333334
+PLAID,Hairdryer,PLAID/house11,60.0,1,True,False,5.633333333333334
+PLAID,Hairdryer,PLAID/house11,60.0,1,True,False,5.366666666666666
+PLAID,Hairdryer,PLAID/house11,60.0,1,True,False,4.833333333333333
+PLAID,Laptop,PLAID/house11,60.0,0,False,False,4.433333333333334
+PLAID,Laptop,PLAID/house11,60.0,0,False,False,5.2
+PLAID,Laptop,PLAID/house11,60.0,0,False,False,5.566666666666666
+PLAID,Laptop,PLAID/house11,60.0,0,False,False,4.6
+PLAID,Laptop,PLAID/house11,60.0,0,False,False,5.666666666666667
+PLAID,Laptop,PLAID/house12,60.0,0,False,False,2.433333333333333
+PLAID,Laptop,PLAID/house12,60.0,0,False,False,2.3
+PLAID,Laptop,PLAID/house12,60.0,0,False,False,2.8333333333333335
+PLAID,Laptop,PLAID/house12,60.0,0,False,False,2.3
+PLAID,Laptop,PLAID/house12,60.0,0,False,False,2.3
+PLAID,Hairdryer,PLAID/house13,60.0,1,True,False,3.066666666666667
+PLAID,Hairdryer,PLAID/house13,60.0,1,True,False,3.5
+PLAID,Hairdryer,PLAID/house13,60.0,1,True,False,3.8666666666666667
+PLAID,Hairdryer,PLAID/house13,60.0,1,True,False,3.5
+PLAID,Hairdryer,PLAID/house13,60.0,1,True,False,3.3666666666666667
+PLAID,Heater,PLAID/house13,60.0,1,True,False,6.566666666666666
+PLAID,Heater,PLAID/house13,60.0,1,True,False,4.033333333333333
+PLAID,Heater,PLAID/house13,60.0,1,True,False,4.866666666666666
+PLAID,Heater,PLAID/house13,60.0,1,True,False,5.133333333333334
+PLAID,Heater,PLAID/house13,60.0,1,True,False,5.433333333333334
+PLAID,Laptop,PLAID/house14,60.0,0,False,False,2.466666666666667
+PLAID,Laptop,PLAID/house14,60.0,0,False,False,3.033333333333333
+PLAID,Laptop,PLAID/house14,60.0,0,False,False,3.3333333333333335
+PLAID,Laptop,PLAID/house14,60.0,0,False,False,3.2333333333333334
+PLAID,Laptop,PLAID/house14,60.0,0,False,False,3.3666666666666667
+PLAID,Heater,PLAID/house15,60.0,1,True,False,3.6666666666666665
+PLAID,Heater,PLAID/house15,60.0,0,False,False,2.5
+PLAID,Heater,PLAID/house15,60.0,1,True,False,3.3
+PLAID,Heater,PLAID/house15,60.0,1,True,False,3.2666666666666666
+PLAID,Heater,PLAID/house15,60.0,1,True,False,4.133333333333334
+PLAID,Laptop,PLAID/house15,60.0,0,False,False,2.8666666666666667
+PLAID,Laptop,PLAID/house15,60.0,0,False,False,3.066666666666667
+PLAID,Laptop,PLAID/house15,60.0,0,False,False,3.1333333333333333
+PLAID,Laptop,PLAID/house15,60.0,0,False,False,2.8333333333333335
+PLAID,Laptop,PLAID/house15,60.0,0,False,False,2.066666666666667
+PLAID,Heater,PLAID/house17,60.0,0,False,False,2.0
+PLAID,Heater,PLAID/house17,60.0,1,True,False,2.0
+PLAID,Heater,PLAID/house17,60.0,1,True,False,2.0
+PLAID,Heater,PLAID/house17,60.0,1,True,False,2.0
+PLAID,Heater,PLAID/house17,60.0,1,True,False,2.0
+PLAID,Laptop,PLAID/house17,60.0,1,True,False,4.566666666666666
+PLAID,Laptop,PLAID/house17,60.0,1,True,False,4.733333333333333
+PLAID,Laptop,PLAID/house17,60.0,1,True,False,4.166666666666667
+PLAID,Laptop,PLAID/house17,60.0,1,True,False,3.933333333333333
+PLAID,Laptop,PLAID/house17,60.0,1,True,False,6.833333333333333
+PLAID,Laptop,PLAID/house19,60.0,0,False,False,4.433333333333334
+PLAID,Laptop,PLAID/house19,60.0,0,False,False,5.2
+PLAID,Laptop,PLAID/house19,60.0,0,False,False,5.566666666666666
+PLAID,Laptop,PLAID/house19,60.0,0,False,False,4.6
+PLAID,Laptop,PLAID/house19,60.0,0,False,False,5.666666666666667
+PLAID,Laptop,PLAID/house20,60.0,0,False,False,4.633333333333334
+PLAID,Laptop,PLAID/house20,60.0,0,False,False,3.966666666666667
+PLAID,Laptop,PLAID/house20,60.0,0,False,False,4.866666666666666
+PLAID,Laptop,PLAID/house20,60.0,0,False,False,4.8
+PLAID,Laptop,PLAID/house20,60.0,0,False,False,4.8
+PLAID,Hairdryer,PLAID/house21,60.0,1,True,False,4.533333333333333
+PLAID,Hairdryer,PLAID/house21,60.0,1,True,False,4.6
+PLAID,Hairdryer,PLAID/house21,60.0,1,True,False,4.6
+PLAID,Hairdryer,PLAID/house21,60.0,1,True,False,4.6
+PLAID,Hairdryer,PLAID/house21,60.0,1,True,False,4.6
+PLAID,Laptop,PLAID/house23,60.0,0,False,False,4.8
+PLAID,Laptop,PLAID/house23,60.0,0,False,False,4.8
+PLAID,Laptop,PLAID/house23,60.0,0,False,False,4.8
+PLAID,Laptop,PLAID/house23,60.0,0,False,False,4.733333333333333
+PLAID,Laptop,PLAID/house23,60.0,0,False,False,4.733333333333333
+PLAID,Hairdryer,PLAID/house24,60.0,1,True,False,4.533333333333333
+PLAID,Hairdryer,PLAID/house24,60.0,1,True,False,4.4
+PLAID,Hairdryer,PLAID/house24,60.0,1,True,False,4.433333333333334
+PLAID,Hairdryer,PLAID/house24,60.0,1,True,False,4.533333333333333
+PLAID,Hairdryer,PLAID/house24,60.0,1,True,False,4.633333333333334
+PLAID,Laptop,PLAID/house24,60.0,0,False,False,4.766666666666667
+PLAID,Laptop,PLAID/house24,60.0,0,False,False,4.833333333333333
+PLAID,Laptop,PLAID/house24,60.0,0,False,False,4.833333333333333
+PLAID,Laptop,PLAID/house24,60.0,0,False,False,4.766666666666667
+PLAID,Laptop,PLAID/house24,60.0,0,False,False,4.8
+PLAID,Hairdryer,PLAID/house27,60.0,1,True,False,3.9
+PLAID,Hairdryer,PLAID/house27,60.0,1,True,False,3.1333333333333333
+PLAID,Hairdryer,PLAID/house27,60.0,1,True,False,4.933333333333334
+PLAID,Hairdryer,PLAID/house27,60.0,1,True,False,3.1333333333333333
+PLAID,Hairdryer,PLAID/house27,60.0,1,True,False,4.0
+PLAID,Laptop,PLAID/house27,60.0,0,False,False,3.466666666666667
+PLAID,Laptop,PLAID/house27,60.0,0,False,False,3.4
+PLAID,Laptop,PLAID/house27,60.0,0,False,False,3.933333333333333
+PLAID,Laptop,PLAID/house27,60.0,0,False,False,2.966666666666667
+PLAID,Laptop,PLAID/house27,60.0,0,False,False,3.2666666666666666
+PLAID,Hairdryer,PLAID/house28,60.0,1,True,False,2.7
+PLAID,Hairdryer,PLAID/house28,60.0,1,True,False,3.1333333333333333
+PLAID,Hairdryer,PLAID/house28,60.0,1,True,False,2.8
+PLAID,Hairdryer,PLAID/house28,60.0,1,True,False,2.8666666666666667
+PLAID,Hairdryer,PLAID/house28,60.0,1,True,False,2.8
+PLAID,Laptop,PLAID/house28,60.0,0,False,False,2.6666666666666665
+PLAID,Laptop,PLAID/house28,60.0,0,False,False,3.466666666666667
+PLAID,Laptop,PLAID/house28,60.0,0,False,False,2.5
+PLAID,Laptop,PLAID/house28,60.0,0,False,False,2.8666666666666667
+PLAID,Laptop,PLAID/house28,60.0,0,False,False,3.3333333333333335
+PLAID,Laptop,PLAID/house28,60.0,0,False,False,2.933333333333333
+PLAID,Laptop,PLAID/house28,60.0,0,False,False,3.2
+PLAID,Hairdryer,PLAID/house29,60.0,1,True,False,4.166666666666667
+PLAID,Hairdryer,PLAID/house29,60.0,1,True,False,3.8
+PLAID,Hairdryer,PLAID/house29,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house29,60.0,1,True,False,2.5
+PLAID,Hairdryer,PLAID/house29,60.0,1,True,False,3.066666666666667
+PLAID,Hairdryer,PLAID/house30,60.0,1,True,False,3.7
+PLAID,Hairdryer,PLAID/house30,60.0,1,True,False,4.3
+PLAID,Hairdryer,PLAID/house30,60.0,1,True,False,3.7666666666666666
+PLAID,Hairdryer,PLAID/house30,60.0,1,True,False,4.666666666666667
+PLAID,Hairdryer,PLAID/house30,60.0,1,True,False,4.233333333333333
+PLAID,Hairdryer,PLAID/house31,60.0,1,True,False,3.0
+PLAID,Hairdryer,PLAID/house31,60.0,1,True,False,2.6
+PLAID,Hairdryer,PLAID/house31,60.0,1,True,False,3.433333333333333
+PLAID,Hairdryer,PLAID/house31,60.0,1,True,False,2.8666666666666667
+PLAID,Hairdryer,PLAID/house31,60.0,1,True,False,3.0
+PLAID,Laptop,PLAID/house31,60.0,0,False,False,2.8666666666666667
+PLAID,Laptop,PLAID/house31,60.0,0,False,False,1.9666666666666666
+PLAID,Laptop,PLAID/house31,60.0,0,False,False,2.533333333333333
+PLAID,Laptop,PLAID/house31,60.0,0,False,False,2.4
+PLAID,Laptop,PLAID/house31,60.0,0,False,False,3.533333333333333
+PLAID,Hairdryer,PLAID/house32,60.0,1,True,False,3.433333333333333
+PLAID,Hairdryer,PLAID/house32,60.0,1,True,False,3.2666666666666666
+PLAID,Hairdryer,PLAID/house32,60.0,1,True,False,3.5
+PLAID,Hairdryer,PLAID/house32,60.0,1,True,False,4.633333333333334
+PLAID,Hairdryer,PLAID/house32,60.0,1,True,False,3.7666666666666666
+PLAID,Heater,PLAID/house32,60.0,1,True,False,5.066666666666666
+PLAID,Heater,PLAID/house32,60.0,1,True,False,5.433333333333334
+PLAID,Heater,PLAID/house32,60.0,1,True,False,5.4
+PLAID,Heater,PLAID/house32,60.0,1,True,False,6.533333333333333
+PLAID,Heater,PLAID/house32,60.0,1,True,False,6.7
+PLAID,Laptop,PLAID/house32,60.0,0,False,False,3.0
+PLAID,Laptop,PLAID/house32,60.0,0,False,False,3.3
+PLAID,Laptop,PLAID/house32,60.0,0,False,False,3.8333333333333335
+PLAID,Laptop,PLAID/house32,60.0,0,False,False,3.433333333333333
+PLAID,Laptop,PLAID/house32,60.0,0,False,False,3.8333333333333335
+PLAID,Hairdryer,PLAID/house33,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house33,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house33,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house33,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house33,60.0,1,True,False,2.0
+PLAID,Laptop,PLAID/house33,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house33,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house33,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house33,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house33,60.0,0,False,False,2.0
+PLAID,Hairdryer,PLAID/house34,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house34,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house34,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house34,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house34,60.0,1,True,False,2.0
+PLAID,Heater,PLAID/house34,60.0,1,True,False,2.0
+PLAID,Heater,PLAID/house34,60.0,1,True,False,2.0
+PLAID,Heater,PLAID/house34,60.0,1,True,False,2.0
+PLAID,Heater,PLAID/house34,60.0,1,True,False,2.0
+PLAID,Heater,PLAID/house34,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house37,60.0,0,False,False,2.0
+PLAID,Hairdryer,PLAID/house37,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house37,60.0,1,True,False,2.0
+PLAID,Laptop,PLAID/house37,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house37,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house37,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house37,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house37,60.0,0,False,False,2.0
+PLAID,Hairdryer,PLAID/house38,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house38,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house38,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house38,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house38,60.0,1,True,False,2.0
+PLAID,Laptop,PLAID/house38,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house38,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house38,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house38,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house38,60.0,0,False,False,2.0
+PLAID,Hairdryer,PLAID/house39,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house39,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house39,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house39,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house39,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house40,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house40,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house40,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house40,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house40,60.0,1,True,False,2.0
+PLAID,Laptop,PLAID/house40,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house40,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house40,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house40,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house40,60.0,0,False,False,2.0
+PLAID,Hairdryer,PLAID/house44,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house44,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house44,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house44,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house44,60.0,1,True,False,2.0
+PLAID,Laptop,PLAID/house44,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house44,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house44,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house44,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house44,60.0,0,False,False,2.0
+PLAID,Hairdryer,PLAID/house47,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house47,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house47,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house47,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house47,60.0,1,True,False,2.0
+PLAID,Laptop,PLAID/house47,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house47,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house47,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house47,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house47,60.0,0,False,False,2.0
+PLAID,Hairdryer,PLAID/house48,60.0,0,False,False,2.0
+PLAID,Hairdryer,PLAID/house48,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house48,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house48,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house48,60.0,1,True,False,2.0
+PLAID,Laptop,PLAID/house48,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house48,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house48,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house48,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house48,60.0,0,False,False,2.0
+PLAID,Hairdryer,PLAID/house49,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house49,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house49,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house49,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house49,60.0,1,True,False,2.0
+PLAID,Laptop,PLAID/house49,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house49,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house49,60.0,0,False,False,10.0
+PLAID,Laptop,PLAID/house49,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house49,60.0,0,False,False,2.0
+PLAID,Hairdryer,PLAID/house50,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house50,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house50,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house50,60.0,1,True,False,2.0
+PLAID,Laptop,PLAID/house50,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house50,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house50,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house50,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house50,60.0,0,False,False,2.0
+PLAID,Hairdryer,PLAID/house51,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house51,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house51,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house51,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house51,60.0,1,True,False,2.0
+PLAID,Laptop,PLAID/house51,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house51,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house51,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house51,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house51,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house52,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house52,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house52,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house52,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house52,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house53,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house53,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house53,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house53,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house53,60.0,0,False,False,2.0
+PLAID,Hairdryer,PLAID/house54,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house54,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house54,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house54,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house54,60.0,1,True,False,2.0
+PLAID,Laptop,PLAID/house54,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house54,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house54,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house54,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house54,60.0,0,False,False,2.0
+PLAID,Hairdryer,PLAID/house55,60.0,0,False,False,2.0
+PLAID,Hairdryer,PLAID/house55,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house55,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house55,60.0,1,True,False,2.0
+PLAID,Hairdryer,PLAID/house55,60.0,0,False,False,2.0
+PLAID,Laptop,PLAID/house55,60.0,1,True,False,2.0
+PLAID,Laptop,PLAID/house55,60.0,1,True,False,4.0
+PLAID,Laptop,PLAID/house55,60.0,1,True,False,4.0
+PLAID,Laptop,PLAID/house55,60.0,1,True,False,4.0
+PLAID,Laptop,PLAID/house55,60.0,1,True,False,4.0
+PLAID,Vacuum,PLAID/house3,60.0,1,True,False,2.0
+PLAID,Vacuum,PLAID/house3,60.0,1,True,False,2.0
+PLAID,Vacuum,PLAID/house3,60.0,1,True,False,2.0
+PLAID,Vacuum,PLAID/house3,60.0,1,True,False,2.0
+PLAID,Vacuum,PLAID/house3,60.0,1,True,False,2.0
+PLAID,Incandescent Light Bulb,PLAID/house4,60.0,1,True,False,2.0
+PLAID,Incandescent Light Bulb,PLAID/house4,60.0,1,True,False,2.0
+PLAID,Incandescent Light Bulb,PLAID/house4,60.0,1,True,False,2.0
+PLAID,Incandescent Light Bulb,PLAID/house4,60.0,1,True,False,2.0
+PLAID,Incandescent Light Bulb,PLAID/house4,60.0,1,True,False,2.0
+PLAID,Fan,PLAID/house4,60.0,1,True,False,2.0
+PLAID,Fan,PLAID/house4,60.0,1,True,False,2.0
+PLAID,Fan,PLAID/house4,60.0,1,True,False,2.0
+PLAID,Fan,PLAID/house4,60.0,1,True,False,2.0
+PLAID,Fan,PLAID/house4,60.0,1,True,False,2.0
+PLAID,Fan,PLAID/house6,60.0,1,True,False,3.8666666666666667
+PLAID,Fan,PLAID/house6,60.0,1,True,False,5.066666666666666
+PLAID,Fan,PLAID/house6,60.0,1,True,False,4.5
+PLAID,Fan,PLAID/house6,60.0,1,True,False,3.966666666666667
+PLAID,Fan,PLAID/house6,60.0,1,True,False,4.166666666666667
+PLAID,Incandescent Light Bulb,PLAID/house7,60.0,1,True,False,3.066666666666667
+PLAID,Incandescent Light Bulb,PLAID/house7,60.0,1,True,False,3.1
+PLAID,Incandescent Light Bulb,PLAID/house7,60.0,1,True,False,3.5
+PLAID,Incandescent Light Bulb,PLAID/house7,60.0,1,True,False,4.1
+PLAID,Incandescent Light Bulb,PLAID/house7,60.0,1,True,False,3.033333333333333
+PLAID,Fan,PLAID/house7,60.0,1,True,False,4.866666666666666
+PLAID,Fan,PLAID/house7,60.0,1,True,False,4.233333333333333
+PLAID,Fan,PLAID/house7,60.0,1,True,False,4.4
+PLAID,Fan,PLAID/house7,60.0,1,True,False,3.966666666666667
+PLAID,Fan,PLAID/house7,60.0,1,True,False,4.266666666666667
+PLAID,Incandescent Light Bulb,PLAID/house8,60.0,1,True,False,5.0
+PLAID,Incandescent Light Bulb,PLAID/house8,60.0,0,False,False,2.0
+PLAID,Incandescent Light Bulb,PLAID/house8,60.0,1,True,False,2.8
+PLAID,Incandescent Light Bulb,PLAID/house8,60.0,1,True,False,4.566666666666666
+PLAID,Fan,PLAID/house9,60.0,1,True,False,4.6
+PLAID,Fan,PLAID/house9,60.0,1,True,False,4.266666666666667
+PLAID,Fan,PLAID/house9,60.0,1,True,False,3.7333333333333334
+PLAID,Fan,PLAID/house9,60.0,1,True,False,3.6666666666666665
+PLAID,Fan,PLAID/house9,60.0,1,True,False,4.433333333333334
+PLAID,Fan,PLAID/house11,60.0,1,True,False,3.2666666666666666
+PLAID,Fan,PLAID/house11,60.0,1,True,False,3.6666666666666665
+PLAID,Fan,PLAID/house11,60.0,1,True,False,4.066666666666666
+PLAID,Fan,PLAID/house11,60.0,1,True,False,3.3333333333333335
+PLAID,Fan,PLAID/house11,60.0,1,True,False,3.5
+PLAID,Incandescent Light Bulb,PLAID/house12,60.0,1,True,False,2.7666666666666666
+PLAID,Incandescent Light Bulb,PLAID/house12,60.0,1,True,False,2.6333333333333333
+PLAID,Incandescent Light Bulb,PLAID/house12,60.0,1,True,False,2.933333333333333
+PLAID,Incandescent Light Bulb,PLAID/house12,60.0,1,True,False,3.7
+PLAID,Incandescent Light Bulb,PLAID/house12,60.0,1,True,False,3.8333333333333335
+PLAID,Fan,PLAID/house12,60.0,1,True,False,3.533333333333333
+PLAID,Fan,PLAID/house12,60.0,1,True,False,4.2
+PLAID,Fan,PLAID/house12,60.0,1,True,False,2.0
+PLAID,Fan,PLAID/house12,60.0,1,True,False,2.0
+PLAID,Fan,PLAID/house12,60.0,1,True,False,2.0
+PLAID,Fan,PLAID/house13,60.0,1,True,False,3.3666666666666667
+PLAID,Fan,PLAID/house13,60.0,1,True,False,4.6
+PLAID,Fan,PLAID/house13,60.0,1,True,False,4.133333333333334
+PLAID,Fan,PLAID/house13,60.0,1,True,False,4.133333333333334
+PLAID,Fan,PLAID/house13,60.0,1,True,False,4.733333333333333
+PLAID,Incandescent Light Bulb,PLAID/house14,60.0,1,True,False,2.933333333333333
+PLAID,Incandescent Light Bulb,PLAID/house14,60.0,1,True,False,3.3666666666666667
+PLAID,Incandescent Light Bulb,PLAID/house14,60.0,1,True,False,2.933333333333333
+PLAID,Incandescent Light Bulb,PLAID/house14,60.0,1,True,False,3.933333333333333
+PLAID,Incandescent Light Bulb,PLAID/house14,60.0,1,True,False,4.733333333333333
+PLAID,Fan,PLAID/house14,60.0,1,True,False,6.0
+PLAID,Fan,PLAID/house14,60.0,1,True,False,2.0
+PLAID,Fan,PLAID/house14,60.0,1,True,False,4.666666666666667
+PLAID,Fan,PLAID/house14,60.0,1,True,False,2.0
+PLAID,Fan,PLAID/house14,60.0,1,True,False,2.0
+PLAID,Fan,PLAID/house15,60.0,1,True,False,4.3
+PLAID,Fan,PLAID/house15,60.0,1,True,False,4.266666666666667
+PLAID,Fan,PLAID/house15,60.0,1,True,False,4.3
+PLAID,Fan,PLAID/house15,60.0,1,True,False,4.366666666666666
+PLAID,Fan,PLAID/house15,60.0,1,True,False,8.333333333333334
+PLAID,Incandescent Light Bulb,PLAID/house17,60.0,1,True,False,3.3
+PLAID,Incandescent Light Bulb,PLAID/house17,60.0,1,True,False,3.2
+PLAID,Incandescent Light Bulb,PLAID/house17,60.0,1,True,False,3.433333333333333
+PLAID,Incandescent Light Bulb,PLAID/house17,60.0,1,True,False,3.6
+PLAID,Incandescent Light Bulb,PLAID/house17,60.0,1,True,False,3.7
+PLAID,Fan,PLAID/house17,60.0,1,True,False,4.9
+PLAID,Fan,PLAID/house17,60.0,1,True,False,3.966666666666667
+PLAID,Fan,PLAID/house17,60.0,1,True,False,4.666666666666667
+PLAID,Fan,PLAID/house17,60.0,1,True,False,4.766666666666667
+PLAID,Fan,PLAID/house17,60.0,1,True,False,4.366666666666666
+PLAID,Fan,PLAID/house18,60.0,1,True,False,3.6333333333333333
+PLAID,Fan,PLAID/house18,60.0,1,True,False,4.233333333333333
+PLAID,Fan,PLAID/house18,60.0,1,True,False,3.8
+PLAID,Fan,PLAID/house18,60.0,1,True,False,4.433333333333334
+PLAID,Fan,PLAID/house18,60.0,1,True,False,4.866666666666666
+PLAID,Incandescent Light Bulb,PLAID/house19,60.0,1,True,False,2.2
+PLAID,Incandescent Light Bulb,PLAID/house19,60.0,1,True,False,3.6666666666666665
+PLAID,Incandescent Light Bulb,PLAID/house19,60.0,1,True,False,3.4
+PLAID,Incandescent Light Bulb,PLAID/house19,60.0,1,True,False,3.5
+PLAID,Incandescent Light Bulb,PLAID/house19,60.0,1,True,False,3.7666666666666666
+PLAID,Fan,PLAID/house19,60.0,1,True,False,3.8
+PLAID,Fan,PLAID/house19,60.0,1,True,False,3.533333333333333
+PLAID,Fan,PLAID/house19,60.0,1,True,False,4.1
+PLAID,Fan,PLAID/house19,60.0,1,True,False,4.066666666666666
+PLAID,Fan,PLAID/house19,60.0,1,True,False,4.2
+PLAID,Incandescent Light Bulb,PLAID/house20,60.0,1,True,False,4.166666666666667
+PLAID,Incandescent Light Bulb,PLAID/house20,60.0,1,True,False,4.5
+PLAID,Incandescent Light Bulb,PLAID/house20,60.0,1,True,False,4.466666666666667
+PLAID,Incandescent Light Bulb,PLAID/house20,60.0,1,True,False,4.5
+PLAID,Incandescent Light Bulb,PLAID/house20,60.0,1,True,False,4.133333333333334
+PLAID,Fan,PLAID/house20,60.0,1,True,False,3.0
+PLAID,Fan,PLAID/house20,60.0,1,True,False,3.1
+PLAID,Fan,PLAID/house20,60.0,1,True,False,3.433333333333333
+PLAID,Fan,PLAID/house20,60.0,1,True,False,3.8666666666666667
+PLAID,Fan,PLAID/house20,60.0,1,True,False,3.8333333333333335
+PLAID,Fan,PLAID/house21,60.0,1,True,False,4.3
+PLAID,Fan,PLAID/house21,60.0,1,True,False,3.9
+PLAID,Fan,PLAID/house21,60.0,1,True,False,4.3
+PLAID,Fan,PLAID/house21,60.0,1,True,False,4.366666666666666
+PLAID,Fan,PLAID/house21,60.0,1,True,False,4.266666666666667
+PLAID,Incandescent Light Bulb,PLAID/house22,60.0,1,True,False,4.4
+PLAID,Incandescent Light Bulb,PLAID/house22,60.0,1,True,False,4.366666666666666
+PLAID,Incandescent Light Bulb,PLAID/house22,60.0,1,True,False,4.2
+PLAID,Incandescent Light Bulb,PLAID/house22,60.0,1,True,False,4.466666666666667
+PLAID,Incandescent Light Bulb,PLAID/house22,60.0,1,True,False,3.466666666666667
+PLAID,Incandescent Light Bulb,PLAID/house23,60.0,1,True,False,4.566666666666666
+PLAID,Incandescent Light Bulb,PLAID/house23,60.0,1,True,False,4.566666666666666
+PLAID,Incandescent Light Bulb,PLAID/house23,60.0,0,False,False,3.4
+PLAID,Incandescent Light Bulb,PLAID/house23,60.0,1,True,False,4.433333333333334
+PLAID,Incandescent Light Bulb,PLAID/house23,60.0,1,True,False,4.5
+PLAID,Fan,PLAID/house23,60.0,1,True,False,4.466666666666667
+PLAID,Fan,PLAID/house23,60.0,1,True,False,4.4
+PLAID,Fan,PLAID/house23,60.0,1,True,False,4.2
+PLAID,Fan,PLAID/house23,60.0,1,True,False,4.266666666666667
+PLAID,Fan,PLAID/house23,60.0,1,True,False,4.3
+PLAID,Incandescent Light Bulb,PLAID/house24,60.0,1,True,False,4.533333333333333
+PLAID,Incandescent Light Bulb,PLAID/house24,60.0,1,True,False,4.5
+PLAID,Incandescent Light Bulb,PLAID/house24,60.0,1,True,False,4.6
+PLAID,Incandescent Light Bulb,PLAID/house24,60.0,1,True,False,3.2
+PLAID,Incandescent Light Bulb,PLAID/house24,60.0,1,True,False,4.566666666666666
+PLAID,Fan,PLAID/house24,60.0,1,True,False,4.3
+PLAID,Fan,PLAID/house24,60.0,1,True,False,4.366666666666666
+PLAID,Fan,PLAID/house24,60.0,1,True,False,4.233333333333333
+PLAID,Fan,PLAID/house24,60.0,1,True,False,4.233333333333333
+PLAID,Fan,PLAID/house24,60.0,1,True,False,4.4
+PLAID,Incandescent Light Bulb,PLAID/house25,60.0,1,True,False,4.433333333333334
+PLAID,Incandescent Light Bulb,PLAID/house25,60.0,1,True,False,4.433333333333334
+PLAID,Incandescent Light Bulb,PLAID/house25,60.0,1,True,False,4.566666666666666
+PLAID,Incandescent Light Bulb,PLAID/house25,60.0,1,True,False,4.566666666666666
+PLAID,Incandescent Light Bulb,PLAID/house25,60.0,1,True,False,4.3
+PLAID,Fan,PLAID/house25,60.0,1,True,False,4.366666666666666
+PLAID,Fan,PLAID/house25,60.0,1,True,False,4.433333333333334
+PLAID,Fan,PLAID/house25,60.0,1,True,False,4.433333333333334
+PLAID,Fan,PLAID/house25,60.0,1,True,False,4.333333333333333
+PLAID,Fan,PLAID/house25,60.0,1,True,False,4.4
+PLAID,Incandescent Light Bulb,PLAID/house28,60.0,1,True,False,3.566666666666667
+PLAID,Incandescent Light Bulb,PLAID/house28,60.0,1,True,False,3.3666666666666667
+PLAID,Incandescent Light Bulb,PLAID/house28,60.0,1,True,False,3.3333333333333335
+PLAID,Incandescent Light Bulb,PLAID/house28,60.0,1,True,False,3.2
+PLAID,Incandescent Light Bulb,PLAID/house28,60.0,1,True,False,2.9
+PLAID,Fan,PLAID/house28,60.0,1,True,False,4.733333333333333
+PLAID,Fan,PLAID/house28,60.0,1,True,False,3.4
+PLAID,Fan,PLAID/house28,60.0,1,True,False,3.6
+PLAID,Fan,PLAID/house28,60.0,1,True,False,4.033333333333333
+PLAID,Fan,PLAID/house28,60.0,1,True,False,4.866666666666666
+PLAID,Incandescent Light Bulb,PLAID/house29,60.0,1,True,False,3.433333333333333
+PLAID,Incandescent Light Bulb,PLAID/house29,60.0,1,True,False,3.3333333333333335
+PLAID,Incandescent Light Bulb,PLAID/house29,60.0,1,True,False,3.066666666666667
+PLAID,Incandescent Light Bulb,PLAID/house29,60.0,1,True,False,3.0
+PLAID,Incandescent Light Bulb,PLAID/house29,60.0,1,True,False,3.433333333333333
+PLAID,Incandescent Light Bulb,PLAID/house31,60.0,1,True,False,2.566666666666667
+PLAID,Incandescent Light Bulb,PLAID/house31,60.0,1,True,False,2.533333333333333
+PLAID,Incandescent Light Bulb,PLAID/house31,60.0,1,True,False,2.8666666666666667
+PLAID,Incandescent Light Bulb,PLAID/house31,60.0,1,True,False,2.2666666666666666
+PLAID,Incandescent Light Bulb,PLAID/house31,60.0,1,True,False,2.5
+PLAID,Incandescent Light Bulb,PLAID/house32,60.0,1,True,False,3.466666666666667
+PLAID,Incandescent Light Bulb,PLAID/house32,60.0,1,True,False,3.3666666666666667
+PLAID,Incandescent Light Bulb,PLAID/house32,60.0,1,True,False,3.8666666666666667
+PLAID,Incandescent Light Bulb,PLAID/house32,60.0,1,True,False,2.6666666666666665
+PLAID,Incandescent Light Bulb,PLAID/house32,60.0,1,True,False,3.3333333333333335
+PLAID,Fan,PLAID/house33,60.0,1,True,False,2.0
+PLAID,Fan,PLAID/house33,60.0,1,True,False,2.0
+PLAID,Fan,PLAID/house33,60.0,1,True,False,2.0
+PLAID,Fan,PLAID/house33,60.0,1,True,False,2.0
+PLAID,Fan,PLAID/house33,60.0,1,True,False,2.0
+PLAID,Vacuum,PLAID/house33,60.0,1,True,False,2.0
+PLAID,Vacuum,PLAID/house33,60.0,1,True,False,2.0
+PLAID,Vacuum,PLAID/house33,60.0,1,True,False,2.0
+PLAID,Fan,PLAID/house34,60.0,1,True,False,2.0
+PLAID,Fan,PLAID/house34,60.0,1,True,False,2.0
+PLAID,Fan,PLAID/house34,60.0,1,True,False,2.0
+PLAID,Fan,PLAID/house34,60.0,1,True,False,2.0
+PLAID,Fan,PLAID/house34,60.0,1,True,False,2.0
+PLAID,Vacuum,PLAID/house34,60.0,1,True,False,2.0
+PLAID,Vacuum,PLAID/house34,60.0,1,True,False,2.0
+PLAID,Vacuum,PLAID/house34,60.0,1,True,False,2.0
+PLAID,Vacuum,PLAID/house34,60.0,1,True,False,2.0
+PLAID,Vacuum,PLAID/house34,60.0,1,True,False,2.0
+PLAID,Incandescent Light Bulb,PLAID/house37,60.0,1,True,False,2.0
+PLAID,Incandescent Light Bulb,PLAID/house37,60.0,1,True,False,2.0
+PLAID,Incandescent Light Bulb,PLAID/house37,60.0,1,True,False,2.0
+PLAID,Incandescent Light Bulb,PLAID/house37,60.0,1,True,False,2.0
+PLAID,Incandescent Light Bulb,PLAID/house37,60.0,1,True,False,2.0
+PLAID,Fan,PLAID/house38,60.0,1,True,False,2.0
+PLAID,Fan,PLAID/house38,60.0,1,True,False,2.0
+PLAID,Fan,PLAID/house38,60.0,1,True,False,2.0
+PLAID,Fan,PLAID/house38,60.0,1,True,False,2.0
+PLAID,Fan,PLAID/house38,60.0,1,True,False,2.0
+PLAID,Incandescent Light Bulb,PLAID/house39,60.0,1,True,False,2.0
+PLAID,Incandescent Light Bulb,PLAID/house39,60.0,1,True,False,2.0
+PLAID,Incandescent Light Bulb,PLAID/house39,60.0,1,True,False,2.0
+PLAID,Incandescent Light Bulb,PLAID/house39,60.0,1,True,False,2.0
+PLAID,Incandescent Light Bulb,PLAID/house39,60.0,1,True,False,2.0
+PLAID,Vacuum,PLAID/house39,60.0,1,True,False,2.0
+PLAID,Vacuum,PLAID/house39,60.0,1,True,False,2.0
+PLAID,Vacuum,PLAID/house39,60.0,1,True,False,2.0
+PLAID,Vacuum,PLAID/house39,60.0,1,True,False,2.0
+PLAID,Vacuum,PLAID/house39,60.0,1,True,False,2.0
+PLAID,Incandescent Light Bulb,PLAID/house40,60.0,1,True,False,2.0
+PLAID,Incandescent Light Bulb,PLAID/house40,60.0,1,True,False,2.0
+PLAID,Incandescent Light Bulb,PLAID/house40,60.0,0,False,False,2.0
+PLAID,Incandescent Light Bulb,PLAID/house40,60.0,1,True,False,2.0
+PLAID,Incandescent Light Bulb,PLAID/house40,60.0,1,True,False,2.0
+PLAID,Vacuum,PLAID/house40,60.0,1,True,False,2.0
+PLAID,Vacuum,PLAID/house40,60.0,1,True,False,2.0
+PLAID,Vacuum,PLAID/house40,60.0,1,True,False,2.0
+PLAID,Vacuum,PLAID/house40,60.0,0,False,False,2.0
+PLAID,Vacuum,PLAID/house40,60.0,0,False,False,2.0
+PLAID,Incandescent Light Bulb,PLAID/house43,60.0,1,True,False,2.0
+PLAID,Incandescent Light Bulb,PLAID/house43,60.0,1,True,False,2.0
+PLAID,Incandescent Light Bulb,PLAID/house43,60.0,1,True,False,2.0
+PLAID,Incandescent Light Bulb,PLAID/house43,60.0,1,True,False,2.0
+PLAID,Incandescent Light Bulb,PLAID/house43,60.0,1,True,False,2.0
+PLAID,Vacuum,PLAID/house44,60.0,1,True,False,2.0
+PLAID,Vacuum,PLAID/house44,60.0,1,True,False,2.0
+PLAID,Vacuum,PLAID/house44,60.0,1,True,False,2.0
+PLAID,Vacuum,PLAID/house44,60.0,1,True,False,2.0
+PLAID,Vacuum,PLAID/house44,60.0,1,True,False,2.0
+PLAID,Incandescent Light Bulb,PLAID/house44,60.0,1,True,False,2.0
+PLAID,Incandescent Light Bulb,PLAID/house44,60.0,1,True,False,2.0
+PLAID,Incandescent Light Bulb,PLAID/house44,60.0,1,True,False,2.0
+PLAID,Incandescent Light Bulb,PLAID/house44,60.0,1,True,False,2.0
+PLAID,Incandescent Light Bulb,PLAID/house44,60.0,1,True,False,2.0
+PLAID,Fan,PLAID/house44,60.0,1,True,False,2.0
+PLAID,Fan,PLAID/house44,60.0,1,True,False,2.0
+PLAID,Fan,PLAID/house44,60.0,1,True,False,2.0
+PLAID,Fan,PLAID/house44,60.0,1,True,False,2.0
+PLAID,Fan,PLAID/house44,60.0,1,True,False,2.0
+PLAID,Incandescent Light Bulb,PLAID/house47,60.0,1,True,False,2.0
+PLAID,Incandescent Light Bulb,PLAID/house47,60.0,1,True,False,2.0
+PLAID,Incandescent Light Bulb,PLAID/house47,60.0,1,True,False,2.0
+PLAID,Incandescent Light Bulb,PLAID/house47,60.0,1,True,False,2.0
+PLAID,Incandescent Light Bulb,PLAID/house47,60.0,1,True,False,2.0
+PLAID,Vacuum,PLAID/house49,60.0,1,True,False,2.0
+PLAID,Vacuum,PLAID/house49,60.0,1,True,False,2.0
+PLAID,Vacuum,PLAID/house49,60.0,1,True,False,2.0
+PLAID,Vacuum,PLAID/house49,60.0,1,True,False,2.0
+PLAID,Vacuum,PLAID/house49,60.0,1,True,False,2.0
+PLAID,Incandescent Light Bulb,PLAID/house54,60.0,1,True,False,2.0
+PLAID,Incandescent Light Bulb,PLAID/house54,60.0,1,True,False,2.0
+PLAID,Incandescent Light Bulb,PLAID/house54,60.0,1,True,False,2.0
+PLAID,Incandescent Light Bulb,PLAID/house54,60.0,1,True,False,2.0
+PLAID,Incandescent Light Bulb,PLAID/house54,60.0,1,True,False,2.0
+PLAID,Fan,PLAID/house54,60.0,1,True,False,2.0
+PLAID,Fan,PLAID/house54,60.0,1,True,False,2.0
+PLAID,Fan,PLAID/house54,60.0,1,True,False,2.0
+PLAID,Fan,PLAID/house54,60.0,1,True,False,2.0
+PLAID,Fan,PLAID/house54,60.0,1,True,False,2.0
+PLAID,Vacuum,PLAID/house54,60.0,1,True,False,2.0
+PLAID,Vacuum,PLAID/house54,60.0,1,True,False,2.0
+PLAID,Vacuum,PLAID/house54,60.0,1,True,False,2.0
+PLAID,Vacuum,PLAID/house54,60.0,1,True,False,2.0
+PLAID,Vacuum,PLAID/house54,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house1,60.0,0,False,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house1,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house1,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house1,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house1,60.0,1,True,False,2.0
+PLAID,Fridge,PLAID/house1,60.0,0,False,False,10.0
+PLAID,Microwave,PLAID/house1,60.0,1,True,False,5.0
+PLAID,Microwave,PLAID/house1,60.0,1,True,False,5.0
+PLAID,Microwave,PLAID/house1,60.0,1,True,False,5.0
+PLAID,Microwave,PLAID/house1,60.0,1,True,False,5.0
+PLAID,Microwave,PLAID/house1,60.0,1,True,False,5.0
+PLAID,Air Conditioner,PLAID/house2,60.0,1,True,False,5.0
+PLAID,Air Conditioner,PLAID/house2,60.0,1,True,False,5.0
+PLAID,Air Conditioner,PLAID/house2,60.0,1,True,False,5.0
+PLAID,Compact Fluorescent Lamp,PLAID/house2,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house2,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house2,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house2,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house2,60.0,1,True,False,2.0
+PLAID,Fridge,PLAID/house2,60.0,0,False,False,4.0
+PLAID,Microwave,PLAID/house2,60.0,1,True,False,2.0
+PLAID,Microwave,PLAID/house2,60.0,1,True,False,2.0
+PLAID,Microwave,PLAID/house2,60.0,1,True,False,2.0
+PLAID,Microwave,PLAID/house2,60.0,1,True,False,2.0
+PLAID,Microwave,PLAID/house2,60.0,1,True,False,2.0
+PLAID,Air Conditioner,PLAID/house3,60.0,1,True,False,5.0
+PLAID,Air Conditioner,PLAID/house3,60.0,1,True,False,5.0
+PLAID,Air Conditioner,PLAID/house3,60.0,1,True,False,5.0
+PLAID,Compact Fluorescent Lamp,PLAID/house3,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house3,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house3,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house3,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house3,60.0,1,True,False,2.0
+PLAID,Fridge,PLAID/house3,60.0,0,False,False,10.0
+PLAID,Compact Fluorescent Lamp,PLAID/house4,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house4,60.0,1,True,False,2.0
+PLAID,Fridge,PLAID/house4,60.0,0,False,False,10.0
+PLAID,Washing Machine,PLAID/house4,60.0,0,False,False,6.666666666666667
+PLAID,Compact Fluorescent Lamp,PLAID/house5,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house5,60.0,1,True,False,2.0
+PLAID,Air Conditioner,PLAID/house6,60.0,1,True,False,2.0
+PLAID,Air Conditioner,PLAID/house6,60.0,1,True,False,2.0
+PLAID,Air Conditioner,PLAID/house6,60.0,1,True,False,5.433333333333334
+PLAID,Air Conditioner,PLAID/house6,60.0,1,True,False,6.533333333333333
+PLAID,Air Conditioner,PLAID/house6,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house6,60.0,1,True,False,3.566666666666667
+PLAID,Compact Fluorescent Lamp,PLAID/house6,60.0,1,True,False,2.9
+PLAID,Compact Fluorescent Lamp,PLAID/house6,60.0,1,True,False,1.8666666666666667
+PLAID,Compact Fluorescent Lamp,PLAID/house6,60.0,1,True,False,2.466666666666667
+PLAID,Compact Fluorescent Lamp,PLAID/house6,60.0,1,True,False,1.6
+PLAID,Compact Fluorescent Lamp,PLAID/house6,60.0,1,True,False,2.6
+PLAID,Compact Fluorescent Lamp,PLAID/house6,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house6,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house6,60.0,1,True,False,4.533333333333333
+PLAID,Compact Fluorescent Lamp,PLAID/house6,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house6,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house6,60.0,1,True,False,2.0
+PLAID,Fridge,PLAID/house6,60.0,1,True,False,2.0
+PLAID,Fridge,PLAID/house6,60.0,1,True,False,3.0
+PLAID,Fridge,PLAID/house6,60.0,1,True,False,3.0
+PLAID,Fridge,PLAID/house7,60.0,2,True,True,3.0
+PLAID,Compact Fluorescent Lamp,PLAID/house8,60.0,1,True,False,3.566666666666667
+PLAID,Compact Fluorescent Lamp,PLAID/house8,60.0,1,True,False,3.8333333333333335
+PLAID,Compact Fluorescent Lamp,PLAID/house8,60.0,1,True,False,4.6
+PLAID,Compact Fluorescent Lamp,PLAID/house8,60.0,1,True,False,2.8
+PLAID,Compact Fluorescent Lamp,PLAID/house8,60.0,1,True,False,3.3333333333333335
+PLAID,Air Conditioner,PLAID/house9,60.0,1,True,False,6.066666666666666
+PLAID,Air Conditioner,PLAID/house9,60.0,1,True,False,6.2
+PLAID,Air Conditioner,PLAID/house9,60.0,1,True,False,6.266666666666667
+PLAID,Air Conditioner,PLAID/house9,60.0,1,True,False,5.566666666666666
+PLAID,Air Conditioner,PLAID/house9,60.0,1,True,False,5.9
+PLAID,Compact Fluorescent Lamp,PLAID/house9,60.0,1,True,False,3.066666666666667
+PLAID,Compact Fluorescent Lamp,PLAID/house9,60.0,1,True,False,2.933333333333333
+PLAID,Compact Fluorescent Lamp,PLAID/house9,60.0,1,True,False,4.0
+PLAID,Compact Fluorescent Lamp,PLAID/house9,60.0,1,True,False,3.2333333333333334
+PLAID,Compact Fluorescent Lamp,PLAID/house9,60.0,1,True,False,3.3333333333333335
+PLAID,Washing Machine,PLAID/house9,60.0,1,True,False,5.233333333333333
+PLAID,Washing Machine,PLAID/house9,60.0,1,True,False,4.333333333333333
+PLAID,Washing Machine,PLAID/house9,60.0,1,True,False,4.2
+PLAID,Washing Machine,PLAID/house9,60.0,1,True,False,4.333333333333333
+PLAID,Washing Machine,PLAID/house9,60.0,1,True,False,4.2
+PLAID,Compact Fluorescent Lamp,PLAID/house10,60.0,1,True,False,4.166666666666667
+PLAID,Compact Fluorescent Lamp,PLAID/house10,60.0,1,True,False,3.933333333333333
+PLAID,Compact Fluorescent Lamp,PLAID/house10,60.0,1,True,False,3.3333333333333335
+PLAID,Compact Fluorescent Lamp,PLAID/house10,60.0,1,True,False,4.133333333333334
+PLAID,Compact Fluorescent Lamp,PLAID/house10,60.0,1,True,False,4.166666666666667
+PLAID,Fridge,PLAID/house10,60.0,0,False,False,3.0
+PLAID,Fridge,PLAID/house10,60.0,1,True,False,3.0
+PLAID,Fridge,PLAID/house10,60.0,1,True,False,3.0
+PLAID,Fridge,PLAID/house10,60.0,0,False,False,3.0
+PLAID,Fridge,PLAID/house10,60.0,1,True,False,3.0
+PLAID,Microwave,PLAID/house10,60.0,1,True,False,4.566666666666666
+PLAID,Microwave,PLAID/house10,60.0,1,True,False,4.833333333333333
+PLAID,Microwave,PLAID/house10,60.0,1,True,False,3.8666666666666667
+PLAID,Microwave,PLAID/house10,60.0,1,True,False,4.333333333333333
+PLAID,Microwave,PLAID/house10,60.0,1,True,False,4.6
+PLAID,Compact Fluorescent Lamp,PLAID/house11,60.0,1,True,False,4.2
+PLAID,Compact Fluorescent Lamp,PLAID/house11,60.0,1,True,False,4.4
+PLAID,Compact Fluorescent Lamp,PLAID/house11,60.0,1,True,False,4.9
+PLAID,Compact Fluorescent Lamp,PLAID/house11,60.0,1,True,False,4.8
+PLAID,Microwave,PLAID/house11,60.0,1,True,False,5.3
+PLAID,Microwave,PLAID/house11,60.0,1,True,False,5.066666666666666
+PLAID,Microwave,PLAID/house11,60.0,1,True,False,4.933333333333334
+PLAID,Microwave,PLAID/house11,60.0,1,True,False,4.866666666666666
+PLAID,Microwave,PLAID/house11,60.0,1,True,False,5.166666666666667
+PLAID,Microwave,PLAID/house12,60.0,1,True,False,4.1
+PLAID,Microwave,PLAID/house12,60.0,1,True,False,3.8
+PLAID,Microwave,PLAID/house12,60.0,1,True,False,4.733333333333333
+PLAID,Microwave,PLAID/house12,60.0,1,True,False,4.5
+PLAID,Microwave,PLAID/house12,60.0,1,True,False,3.933333333333333
+PLAID,Compact Fluorescent Lamp,PLAID/house13,60.0,1,True,False,3.9
+PLAID,Compact Fluorescent Lamp,PLAID/house13,60.0,1,True,False,3.0
+PLAID,Compact Fluorescent Lamp,PLAID/house13,60.0,1,True,False,3.2333333333333334
+PLAID,Compact Fluorescent Lamp,PLAID/house13,60.0,1,True,False,3.8333333333333335
+PLAID,Compact Fluorescent Lamp,PLAID/house13,60.0,1,True,False,4.466666666666667
+PLAID,Microwave,PLAID/house13,60.0,1,True,False,4.833333333333333
+PLAID,Microwave,PLAID/house13,60.0,1,True,False,4.366666666666666
+PLAID,Microwave,PLAID/house13,60.0,1,True,False,4.666666666666667
+PLAID,Microwave,PLAID/house13,60.0,1,True,False,3.0
+PLAID,Air Conditioner,PLAID/house14,60.0,1,True,False,4.466666666666667
+PLAID,Air Conditioner,PLAID/house14,60.0,1,True,False,2.0
+PLAID,Air Conditioner,PLAID/house14,60.0,1,True,False,3.9
+PLAID,Air Conditioner,PLAID/house14,60.0,1,True,False,2.0
+PLAID,Air Conditioner,PLAID/house14,60.0,1,True,False,3.0
+PLAID,Microwave,PLAID/house14,60.0,1,True,False,3.6
+PLAID,Microwave,PLAID/house14,60.0,1,True,False,3.1
+PLAID,Microwave,PLAID/house14,60.0,1,True,False,2.7
+PLAID,Microwave,PLAID/house14,60.0,1,True,False,3.533333333333333
+PLAID,Microwave,PLAID/house14,60.0,1,True,False,3.0
+PLAID,Microwave,PLAID/house15,60.0,1,True,False,4.166666666666667
+PLAID,Microwave,PLAID/house15,60.0,1,True,False,4.3
+PLAID,Microwave,PLAID/house15,60.0,1,True,False,4.1
+PLAID,Microwave,PLAID/house15,60.0,1,True,False,4.833333333333333
+PLAID,Microwave,PLAID/house15,60.0,1,True,False,4.766666666666667
+PLAID,Fridge,PLAID/house16,60.0,1,True,False,3.0
+PLAID,Fridge,PLAID/house16,60.0,1,True,False,3.0
+PLAID,Microwave,PLAID/house16,60.0,1,True,False,4.5
+PLAID,Microwave,PLAID/house16,60.0,1,True,False,5.2
+PLAID,Microwave,PLAID/house16,60.0,1,True,False,5.033333333333333
+PLAID,Microwave,PLAID/house16,60.0,1,True,False,3.0
+PLAID,Microwave,PLAID/house16,60.0,1,True,False,4.733333333333333
+PLAID,Microwave,PLAID/house17,60.0,1,True,False,3.3333333333333335
+PLAID,Microwave,PLAID/house17,60.0,1,True,False,3.0
+PLAID,Microwave,PLAID/house17,60.0,1,True,False,3.0
+PLAID,Microwave,PLAID/house17,60.0,1,True,False,3.0
+PLAID,Microwave,PLAID/house17,60.0,1,True,False,3.0
+PLAID,Air Conditioner,PLAID/house18,60.0,1,True,False,4.6
+PLAID,Air Conditioner,PLAID/house18,60.0,1,True,False,4.533333333333333
+PLAID,Air Conditioner,PLAID/house18,60.0,1,True,False,4.733333333333333
+PLAID,Air Conditioner,PLAID/house18,60.0,1,True,False,2.0
+PLAID,Air Conditioner,PLAID/house19,60.0,1,True,False,4.133333333333334
+PLAID,Air Conditioner,PLAID/house19,60.0,1,True,False,4.566666666666666
+PLAID,Air Conditioner,PLAID/house19,60.0,1,True,False,5.533333333333333
+PLAID,Air Conditioner,PLAID/house19,60.0,1,True,False,4.533333333333333
+PLAID,Air Conditioner,PLAID/house19,60.0,1,True,False,4.666666666666667
+PLAID,Air Conditioner,PLAID/house20,60.0,1,True,False,2.0
+PLAID,Air Conditioner,PLAID/house20,60.0,1,True,False,2.0
+PLAID,Air Conditioner,PLAID/house20,60.0,1,True,False,3.2
+PLAID,Air Conditioner,PLAID/house20,60.0,1,True,False,3.433333333333333
+PLAID,Air Conditioner,PLAID/house20,60.0,1,True,False,4.466666666666667
+PLAID,Compact Fluorescent Lamp,PLAID/house20,60.0,1,True,False,4.233333333333333
+PLAID,Compact Fluorescent Lamp,PLAID/house20,60.0,1,True,False,4.233333333333333
+PLAID,Compact Fluorescent Lamp,PLAID/house20,60.0,1,True,False,4.133333333333334
+PLAID,Compact Fluorescent Lamp,PLAID/house20,60.0,1,True,False,4.333333333333333
+PLAID,Microwave,PLAID/house20,60.0,1,True,False,4.2
+PLAID,Microwave,PLAID/house20,60.0,1,True,False,4.433333333333334
+PLAID,Microwave,PLAID/house20,60.0,1,True,False,4.166666666666667
+PLAID,Microwave,PLAID/house20,60.0,1,True,False,4.4
+PLAID,Microwave,PLAID/house20,60.0,1,True,False,4.466666666666667
+PLAID,Air Conditioner,PLAID/house21,60.0,0,False,False,4.633333333333334
+PLAID,Air Conditioner,PLAID/house21,60.0,1,True,False,2.0
+PLAID,Air Conditioner,PLAID/house21,60.0,1,True,False,4.166666666666667
+PLAID,Air Conditioner,PLAID/house21,60.0,1,True,False,4.666666666666667
+PLAID,Air Conditioner,PLAID/house21,60.0,1,True,False,4.566666666666666
+PLAID,Air Conditioner,PLAID/house21,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house21,60.0,1,True,False,4.233333333333333
+PLAID,Compact Fluorescent Lamp,PLAID/house21,60.0,1,True,False,4.1
+PLAID,Compact Fluorescent Lamp,PLAID/house21,60.0,1,True,False,4.466666666666667
+PLAID,Compact Fluorescent Lamp,PLAID/house21,60.0,1,True,False,4.466666666666667
+PLAID,Compact Fluorescent Lamp,PLAID/house21,60.0,1,True,False,4.166666666666667
+PLAID,Compact Fluorescent Lamp,PLAID/house21,60.0,1,True,False,4.133333333333334
+PLAID,Compact Fluorescent Lamp,PLAID/house21,60.0,1,True,False,4.633333333333334
+PLAID,Compact Fluorescent Lamp,PLAID/house21,60.0,1,True,False,4.633333333333334
+PLAID,Compact Fluorescent Lamp,PLAID/house21,60.0,1,True,False,4.6
+PLAID,Compact Fluorescent Lamp,PLAID/house21,60.0,1,True,False,4.533333333333333
+PLAID,Air Conditioner,PLAID/house22,60.0,1,True,False,4.166666666666667
+PLAID,Air Conditioner,PLAID/house22,60.0,1,True,False,2.0
+PLAID,Air Conditioner,PLAID/house22,60.0,1,True,False,4.366666666666666
+PLAID,Air Conditioner,PLAID/house22,60.0,1,True,False,2.0
+PLAID,Air Conditioner,PLAID/house22,60.0,0,False,False,4.433333333333334
+PLAID,Fridge,PLAID/house22,60.0,1,True,False,3.0
+PLAID,Fridge,PLAID/house22,60.0,1,True,False,3.0
+PLAID,Fridge,PLAID/house22,60.0,0,False,False,3.0
+PLAID,Fridge,PLAID/house22,60.0,0,False,False,3.0
+PLAID,Microwave,PLAID/house22,60.0,1,True,False,4.433333333333334
+PLAID,Microwave,PLAID/house22,60.0,1,True,False,4.3
+PLAID,Microwave,PLAID/house22,60.0,1,True,False,4.333333333333333
+PLAID,Microwave,PLAID/house22,60.0,1,True,False,4.366666666666666
+PLAID,Microwave,PLAID/house22,60.0,1,True,False,4.3
+PLAID,Microwave,PLAID/house23,60.0,1,True,False,4.966666666666667
+PLAID,Microwave,PLAID/house23,60.0,1,True,False,4.5
+PLAID,Microwave,PLAID/house23,60.0,1,True,False,4.566666666666666
+PLAID,Microwave,PLAID/house23,60.0,0,False,False,3.6
+PLAID,Microwave,PLAID/house23,60.0,1,True,False,4.4
+PLAID,Washing Machine,PLAID/house23,60.0,1,True,False,3.2333333333333334
+PLAID,Washing Machine,PLAID/house23,60.0,1,True,False,4.7
+PLAID,Washing Machine,PLAID/house23,60.0,1,True,False,4.666666666666667
+PLAID,Washing Machine,PLAID/house23,60.0,1,True,False,4.733333333333333
+PLAID,Washing Machine,PLAID/house23,60.0,1,True,False,4.566666666666666
+PLAID,Air Conditioner,PLAID/house25,60.0,0,False,False,3.533333333333333
+PLAID,Air Conditioner,PLAID/house25,60.0,1,True,False,4.266666666666667
+PLAID,Air Conditioner,PLAID/house25,60.0,1,True,False,3.0
+PLAID,Air Conditioner,PLAID/house25,60.0,1,True,False,3.533333333333333
+PLAID,Air Conditioner,PLAID/house25,60.0,1,True,False,4.266666666666667
+PLAID,Fridge,PLAID/house25,60.0,0,False,False,3.0
+PLAID,Fridge,PLAID/house25,60.0,0,False,False,1.0
+PLAID,Fridge,PLAID/house25,60.0,0,False,False,9.3
+PLAID,Washing Machine,PLAID/house26,60.0,1,True,False,4.3
+PLAID,Washing Machine,PLAID/house26,60.0,1,True,False,4.033333333333333
+PLAID,Washing Machine,PLAID/house26,60.0,1,True,False,3.533333333333333
+PLAID,Washing Machine,PLAID/house26,60.0,1,True,False,4.366666666666666
+PLAID,Washing Machine,PLAID/house26,60.0,1,True,False,3.7
+PLAID,Compact Fluorescent Lamp,PLAID/house27,60.0,1,True,False,3.5
+PLAID,Compact Fluorescent Lamp,PLAID/house27,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house27,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house27,60.0,1,True,False,2.4
+PLAID,Compact Fluorescent Lamp,PLAID/house27,60.0,1,True,False,2.5
+PLAID,Compact Fluorescent Lamp,PLAID/house27,60.0,1,True,False,2.533333333333333
+PLAID,Compact Fluorescent Lamp,PLAID/house27,60.0,1,True,False,2.533333333333333
+PLAID,Compact Fluorescent Lamp,PLAID/house27,60.0,1,True,False,3.2
+PLAID,Compact Fluorescent Lamp,PLAID/house27,60.0,1,True,False,3.3666666666666667
+PLAID,Compact Fluorescent Lamp,PLAID/house27,60.0,1,True,False,1.3
+PLAID,Fridge,PLAID/house27,60.0,1,True,False,2.0
+PLAID,Fridge,PLAID/house27,60.0,0,False,False,3.0
+PLAID,Microwave,PLAID/house27,60.0,1,True,False,4.8
+PLAID,Microwave,PLAID/house27,60.0,1,True,False,5.233333333333333
+PLAID,Microwave,PLAID/house27,60.0,1,True,False,7.0
+PLAID,Microwave,PLAID/house27,60.0,1,True,False,4.7
+PLAID,Microwave,PLAID/house27,60.0,1,True,False,6.033333333333333
+PLAID,Microwave,PLAID/house28,60.0,1,True,False,4.333333333333333
+PLAID,Microwave,PLAID/house28,60.0,1,True,False,4.566666666666666
+PLAID,Microwave,PLAID/house28,60.0,1,True,False,4.866666666666666
+PLAID,Microwave,PLAID/house28,60.0,1,True,False,3.966666666666667
+PLAID,Microwave,PLAID/house28,60.0,1,True,False,3.0
+PLAID,Compact Fluorescent Lamp,PLAID/house29,60.0,1,True,False,3.433333333333333
+PLAID,Compact Fluorescent Lamp,PLAID/house29,60.0,1,True,False,2.7666666666666666
+PLAID,Compact Fluorescent Lamp,PLAID/house29,60.0,1,True,False,2.8333333333333335
+PLAID,Compact Fluorescent Lamp,PLAID/house29,60.0,1,True,False,3.566666666666667
+PLAID,Compact Fluorescent Lamp,PLAID/house29,60.0,1,True,False,3.6333333333333333
+PLAID,Microwave,PLAID/house29,60.0,1,True,False,2.966666666666667
+PLAID,Microwave,PLAID/house29,60.0,1,True,False,3.7666666666666666
+PLAID,Microwave,PLAID/house29,60.0,1,True,False,3.933333333333333
+PLAID,Microwave,PLAID/house29,60.0,1,True,False,3.1
+PLAID,Microwave,PLAID/house29,60.0,1,True,False,2.8666666666666667
+PLAID,Microwave,PLAID/house30,60.0,1,True,False,4.466666666666667
+PLAID,Microwave,PLAID/house30,60.0,1,True,False,3.8666666666666667
+PLAID,Microwave,PLAID/house30,60.0,1,True,False,3.966666666666667
+PLAID,Microwave,PLAID/house30,60.0,1,True,False,4.3
+PLAID,Microwave,PLAID/house30,60.0,0,False,False,3.933333333333333
+PLAID,Washing Machine,PLAID/house30,60.0,0,False,False,13.433333333333334
+PLAID,Washing Machine,PLAID/house30,60.0,0,False,False,4.8
+PLAID,Washing Machine,PLAID/house30,60.0,1,True,False,3.6
+PLAID,Washing Machine,PLAID/house30,60.0,1,True,False,1.6666666666666667
+PLAID,Washing Machine,PLAID/house30,60.0,1,True,False,5.966666666666667
+PLAID,Washing Machine,PLAID/house30,60.0,1,True,False,5.166666666666667
+PLAID,Fridge,PLAID/house31,60.0,1,True,False,10.0
+PLAID,Fridge,PLAID/house31,60.0,1,True,False,10.0
+PLAID,Fridge,PLAID/house31,60.0,0,False,False,3.566666666666667
+PLAID,Fridge,PLAID/house31,60.0,1,True,False,3.0
+PLAID,Fridge,PLAID/house31,60.0,1,True,False,3.0
+PLAID,Microwave,PLAID/house31,60.0,1,True,False,4.2
+PLAID,Microwave,PLAID/house31,60.0,1,True,False,4.966666666666667
+PLAID,Microwave,PLAID/house31,60.0,1,True,False,4.2
+PLAID,Microwave,PLAID/house31,60.0,1,True,False,4.066666666666666
+PLAID,Microwave,PLAID/house31,60.0,1,True,False,3.5
+PLAID,Microwave,PLAID/house32,60.0,1,True,False,3.7666666666666666
+PLAID,Microwave,PLAID/house32,60.0,1,True,False,4.2
+PLAID,Microwave,PLAID/house32,60.0,1,True,False,4.2
+PLAID,Microwave,PLAID/house32,60.0,1,True,False,5.0
+PLAID,Microwave,PLAID/house32,60.0,1,True,False,2.8666666666666667
+PLAID,Compact Fluorescent Lamp,PLAID/house33,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house33,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house33,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house33,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house33,60.0,1,True,False,2.0
+PLAID,Fridge,PLAID/house33,60.0,1,True,False,3.0
+PLAID,Compact Fluorescent Lamp,PLAID/house34,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house34,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house34,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house34,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house34,60.0,1,True,False,2.0
+PLAID,Fridge,PLAID/house34,60.0,1,True,False,3.0
+PLAID,Microwave,PLAID/house34,60.0,1,True,False,5.0
+PLAID,Microwave,PLAID/house34,60.0,1,True,False,5.0
+PLAID,Microwave,PLAID/house34,60.0,1,True,False,5.0
+PLAID,Microwave,PLAID/house34,60.0,1,True,False,5.0
+PLAID,Microwave,PLAID/house34,60.0,1,True,False,5.0
+PLAID,Compact Fluorescent Lamp,PLAID/house35,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house35,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house35,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house35,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house35,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house36,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house36,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house36,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house36,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house36,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house37,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house37,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house37,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house37,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house37,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house38,60.0,0,False,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house38,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house38,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house38,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house38,60.0,1,True,False,2.0
+PLAID,Microwave,PLAID/house38,60.0,1,True,False,5.0
+PLAID,Microwave,PLAID/house38,60.0,1,True,False,3.0
+PLAID,Microwave,PLAID/house38,60.0,1,True,False,5.0
+PLAID,Microwave,PLAID/house38,60.0,1,True,False,5.0
+PLAID,Microwave,PLAID/house38,60.0,1,True,False,3.0
+PLAID,Air Conditioner,PLAID/house39,60.0,1,True,False,5.0
+PLAID,Air Conditioner,PLAID/house39,60.0,1,True,False,5.0
+PLAID,Air Conditioner,PLAID/house39,60.0,1,True,False,5.0
+PLAID,Air Conditioner,PLAID/house39,60.0,1,True,False,5.0
+PLAID,Air Conditioner,PLAID/house39,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house39,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house39,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house39,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house39,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house39,60.0,1,True,False,2.0
+PLAID,Fridge,PLAID/house39,60.0,0,False,False,3.0
+PLAID,Microwave,PLAID/house39,60.0,1,True,False,2.0
+PLAID,Microwave,PLAID/house39,60.0,1,True,False,2.0
+PLAID,Microwave,PLAID/house39,60.0,1,True,False,2.0
+PLAID,Microwave,PLAID/house39,60.0,1,True,False,2.0
+PLAID,Microwave,PLAID/house39,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house40,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house40,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house40,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house40,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house40,60.0,1,True,False,2.0
+PLAID,Microwave,PLAID/house40,60.0,1,True,False,3.0
+PLAID,Microwave,PLAID/house40,60.0,1,True,False,5.0
+PLAID,Microwave,PLAID/house40,60.0,1,True,False,5.0
+PLAID,Microwave,PLAID/house40,60.0,1,True,False,5.0
+PLAID,Microwave,PLAID/house40,60.0,1,True,False,5.0
+PLAID,Washing Machine,PLAID/house40,60.0,1,True,False,6.666666666666667
+PLAID,Compact Fluorescent Lamp,PLAID/house41,60.0,0,False,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house41,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house41,60.0,0,False,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house41,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house41,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house41,60.0,1,True,False,4.0
+PLAID,Compact Fluorescent Lamp,PLAID/house41,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house41,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house41,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house41,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house42,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house42,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house42,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house42,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house42,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house42,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house42,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house42,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house42,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house42,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house43,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house43,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house43,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house43,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house43,60.0,1,True,False,2.0
+PLAID,Microwave,PLAID/house44,60.0,1,True,False,5.0
+PLAID,Microwave,PLAID/house44,60.0,1,True,False,3.0
+PLAID,Microwave,PLAID/house44,60.0,1,True,False,5.0
+PLAID,Microwave,PLAID/house44,60.0,1,True,False,5.0
+PLAID,Microwave,PLAID/house44,60.0,1,True,False,5.0
+PLAID,Washing Machine,PLAID/house44,60.0,1,True,False,9.2
+PLAID,Compact Fluorescent Lamp,PLAID/house45,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house45,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house45,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house45,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house45,60.0,1,True,False,2.0
+PLAID,Microwave,PLAID/house46,60.0,1,True,False,5.0
+PLAID,Microwave,PLAID/house46,60.0,1,True,False,5.0
+PLAID,Microwave,PLAID/house46,60.0,1,True,False,5.0
+PLAID,Microwave,PLAID/house46,60.0,1,True,False,5.0
+PLAID,Microwave,PLAID/house46,60.0,1,True,False,5.0
+PLAID,Fridge,PLAID/house47,60.0,1,True,False,3.0
+PLAID,Fridge,PLAID/house48,60.0,2,True,True,3.0
+PLAID,Compact Fluorescent Lamp,PLAID/house49,60.0,0,False,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house49,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house49,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house49,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house49,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house49,60.0,1,True,False,2.0
+PLAID,Fridge,PLAID/house49,60.0,1,True,False,3.0
+PLAID,Microwave,PLAID/house49,60.0,1,True,False,5.0
+PLAID,Microwave,PLAID/house49,60.0,1,True,False,5.0
+PLAID,Microwave,PLAID/house49,60.0,1,True,False,5.0
+PLAID,Microwave,PLAID/house49,60.0,1,True,False,5.0
+PLAID,Microwave,PLAID/house49,60.0,1,True,False,5.0
+PLAID,Compact Fluorescent Lamp,PLAID/house50,60.0,1,True,False,4.0
+PLAID,Compact Fluorescent Lamp,PLAID/house50,60.0,1,True,False,4.0
+PLAID,Compact Fluorescent Lamp,PLAID/house50,60.0,1,True,False,4.0
+PLAID,Compact Fluorescent Lamp,PLAID/house50,60.0,1,True,False,4.0
+PLAID,Compact Fluorescent Lamp,PLAID/house50,60.0,1,True,False,4.0
+PLAID,Air Conditioner,PLAID/house51,60.0,1,True,False,2.0
+PLAID,Air Conditioner,PLAID/house51,60.0,1,True,False,2.0
+PLAID,Air Conditioner,PLAID/house51,60.0,1,True,False,2.0
+PLAID,Air Conditioner,PLAID/house51,60.0,1,True,False,2.0
+PLAID,Air Conditioner,PLAID/house51,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house51,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house51,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house51,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house51,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house51,60.0,1,True,False,2.0
+PLAID,Washing Machine,PLAID/house51,60.0,1,True,False,2.0
+PLAID,Air Conditioner,PLAID/house52,60.0,1,True,False,2.0
+PLAID,Air Conditioner,PLAID/house52,60.0,1,True,False,2.0
+PLAID,Air Conditioner,PLAID/house52,60.0,1,True,False,2.0
+PLAID,Air Conditioner,PLAID/house52,60.0,1,True,False,2.0
+PLAID,Air Conditioner,PLAID/house52,60.0,1,True,False,2.0
+PLAID,Fridge,PLAID/house52,60.0,0,False,False,3.0
+PLAID,Microwave,PLAID/house52,60.0,1,True,False,5.0
+PLAID,Microwave,PLAID/house52,60.0,1,True,False,5.0
+PLAID,Microwave,PLAID/house52,60.0,1,True,False,5.0
+PLAID,Microwave,PLAID/house52,60.0,1,True,False,5.0
+PLAID,Microwave,PLAID/house52,60.0,1,True,False,5.0
+PLAID,Fridge,PLAID/house54,60.0,1,True,False,3.0
+PLAID,Microwave,PLAID/house54,60.0,1,True,False,5.0
+PLAID,Microwave,PLAID/house54,60.0,1,True,False,5.0
+PLAID,Microwave,PLAID/house54,60.0,1,True,False,5.0
+PLAID,Microwave,PLAID/house54,60.0,1,True,False,5.0
+PLAID,Microwave,PLAID/house54,60.0,1,True,False,5.0
+PLAID,Compact Fluorescent Lamp,PLAID/house55,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house55,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house55,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house55,60.0,1,True,False,2.0
+PLAID,Compact Fluorescent Lamp,PLAID/house55,60.0,1,True,False,2.0
+PLAID,Fridge,PLAID/house55,60.0,1,True,False,3.0
+PLAID,Washing Machine,PLAID/house55,60.0,0,False,False,10.0
+WHITED,AC,WHITED/AC/Electrolux,50.0,1,True,False,5.1
+WHITED,AC,WHITED/AC/Electrolux,50.0,1,True,False,5.1
+WHITED,AC,WHITED/AC/Electrolux,50.0,1,True,False,5.1
+WHITED,AC,WHITED/AC/Electrolux,50.0,1,True,False,5.1
+WHITED,AC,WHITED/AC/Electrolux,50.0,1,True,False,5.1
+WHITED,AC,WHITED/AC/Electrolux,50.0,1,True,False,5.1
+WHITED,AC,WHITED/AC/Electrolux,50.0,1,True,False,5.1
+WHITED,AC,WHITED/AC/Electrolux,50.0,1,True,False,5.1
+WHITED,AC,WHITED/AC/Electrolux,50.0,1,True,False,5.1
+WHITED,AC,WHITED/AC/Electrolux,50.0,1,True,False,5.1
+WHITED,AirPump,WHITED/AirPump/SimexHB-135C,50.0,1,True,False,5.1
+WHITED,AirPump,WHITED/AirPump/SimexHB-135C,50.0,1,True,False,5.1
+WHITED,AirPump,WHITED/AirPump/SimexHB-135C,50.0,1,True,False,5.1
+WHITED,AirPump,WHITED/AirPump/SimexHB-135C,50.0,1,True,False,5.1
+WHITED,AirPump,WHITED/AirPump/SimexHB-135C,50.0,1,True,False,5.1
+WHITED,AirPump,WHITED/AirPump/SimexHB-135C,50.0,1,True,False,5.1
+WHITED,AirPump,WHITED/AirPump/SimexHB-135C,50.0,1,True,False,5.1
+WHITED,AirPump,WHITED/AirPump/SimexHB-135C,50.0,1,True,False,5.1
+WHITED,AirPump,WHITED/AirPump/SimexHB-135C,50.0,1,True,False,5.1
+WHITED,AirPump,WHITED/AirPump/SimexHB-135C,50.0,1,True,False,5.1
+WHITED,BenchGrinder,WHITED/BenchGrinder/KinFujiKBG2080,50.0,1,True,False,5.1
+WHITED,BenchGrinder,WHITED/BenchGrinder/KinFujiKBG2080,50.0,1,True,False,5.1
+WHITED,BenchGrinder,WHITED/BenchGrinder/KinFujiKBG2080,50.0,1,True,False,5.1
+WHITED,BenchGrinder,WHITED/BenchGrinder/KinFujiKBG2080,50.0,1,True,False,5.1
+WHITED,BenchGrinder,WHITED/BenchGrinder/KinFujiKBG2080,50.0,1,True,False,5.1
+WHITED,BenchGrinder,WHITED/BenchGrinder/KinFujiKBG2080,50.0,1,True,False,5.1
+WHITED,BenchGrinder,WHITED/BenchGrinder/KinFujiKBG2080,50.0,1,True,False,5.1
+WHITED,BenchGrinder,WHITED/BenchGrinder/KinFujiKBG2080,50.0,1,True,False,5.1
+WHITED,BenchGrinder,WHITED/BenchGrinder/KinFujiKBG2080,50.0,1,True,False,5.1
+WHITED,BenchGrinder,WHITED/BenchGrinder/KinFujiKBG2080,50.0,1,True,False,5.1
+WHITED,CFL,WHITED/CFL/IKEA15W,50.0,1,True,False,5.1
+WHITED,CFL,WHITED/CFL/IKEA15W,50.0,1,True,False,5.1
+WHITED,CFL,WHITED/CFL/IKEA15W,50.0,1,True,False,5.1
+WHITED,CFL,WHITED/CFL/IKEA15W,50.0,1,True,False,5.1
+WHITED,CFL,WHITED/CFL/IKEA15W,50.0,1,True,False,5.1
+WHITED,CFL,WHITED/CFL/IKEA15W,50.0,1,True,False,5.1
+WHITED,CFL,WHITED/CFL/IKEA15W,50.0,1,True,False,5.1
+WHITED,CFL,WHITED/CFL/IKEA15W,50.0,1,True,False,5.1
+WHITED,CFL,WHITED/CFL/IKEA15W,50.0,1,True,False,5.1
+WHITED,CFL,WHITED/CFL/IKEA15W,50.0,1,True,False,5.1
+WHITED,CFL,WHITED/CFL/PhilipsGenie8W,50.0,0,False,False,5.1
+WHITED,CFL,WHITED/CFL/PhilipsGenie8W,50.0,0,False,False,5.1
+WHITED,CFL,WHITED/CFL/PhilipsGenie8W,50.0,0,False,False,5.1
+WHITED,CFL,WHITED/CFL/PhilipsGenie8W,50.0,0,False,False,5.1
+WHITED,CFL,WHITED/CFL/PhilipsGenie8W,50.0,0,False,False,5.1
+WHITED,CFL,WHITED/CFL/PhilipsGenie8W,50.0,0,False,False,5.1
+WHITED,CFL,WHITED/CFL/PhilipsGenie8W,50.0,0,False,False,5.1
+WHITED,CFL,WHITED/CFL/PhilipsGenie8W,50.0,0,False,False,5.1
+WHITED,CFL,WHITED/CFL/PhilipsGenie8W,50.0,0,False,False,5.1
+WHITED,CFL,WHITED/CFL/PhilipsGenie8W,50.0,0,False,False,5.1
+WHITED,CableModem,WHITED/CableModem/MotorolaSB5102,60.0,1,True,False,5.1
+WHITED,CableModem,WHITED/CableModem/MotorolaSB5102,60.0,1,True,False,5.1
+WHITED,CableModem,WHITED/CableModem/MotorolaSB5102,60.0,1,True,False,5.1
+WHITED,CableModem,WHITED/CableModem/MotorolaSB5102,60.0,1,True,False,5.1
+WHITED,CableModem,WHITED/CableModem/MotorolaSB5102,60.0,1,True,False,5.1
+WHITED,CableModem,WHITED/CableModem/MotorolaSB5102,60.0,1,True,False,5.1
+WHITED,CableModem,WHITED/CableModem/MotorolaSB5102,60.0,1,True,False,5.1
+WHITED,CableModem,WHITED/CableModem/MotorolaSB5102,60.0,1,True,False,5.1
+WHITED,CableModem,WHITED/CableModem/MotorolaSB5102,60.0,1,True,False,5.1
+WHITED,CableModem,WHITED/CableModem/MotorolaSB5102,60.0,1,True,False,5.1
+WHITED,CableReceiver,WHITED/CableReceiver/MotorolaDCT700,60.0,1,True,False,5.1
+WHITED,CableReceiver,WHITED/CableReceiver/MotorolaDCT700,60.0,1,True,False,5.1
+WHITED,CableReceiver,WHITED/CableReceiver/MotorolaDCT700,60.0,1,True,False,5.1
+WHITED,CableReceiver,WHITED/CableReceiver/MotorolaDCT700,60.0,1,True,False,5.1
+WHITED,CableReceiver,WHITED/CableReceiver/MotorolaDCT700,60.0,1,True,False,5.1
+WHITED,CableReceiver,WHITED/CableReceiver/MotorolaDCT700,60.0,1,True,False,5.1
+WHITED,CableReceiver,WHITED/CableReceiver/MotorolaDCT700,60.0,1,True,False,5.1
+WHITED,CableReceiver,WHITED/CableReceiver/MotorolaDCT700,60.0,1,True,False,5.1
+WHITED,CableReceiver,WHITED/CableReceiver/MotorolaDCT700,60.0,1,True,False,5.1
+WHITED,CableReceiver,WHITED/CableReceiver/MotorolaDCT700,60.0,1,True,False,5.1
+WHITED,Charger,WHITED/Charger/Asus,50.0,1,True,False,5.1
+WHITED,Charger,WHITED/Charger/Asus,50.0,1,True,False,5.1
+WHITED,Charger,WHITED/Charger/Asus,50.0,1,True,False,5.1
+WHITED,Charger,WHITED/Charger/Asus,50.0,1,True,False,5.1
+WHITED,Charger,WHITED/Charger/Asus,50.0,1,True,False,5.1
+WHITED,Charger,WHITED/Charger/Asus,50.0,1,True,False,5.1
+WHITED,Charger,WHITED/Charger/Asus,50.0,1,True,False,5.1
+WHITED,Charger,WHITED/Charger/Asus,50.0,1,True,False,5.1
+WHITED,Charger,WHITED/Charger/Asus,50.0,1,True,False,5.1
+WHITED,Charger,WHITED/Charger/Asus,50.0,1,True,False,5.1
+WHITED,Charger,WHITED/Charger/Blackberry,50.0,0,False,False,5.1
+WHITED,Charger,WHITED/Charger/Blackberry,50.0,0,False,False,5.1
+WHITED,Charger,WHITED/Charger/Blackberry,50.0,0,False,False,5.1
+WHITED,Charger,WHITED/Charger/Blackberry,50.0,0,False,False,5.1
+WHITED,Charger,WHITED/Charger/Blackberry,50.0,0,False,False,5.1
+WHITED,Charger,WHITED/Charger/Blackberry,50.0,0,False,False,5.1
+WHITED,Charger,WHITED/Charger/Blackberry,50.0,0,False,False,5.1
+WHITED,Charger,WHITED/Charger/Blackberry,50.0,0,False,False,5.1
+WHITED,Charger,WHITED/Charger/Blackberry,50.0,0,False,False,5.1
+WHITED,Charger,WHITED/Charger/Blackberry,50.0,0,False,False,5.1
+WHITED,Charger,WHITED/Charger/Hahnel,50.0,1,True,False,5.1
+WHITED,Charger,WHITED/Charger/Hahnel,50.0,1,True,False,5.1
+WHITED,Charger,WHITED/Charger/Hahnel,50.0,1,True,False,5.1
+WHITED,Charger,WHITED/Charger/Hahnel,50.0,1,True,False,5.1
+WHITED,Charger,WHITED/Charger/Hahnel,50.0,1,True,False,5.1
+WHITED,Charger,WHITED/Charger/Hahnel,50.0,1,True,False,5.1
+WHITED,Charger,WHITED/Charger/Hahnel,50.0,1,True,False,5.1
+WHITED,Charger,WHITED/Charger/Hahnel,50.0,1,True,False,5.1
+WHITED,Charger,WHITED/Charger/Hahnel,50.0,1,True,False,5.1
+WHITED,Charger,WHITED/Charger/Hahnel,50.0,1,True,False,5.1
+WHITED,Charger,WHITED/Charger/Patona,50.0,0,False,False,5.1
+WHITED,Charger,WHITED/Charger/Patona,50.0,0,False,False,5.1
+WHITED,Charger,WHITED/Charger/Patona,50.0,0,False,False,5.1
+WHITED,Charger,WHITED/Charger/Patona,50.0,0,False,False,5.1
+WHITED,Charger,WHITED/Charger/Patona,50.0,0,False,False,5.1
+WHITED,Charger,WHITED/Charger/Patona,50.0,0,False,False,5.1
+WHITED,Charger,WHITED/Charger/Patona,50.0,0,False,False,5.1
+WHITED,Charger,WHITED/Charger/Patona,50.0,0,False,False,5.1
+WHITED,Charger,WHITED/Charger/Patona,50.0,0,False,False,5.1
+WHITED,Charger,WHITED/Charger/Patona,50.0,0,False,False,5.1
+WHITED,Charger,WHITED/Charger/SamsungTravelAdapter1A,50.0,1,True,False,5.1
+WHITED,Charger,WHITED/Charger/SamsungTravelAdapter1A,50.0,1,True,False,5.1
+WHITED,Charger,WHITED/Charger/SamsungTravelAdapter1A,50.0,1,True,False,5.1
+WHITED,Charger,WHITED/Charger/SamsungTravelAdapter1A,50.0,1,True,False,5.1
+WHITED,Charger,WHITED/Charger/SamsungTravelAdapter1A,50.0,1,True,False,5.1
+WHITED,Charger,WHITED/Charger/SamsungTravelAdapter1A,50.0,1,True,False,5.1
+WHITED,Charger,WHITED/Charger/SamsungTravelAdapter1A,50.0,1,True,False,5.1
+WHITED,Charger,WHITED/Charger/SamsungTravelAdapter1A,50.0,1,True,False,5.1
+WHITED,Charger,WHITED/Charger/SamsungTravelAdapter1A,50.0,1,True,False,5.1
+WHITED,Charger,WHITED/Charger/SamsungTravelAdapter1A,50.0,1,True,False,5.1
+WHITED,Charger,WHITED/Charger/SamsungTravelAdapter2A,50.0,1,True,False,5.1
+WHITED,Charger,WHITED/Charger/SamsungTravelAdapter2A,50.0,1,True,False,5.1
+WHITED,Charger,WHITED/Charger/SamsungTravelAdapter2A,50.0,1,True,False,5.1
+WHITED,Charger,WHITED/Charger/SamsungTravelAdapter2A,50.0,1,True,False,5.1
+WHITED,Charger,WHITED/Charger/SamsungTravelAdapter2A,50.0,1,True,False,5.1
+WHITED,Charger,WHITED/Charger/SamsungTravelAdapter2A,50.0,1,True,False,5.1
+WHITED,Charger,WHITED/Charger/SamsungTravelAdapter2A,50.0,1,True,False,5.1
+WHITED,Charger,WHITED/Charger/SamsungTravelAdapter2A,50.0,1,True,False,5.1
+WHITED,Charger,WHITED/Charger/SamsungTravelAdapter2A,50.0,1,True,False,5.1
+WHITED,Charger,WHITED/Charger/SamsungTravelAdapter2A,50.0,1,True,False,5.1
+WHITED,Charger,WHITED/Charger/TAS1801,50.0,1,True,False,5.1
+WHITED,Charger,WHITED/Charger/TAS1801,50.0,1,True,False,5.1
+WHITED,Charger,WHITED/Charger/TAS1801,50.0,1,True,False,5.1
+WHITED,Charger,WHITED/Charger/TAS1801,50.0,1,True,False,5.1
+WHITED,Charger,WHITED/Charger/TAS1801,50.0,1,True,False,5.1
+WHITED,Charger,WHITED/Charger/TAS1801,50.0,1,True,False,5.1
+WHITED,Charger,WHITED/Charger/TAS1801,50.0,1,True,False,5.1
+WHITED,Charger,WHITED/Charger/TAS1801,50.0,1,True,False,5.1
+WHITED,Charger,WHITED/Charger/TAS1801,50.0,1,True,False,5.1
+WHITED,Charger,WHITED/Charger/TAS1801,50.0,1,True,False,5.1
+WHITED,CoffeeMachine,WHITED/CoffeeMachine/AlaskaCM2209m,50.0,1,True,False,5.1
+WHITED,CoffeeMachine,WHITED/CoffeeMachine/AlaskaCM2209m,50.0,1,True,False,5.1
+WHITED,CoffeeMachine,WHITED/CoffeeMachine/AlaskaCM2209m,50.0,1,True,False,5.1
+WHITED,CoffeeMachine,WHITED/CoffeeMachine/AlaskaCM2209m,50.0,1,True,False,5.1
+WHITED,CoffeeMachine,WHITED/CoffeeMachine/AlaskaCM2209m,50.0,1,True,False,5.1
+WHITED,CoffeeMachine,WHITED/CoffeeMachine/AlaskaCM2209m,50.0,1,True,False,5.1
+WHITED,CoffeeMachine,WHITED/CoffeeMachine/AlaskaCM2209m,50.0,1,True,False,5.1
+WHITED,CoffeeMachine,WHITED/CoffeeMachine/AlaskaCM2209m,50.0,1,True,False,5.1
+WHITED,CoffeeMachine,WHITED/CoffeeMachine/AlaskaCM2209m,50.0,1,True,False,5.1
+WHITED,CoffeeMachine,WHITED/CoffeeMachine/AlaskaCM2209m,50.0,1,True,False,5.1
+WHITED,CoffeeMachine,WHITED/CoffeeMachine/SIEMENS,50.0,1,True,False,5.1
+WHITED,CoffeeMachine,WHITED/CoffeeMachine/SIEMENS,50.0,1,True,False,5.1
+WHITED,CoffeeMachine,WHITED/CoffeeMachine/SIEMENS,50.0,1,True,False,5.1
+WHITED,CoffeeMachine,WHITED/CoffeeMachine/SIEMENS,50.0,1,True,False,5.1
+WHITED,CoffeeMachine,WHITED/CoffeeMachine/SIEMENS,50.0,1,True,False,5.1
+WHITED,CoffeeMachine,WHITED/CoffeeMachine/SIEMENS,50.0,1,True,False,5.1
+WHITED,CoffeeMachine,WHITED/CoffeeMachine/SIEMENS,50.0,1,True,False,5.1
+WHITED,CoffeeMachine,WHITED/CoffeeMachine/SIEMENS,50.0,1,True,False,5.1
+WHITED,CoffeeMachine,WHITED/CoffeeMachine/SIEMENS,50.0,1,True,False,5.1
+WHITED,CoffeeMachine,WHITED/CoffeeMachine/SIEMENS,50.0,1,True,False,5.1
+WHITED,DeepFryer,WHITED/DeepFryer/Kueche1500W,50.0,1,True,False,5.1
+WHITED,DeepFryer,WHITED/DeepFryer/Kueche1500W,50.0,1,True,False,5.1
+WHITED,DeepFryer,WHITED/DeepFryer/Kueche1500W,50.0,1,True,False,5.1
+WHITED,DeepFryer,WHITED/DeepFryer/Kueche1500W,50.0,1,True,False,5.1
+WHITED,DeepFryer,WHITED/DeepFryer/Kueche1500W,50.0,1,True,False,5.1
+WHITED,DeepFryer,WHITED/DeepFryer/Kueche1500W,50.0,1,True,False,5.1
+WHITED,DeepFryer,WHITED/DeepFryer/Kueche1500W,50.0,1,True,False,5.1
+WHITED,DeepFryer,WHITED/DeepFryer/Kueche1500W,50.0,1,True,False,5.1
+WHITED,DeepFryer,WHITED/DeepFryer/Kueche1500W,50.0,1,True,False,5.1
+WHITED,DeepFryer,WHITED/DeepFryer/Kueche1500W,50.0,1,True,False,5.1
+WHITED,DesktopPC,WHITED/DesktopPC/300W,50.0,1,True,False,5.1
+WHITED,DesktopPC,WHITED/DesktopPC/300W,50.0,1,True,False,5.1
+WHITED,DesktopPC,WHITED/DesktopPC/300W,50.0,1,True,False,5.1
+WHITED,DesktopPC,WHITED/DesktopPC/300W,50.0,1,True,False,5.1
+WHITED,DesktopPC,WHITED/DesktopPC/300W,50.0,1,True,False,5.1
+WHITED,DesktopPC,WHITED/DesktopPC/300W,50.0,1,True,False,5.1
+WHITED,DesktopPC,WHITED/DesktopPC/300W,50.0,1,True,False,5.1
+WHITED,DesktopPC,WHITED/DesktopPC/300W,50.0,1,True,False,5.1
+WHITED,DesktopPC,WHITED/DesktopPC/300W,50.0,1,True,False,5.1
+WHITED,DesktopPC,WHITED/DesktopPC/300W,50.0,1,True,False,5.1
+WHITED,Desoldering,WHITED/Desoldering/Dekko850AD,50.0,2,True,True,5.1
+WHITED,Desoldering,WHITED/Desoldering/Dekko850AD,50.0,1,True,False,5.1
+WHITED,Desoldering,WHITED/Desoldering/Dekko850AD,50.0,1,True,False,5.1
+WHITED,Desoldering,WHITED/Desoldering/Dekko850AD,50.0,1,True,False,5.1
+WHITED,Desoldering,WHITED/Desoldering/Dekko850AD,50.0,1,True,False,5.1
+WHITED,Desoldering,WHITED/Desoldering/Dekko850AD,50.0,1,True,False,5.1
+WHITED,Desoldering,WHITED/Desoldering/Dekko850AD,50.0,1,True,False,5.1
+WHITED,Desoldering,WHITED/Desoldering/Dekko850AD,50.0,1,True,False,5.1
+WHITED,Desoldering,WHITED/Desoldering/Dekko850AD,50.0,1,True,False,5.1
+WHITED,Desoldering,WHITED/Desoldering/Dekko850AD,50.0,1,True,False,5.1
+WHITED,DrillingMachine,WHITED/DrillingMachine/Pattfield-E-SB550E,50.0,1,True,False,5.1
+WHITED,DrillingMachine,WHITED/DrillingMachine/Pattfield-E-SB550E,50.0,1,True,False,5.1
+WHITED,DrillingMachine,WHITED/DrillingMachine/Pattfield-E-SB550E,50.0,1,True,False,5.1
+WHITED,DrillingMachine,WHITED/DrillingMachine/Pattfield-E-SB550E,50.0,1,True,False,5.1
+WHITED,DrillingMachine,WHITED/DrillingMachine/Pattfield-E-SB550E,50.0,1,True,False,5.1
+WHITED,DrillingMachine,WHITED/DrillingMachine/Pattfield-E-SB550E,50.0,1,True,False,5.1
+WHITED,DrillingMachine,WHITED/DrillingMachine/Pattfield-E-SB550E,50.0,1,True,False,5.1
+WHITED,DrillingMachine,WHITED/DrillingMachine/Pattfield-E-SB550E,50.0,1,True,False,5.1
+WHITED,DrillingMachine,WHITED/DrillingMachine/Pattfield-E-SB550E,50.0,1,True,False,5.1
+WHITED,DrillingMachine,WHITED/DrillingMachine/Pattfield-E-SB550E,50.0,1,True,False,5.1
+WHITED,DrillingMachine,WHITED/DrillingMachine/ProWorkSMJ500e,50.0,1,True,False,5.1
+WHITED,DrillingMachine,WHITED/DrillingMachine/ProWorkSMJ500e,50.0,1,True,False,5.1
+WHITED,DrillingMachine,WHITED/DrillingMachine/ProWorkSMJ500e,50.0,1,True,False,5.1
+WHITED,DrillingMachine,WHITED/DrillingMachine/ProWorkSMJ500e,50.0,1,True,False,5.1
+WHITED,DrillingMachine,WHITED/DrillingMachine/ProWorkSMJ500e,50.0,1,True,False,5.1
+WHITED,DrillingMachine,WHITED/DrillingMachine/ProWorkSMJ500e,50.0,1,True,False,5.1
+WHITED,DrillingMachine,WHITED/DrillingMachine/ProWorkSMJ500e,50.0,1,True,False,5.1
+WHITED,DrillingMachine,WHITED/DrillingMachine/ProWorkSMJ500e,50.0,1,True,False,5.1
+WHITED,DrillingMachine,WHITED/DrillingMachine/ProWorkSMJ500e,50.0,1,True,False,5.1
+WHITED,DrillingMachine,WHITED/DrillingMachine/ProWorkSMJ500e,50.0,1,True,False,5.1
+WHITED,FanHeater,WHITED/FanHeater/Zhongshan,50.0,1,True,False,5.1
+WHITED,FanHeater,WHITED/FanHeater/Zhongshan,50.0,1,True,False,5.1
+WHITED,FanHeater,WHITED/FanHeater/Zhongshan,50.0,1,True,False,5.1
+WHITED,FanHeater,WHITED/FanHeater/Zhongshan,50.0,1,True,False,5.1
+WHITED,FanHeater,WHITED/FanHeater/Zhongshan,50.0,1,True,False,5.1
+WHITED,FanHeater,WHITED/FanHeater/Zhongshan,50.0,1,True,False,5.1
+WHITED,FanHeater,WHITED/FanHeater/Zhongshan,50.0,1,True,False,5.1
+WHITED,FanHeater,WHITED/FanHeater/Zhongshan,50.0,1,True,False,5.1
+WHITED,FanHeater,WHITED/FanHeater/Zhongshan,50.0,1,True,False,5.1
+WHITED,FanHeater,WHITED/FanHeater/Zhongshan,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/ChingHai35W,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/ChingHai35W,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/ChingHai35W,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/ChingHai35W,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/ChingHai35W,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/ChingHai35W,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/ChingHai35W,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/ChingHai35W,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/ChingHai35W,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/ChingHai35W,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/Cyclone3000,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/Cyclone3000,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/Cyclone3000,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/Cyclone3000,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/Cyclone3000,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/Cyclone3000,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/Cyclone3000,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/Cyclone3000,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/Cyclone3000,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/Cyclone3000,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/HoneywellCL25AE,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/HoneywellCL25AE,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/HoneywellCL25AE,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/HoneywellCL25AE,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/HoneywellCL25AE,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/HoneywellCL25AE,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/HoneywellCL25AE,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/HoneywellCL25AE,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/HoneywellCL25AE,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/HoneywellCL25AE,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/Krisbow50W,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/Krisbow50W,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/Krisbow50W,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/Krisbow50W,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/Krisbow50W,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/Krisbow50W,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/Krisbow50W,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/Krisbow50W,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/Krisbow50W,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/Krisbow50W,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/Salco-STT23-1,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/Salco-STT23-1,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/Salco-STT23-1,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/Salco-STT23-1,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/Salco-STT23-1,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/Salco-STT23-1,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/Salco-STT23-1,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/Salco-STT23-1,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/Salco-STT23-1,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/Salco-STT23-1,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/VOV-50W,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/VOV-50W,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/VOV-50W,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/VOV-50W,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/VOV-50W,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/VOV-50W,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/VOV-50W,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/VOV-50W,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/VOV-50W,50.0,1,True,False,5.1
+WHITED,Fan,WHITED/Fan/VOV-50W,50.0,1,True,False,5.1
+WHITED,FlatIron,WHITED/FlatIron/PhilipsA,50.0,1,True,False,5.1
+WHITED,FlatIron,WHITED/FlatIron/PhilipsA,50.0,1,True,False,5.1
+WHITED,FlatIron,WHITED/FlatIron/PhilipsA,50.0,1,True,False,5.1
+WHITED,FlatIron,WHITED/FlatIron/PhilipsA,50.0,1,True,False,5.1
+WHITED,FlatIron,WHITED/FlatIron/PhilipsA,50.0,1,True,False,5.1
+WHITED,FlatIron,WHITED/FlatIron/PhilipsA,50.0,1,True,False,5.1
+WHITED,FlatIron,WHITED/FlatIron/PhilipsA,50.0,1,True,False,5.1
+WHITED,FlatIron,WHITED/FlatIron/PhilipsA,50.0,1,True,False,5.1
+WHITED,FlatIron,WHITED/FlatIron/PhilipsA,50.0,1,True,False,5.1
+WHITED,FlatIron,WHITED/FlatIron/PhilipsA,50.0,1,True,False,5.1
+WHITED,FlatIron,WHITED/FlatIron/PhilipsB,50.0,0,False,False,5.1
+WHITED,FlatIron,WHITED/FlatIron/PhilipsB,50.0,1,True,False,5.1
+WHITED,FlatIron,WHITED/FlatIron/PhilipsB,50.0,1,True,False,5.1
+WHITED,FlatIron,WHITED/FlatIron/PhilipsB,50.0,1,True,False,5.1
+WHITED,FlatIron,WHITED/FlatIron/PhilipsB,50.0,1,True,False,5.1
+WHITED,FlatIron,WHITED/FlatIron/PhilipsB,50.0,1,True,False,5.1
+WHITED,FlatIron,WHITED/FlatIron/PhilipsB,50.0,1,True,False,5.1
+WHITED,FlatIron,WHITED/FlatIron/PhilipsB,50.0,1,True,False,5.1
+WHITED,FlatIron,WHITED/FlatIron/PhilipsB,50.0,0,False,False,5.1
+WHITED,FlatIron,WHITED/FlatIron/PhilipsB,50.0,0,False,False,5.1
+WHITED,Fridge,WHITED/Fridge/Danby,60.0,1,True,False,5.1
+WHITED,Fridge,WHITED/Fridge/Danby,60.0,1,True,False,5.1
+WHITED,Fridge,WHITED/Fridge/Danby,60.0,1,True,False,5.1
+WHITED,Fridge,WHITED/Fridge/Danby,60.0,1,True,False,5.1
+WHITED,Fridge,WHITED/Fridge/Danby,60.0,1,True,False,5.1
+WHITED,Fridge,WHITED/Fridge/Danby,60.0,1,True,False,5.1
+WHITED,Fridge,WHITED/Fridge/Danby,60.0,1,True,False,5.1
+WHITED,Fridge,WHITED/Fridge/Danby,60.0,1,True,False,5.1
+WHITED,Fridge,WHITED/Fridge/Danby,60.0,1,True,False,5.1
+WHITED,Fridge,WHITED/Fridge/Danby,60.0,1,True,False,5.1
+WHITED,GameConsole,WHITED/GameConsole/PS1,50.0,0,False,False,5.1
+WHITED,GameConsole,WHITED/GameConsole/PS1,50.0,0,False,False,5.1
+WHITED,GameConsole,WHITED/GameConsole/PS1,50.0,0,False,False,5.1
+WHITED,GameConsole,WHITED/GameConsole/PS1,50.0,0,False,False,5.1
+WHITED,GameConsole,WHITED/GameConsole/PS1,50.0,0,False,False,5.1
+WHITED,GameConsole,WHITED/GameConsole/PS1,50.0,0,False,False,5.1
+WHITED,GameConsole,WHITED/GameConsole/PS1,50.0,0,False,False,5.1
+WHITED,GameConsole,WHITED/GameConsole/PS1,50.0,0,False,False,5.1
+WHITED,GameConsole,WHITED/GameConsole/PS1,50.0,0,False,False,5.1
+WHITED,GameConsole,WHITED/GameConsole/PS1,50.0,0,False,False,5.1
+WHITED,GameConsole,WHITED/GameConsole/PS3,50.0,1,True,False,5.1
+WHITED,GameConsole,WHITED/GameConsole/PS3,50.0,1,True,False,5.1
+WHITED,GameConsole,WHITED/GameConsole/PS3,50.0,1,True,False,5.1
+WHITED,GameConsole,WHITED/GameConsole/PS3,50.0,1,True,False,5.1
+WHITED,GameConsole,WHITED/GameConsole/PS3,50.0,1,True,False,5.1
+WHITED,GameConsole,WHITED/GameConsole/PS3,50.0,1,True,False,5.1
+WHITED,GameConsole,WHITED/GameConsole/PS3,50.0,1,True,False,5.1
+WHITED,GameConsole,WHITED/GameConsole/PS3,50.0,1,True,False,5.1
+WHITED,GameConsole,WHITED/GameConsole/PS3,50.0,1,True,False,5.1
+WHITED,GameConsole,WHITED/GameConsole/PS3,50.0,1,True,False,5.1
+WHITED,GameConsole,WHITED/GameConsole/SegaMegaDrive,50.0,0,False,False,5.1
+WHITED,GameConsole,WHITED/GameConsole/SegaMegaDrive,50.0,0,False,False,5.1
+WHITED,GameConsole,WHITED/GameConsole/SegaMegaDrive,50.0,0,False,False,5.1
+WHITED,GameConsole,WHITED/GameConsole/SegaMegaDrive,50.0,0,False,False,5.1
+WHITED,GameConsole,WHITED/GameConsole/SegaMegaDrive,50.0,0,False,False,5.1
+WHITED,GameConsole,WHITED/GameConsole/SegaMegaDrive,50.0,0,False,False,5.1
+WHITED,GameConsole,WHITED/GameConsole/SegaMegaDrive,50.0,0,False,False,5.1
+WHITED,GameConsole,WHITED/GameConsole/SegaMegaDrive,50.0,0,False,False,5.1
+WHITED,GameConsole,WHITED/GameConsole/SegaMegaDrive,50.0,0,False,False,5.1
+WHITED,GameConsole,WHITED/GameConsole/SegaMegaDrive,50.0,0,False,False,5.1
+WHITED,GameConsole,WHITED/GameConsole/WII,50.0,0,False,False,5.1
+WHITED,GameConsole,WHITED/GameConsole/WII,50.0,0,False,False,5.1
+WHITED,GameConsole,WHITED/GameConsole/WII,50.0,0,False,False,5.1
+WHITED,GameConsole,WHITED/GameConsole/WII,50.0,0,False,False,5.1
+WHITED,GameConsole,WHITED/GameConsole/WII,50.0,0,False,False,5.1
+WHITED,GameConsole,WHITED/GameConsole/WII,50.0,0,False,False,5.1
+WHITED,GameConsole,WHITED/GameConsole/WII,50.0,0,False,False,5.1
+WHITED,GameConsole,WHITED/GameConsole/WII,50.0,0,False,False,5.1
+WHITED,GameConsole,WHITED/GameConsole/WII,50.0,0,False,False,5.1
+WHITED,GameConsole,WHITED/GameConsole/WII,50.0,0,False,False,5.1
+WHITED,GuitarAmp,WHITED/GuitarAmp/Marshall8240,50.0,1,True,False,5.1
+WHITED,GuitarAmp,WHITED/GuitarAmp/Marshall8240,50.0,1,True,False,5.1
+WHITED,GuitarAmp,WHITED/GuitarAmp/Marshall8240,50.0,1,True,False,5.1
+WHITED,GuitarAmp,WHITED/GuitarAmp/Marshall8240,50.0,1,True,False,5.1
+WHITED,GuitarAmp,WHITED/GuitarAmp/Marshall8240,50.0,1,True,False,5.1
+WHITED,GuitarAmp,WHITED/GuitarAmp/Marshall8240,50.0,1,True,False,5.1
+WHITED,GuitarAmp,WHITED/GuitarAmp/Marshall8240,50.0,1,True,False,5.1
+WHITED,GuitarAmp,WHITED/GuitarAmp/Marshall8240,50.0,1,True,False,5.1
+WHITED,GuitarAmp,WHITED/GuitarAmp/Marshall8240,50.0,1,True,False,5.1
+WHITED,GuitarAmp,WHITED/GuitarAmp/Marshall8240,50.0,1,True,False,5.1
+WHITED,HIFI,WHITED/HIFI/YamahaA500,50.0,1,True,False,5.1
+WHITED,HIFI,WHITED/HIFI/YamahaA500,50.0,1,True,False,5.1
+WHITED,HIFI,WHITED/HIFI/YamahaA500,50.0,1,True,False,5.1
+WHITED,HIFI,WHITED/HIFI/YamahaA500,50.0,1,True,False,5.1
+WHITED,HIFI,WHITED/HIFI/YamahaA500,50.0,1,True,False,5.1
+WHITED,HIFI,WHITED/HIFI/YamahaA500,50.0,1,True,False,5.1
+WHITED,HIFI,WHITED/HIFI/YamahaA500,50.0,1,True,False,5.1
+WHITED,HIFI,WHITED/HIFI/YamahaA500,50.0,1,True,False,5.1
+WHITED,HIFI,WHITED/HIFI/YamahaA500,50.0,1,True,False,5.1
+WHITED,HIFI,WHITED/HIFI/YamahaA500,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/BaBylissPro,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/BaBylissPro,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/BaBylissPro,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/BaBylissPro,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/BaBylissPro,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/BaBylissPro,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/BaBylissPro,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/BaBylissPro,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/BaBylissPro,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/BaBylissPro,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/BraunSatinHair,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/BraunSatinHair,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/BraunSatinHair,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/BraunSatinHair,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/BraunSatinHair,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/BraunSatinHair,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/BraunSatinHair,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/BraunSatinHair,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/BraunSatinHair,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/BraunSatinHair,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/PhilipsSalonDryTravel,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/PhilipsSalonDryTravel,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/PhilipsSalonDryTravel,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/PhilipsSalonDryTravel,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/PhilipsSalonDryTravel,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/PhilipsSalonDryTravel,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/PhilipsSalonDryTravel,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/PhilipsSalonDryTravel,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/PhilipsSalonDryTravel,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/PhilipsSalonDryTravel,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/RemingtonD3090,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/RemingtonD3090,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/RemingtonD3090,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/RemingtonD3090,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/RemingtonD3090,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/RemingtonD3090,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/RemingtonD3090,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/RemingtonD3090,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/RemingtonD3090,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/RemingtonD3090,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/RemingtonD5000,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/RemingtonD5000,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/RemingtonD5000,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/RemingtonD5000,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/RemingtonD5000,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/RemingtonD5000,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/RemingtonD5000,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/RemingtonD5000,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/RemingtonD5000,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/RemingtonD5000,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/Tedi,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/Tedi,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/Tedi,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/Tedi,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/Tedi,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/Tedi,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/Tedi,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/Tedi,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/Tedi,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/Tedi,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/Valera54206,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/Valera54206,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/Valera54206,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/Valera54206,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/Valera54206,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/Valera54206,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/Valera54206,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/Valera54206,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/Valera54206,50.0,1,True,False,5.1
+WHITED,HairDryer,WHITED/HairDryer/Valera54206,50.0,1,True,False,5.1
+WHITED,HalogenFluter,WHITED/HalogenFluter/300W,50.0,1,True,False,5.1
+WHITED,HalogenFluter,WHITED/HalogenFluter/300W,50.0,1,True,False,5.1
+WHITED,HalogenFluter,WHITED/HalogenFluter/300W,50.0,1,True,False,5.1
+WHITED,HalogenFluter,WHITED/HalogenFluter/300W,50.0,1,True,False,5.1
+WHITED,HalogenFluter,WHITED/HalogenFluter/300W,50.0,1,True,False,5.1
+WHITED,HalogenFluter,WHITED/HalogenFluter/300W,50.0,1,True,False,5.1
+WHITED,HalogenFluter,WHITED/HalogenFluter/300W,50.0,1,True,False,5.1
+WHITED,HalogenFluter,WHITED/HalogenFluter/300W,50.0,1,True,False,5.1
+WHITED,HalogenFluter,WHITED/HalogenFluter/300W,50.0,1,True,False,5.1
+WHITED,HalogenFluter,WHITED/HalogenFluter/300W,50.0,1,True,False,5.1
+WHITED,Halogen,WHITED/Halogen/Osram-25W,50.0,1,True,False,5.1
+WHITED,Halogen,WHITED/Halogen/Osram-25W,50.0,1,True,False,5.1
+WHITED,Halogen,WHITED/Halogen/Osram-25W,50.0,1,True,False,5.1
+WHITED,Halogen,WHITED/Halogen/Osram-25W,50.0,1,True,False,5.1
+WHITED,Halogen,WHITED/Halogen/Osram-25W,50.0,1,True,False,5.1
+WHITED,Halogen,WHITED/Halogen/Osram-25W,50.0,1,True,False,5.1
+WHITED,Halogen,WHITED/Halogen/Osram-25W,50.0,1,True,False,5.1
+WHITED,Halogen,WHITED/Halogen/Osram-25W,50.0,1,True,False,5.1
+WHITED,Halogen,WHITED/Halogen/Osram-25W,50.0,1,True,False,5.1
+WHITED,Halogen,WHITED/Halogen/Osram-25W,50.0,1,True,False,5.1
+WHITED,Heater,WHITED/Heater/Heller,50.0,1,True,False,5.1
+WHITED,Heater,WHITED/Heater/Heller,50.0,1,True,False,5.1
+WHITED,Heater,WHITED/Heater/Heller,50.0,1,True,False,5.1
+WHITED,Heater,WHITED/Heater/Heller,50.0,1,True,False,5.1
+WHITED,Heater,WHITED/Heater/Heller,50.0,1,True,False,5.1
+WHITED,Heater,WHITED/Heater/Heller,50.0,1,True,False,5.1
+WHITED,Heater,WHITED/Heater/Heller,50.0,1,True,False,5.1
+WHITED,Heater,WHITED/Heater/Heller,50.0,1,True,False,5.1
+WHITED,Heater,WHITED/Heater/Heller,50.0,1,True,False,5.1
+WHITED,Heater,WHITED/Heater/Heller,50.0,1,True,False,5.1
+WHITED,Iron,WHITED/Iron/AFK1800W,50.0,1,True,False,5.1
+WHITED,Iron,WHITED/Iron/AFK1800W,50.0,1,True,False,5.1
+WHITED,Iron,WHITED/Iron/AFK1800W,50.0,1,True,False,5.1
+WHITED,Iron,WHITED/Iron/AFK1800W,50.0,1,True,False,5.1
+WHITED,Iron,WHITED/Iron/AFK1800W,50.0,1,True,False,5.1
+WHITED,Iron,WHITED/Iron/AFK1800W,50.0,1,True,False,5.1
+WHITED,Iron,WHITED/Iron/AFK1800W,50.0,1,True,False,5.1
+WHITED,Iron,WHITED/Iron/AFK1800W,50.0,1,True,False,5.1
+WHITED,Iron,WHITED/Iron/AFK1800W,50.0,1,True,False,5.1
+WHITED,Iron,WHITED/Iron/AFK1800W,50.0,1,True,False,5.1
+WHITED,Iron,WHITED/Iron/Clatronic1200W,50.0,1,True,False,5.1
+WHITED,Iron,WHITED/Iron/Clatronic1200W,50.0,1,True,False,5.1
+WHITED,Iron,WHITED/Iron/Clatronic1200W,50.0,1,True,False,5.1
+WHITED,Iron,WHITED/Iron/Clatronic1200W,50.0,1,True,False,5.1
+WHITED,Iron,WHITED/Iron/Clatronic1200W,50.0,1,True,False,5.1
+WHITED,Iron,WHITED/Iron/Clatronic1200W,50.0,1,True,False,5.1
+WHITED,Iron,WHITED/Iron/Clatronic1200W,50.0,1,True,False,5.1
+WHITED,Iron,WHITED/Iron/Clatronic1200W,50.0,1,True,False,5.1
+WHITED,Iron,WHITED/Iron/Clatronic1200W,50.0,1,True,False,5.1
+WHITED,Iron,WHITED/Iron/Clatronic1200W,50.0,1,True,False,5.1
+WHITED,Iron,WHITED/Iron/PanasonicNIB36TS,50.0,1,True,False,5.1
+WHITED,Iron,WHITED/Iron/PanasonicNIB36TS,50.0,1,True,False,5.1
+WHITED,Iron,WHITED/Iron/PanasonicNIB36TS,50.0,1,True,False,5.1
+WHITED,Iron,WHITED/Iron/PanasonicNIB36TS,50.0,1,True,False,5.1
+WHITED,Iron,WHITED/Iron/PanasonicNIB36TS,50.0,1,True,False,5.1
+WHITED,Iron,WHITED/Iron/PanasonicNIB36TS,50.0,1,True,False,5.1
+WHITED,Iron,WHITED/Iron/PanasonicNIB36TS,50.0,1,True,False,5.1
+WHITED,Iron,WHITED/Iron/PanasonicNIB36TS,50.0,1,True,False,5.1
+WHITED,Iron,WHITED/Iron/PanasonicNIB36TS,50.0,1,True,False,5.1
+WHITED,Iron,WHITED/Iron/PanasonicNIB36TS,50.0,1,True,False,5.1
+WHITED,Iron,WHITED/Iron/Philips-GC1990,50.0,1,True,False,5.1
+WHITED,Iron,WHITED/Iron/Philips-GC1990,50.0,1,True,False,5.1
+WHITED,Iron,WHITED/Iron/Philips-GC1990,50.0,1,True,False,5.1
+WHITED,Iron,WHITED/Iron/Philips-GC1990,50.0,1,True,False,5.1
+WHITED,Iron,WHITED/Iron/Philips-GC1990,50.0,1,True,False,5.1
+WHITED,Iron,WHITED/Iron/Philips-GC1990,50.0,1,True,False,5.1
+WHITED,Iron,WHITED/Iron/Philips-GC1990,50.0,1,True,False,5.1
+WHITED,Iron,WHITED/Iron/Philips-GC1990,50.0,1,True,False,5.1
+WHITED,Iron,WHITED/Iron/Philips-GC1990,50.0,1,True,False,5.1
+WHITED,Iron,WHITED/Iron/Philips-GC1990,50.0,1,True,False,5.1
+WHITED,Iron,WHITED/Iron/PhilipsFeatherLight,50.0,1,True,False,5.1
+WHITED,Iron,WHITED/Iron/PhilipsFeatherLight,50.0,1,True,False,5.1
+WHITED,Iron,WHITED/Iron/PhilipsFeatherLight,50.0,1,True,False,5.1
+WHITED,Iron,WHITED/Iron/PhilipsFeatherLight,50.0,1,True,False,5.1
+WHITED,Iron,WHITED/Iron/PhilipsFeatherLight,50.0,1,True,False,5.1
+WHITED,Iron,WHITED/Iron/PhilipsFeatherLight,50.0,1,True,False,5.1
+WHITED,Iron,WHITED/Iron/PhilipsFeatherLight,50.0,1,True,False,5.1
+WHITED,Iron,WHITED/Iron/PhilipsFeatherLight,50.0,1,True,False,5.1
+WHITED,Iron,WHITED/Iron/PhilipsFeatherLight,50.0,1,True,False,5.1
+WHITED,Iron,WHITED/Iron/PhilipsFeatherLight,50.0,1,True,False,5.1
+WHITED,JigSaw,WHITED/JigSaw/TIP,50.0,1,True,False,5.1
+WHITED,JigSaw,WHITED/JigSaw/TIP,50.0,1,True,False,5.1
+WHITED,JigSaw,WHITED/JigSaw/TIP,50.0,1,True,False,5.1
+WHITED,JigSaw,WHITED/JigSaw/TIP,50.0,1,True,False,5.1
+WHITED,JigSaw,WHITED/JigSaw/TIP,50.0,1,True,False,5.1
+WHITED,JigSaw,WHITED/JigSaw/TIP,50.0,1,True,False,5.1
+WHITED,JigSaw,WHITED/JigSaw/TIP,50.0,1,True,False,5.1
+WHITED,JigSaw,WHITED/JigSaw/TIP,50.0,1,True,False,5.1
+WHITED,JigSaw,WHITED/JigSaw/TIP,50.0,1,True,False,5.1
+WHITED,JigSaw,WHITED/JigSaw/TIP,50.0,1,True,False,5.1
+WHITED,JuiceMaker,WHITED/JuiceMaker/PowerJuicer,50.0,1,True,False,5.1
+WHITED,JuiceMaker,WHITED/JuiceMaker/PowerJuicer,50.0,1,True,False,5.1
+WHITED,JuiceMaker,WHITED/JuiceMaker/PowerJuicer,50.0,1,True,False,5.1
+WHITED,JuiceMaker,WHITED/JuiceMaker/PowerJuicer,50.0,1,True,False,5.1
+WHITED,JuiceMaker,WHITED/JuiceMaker/PowerJuicer,50.0,1,True,False,5.1
+WHITED,JuiceMaker,WHITED/JuiceMaker/PowerJuicer,50.0,1,True,False,5.1
+WHITED,JuiceMaker,WHITED/JuiceMaker/PowerJuicer,50.0,1,True,False,5.1
+WHITED,JuiceMaker,WHITED/JuiceMaker/PowerJuicer,50.0,1,True,False,5.1
+WHITED,JuiceMaker,WHITED/JuiceMaker/PowerJuicer,50.0,1,True,False,5.1
+WHITED,JuiceMaker,WHITED/JuiceMaker/PowerJuicer,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/1800W,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/1800W,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/1800W,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/1800W,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/1800W,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/1800W,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/1800W,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/1800W,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/1800W,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/1800W,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/2000W,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/2000W,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/2000W,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/2000W,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/2000W,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/2000W,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/2000W,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/2000W,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/2000W,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/2000W,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/AlaskaWK2209N,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/AlaskaWK2209N,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/AlaskaWK2209N,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/AlaskaWK2209N,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/AlaskaWK2209N,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/AlaskaWK2209N,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/AlaskaWK2209N,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/AlaskaWK2209N,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/AlaskaWK2209N,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/AlaskaWK2209N,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/ClatronicWK3462,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/ClatronicWK3462,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/ClatronicWK3462,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/ClatronicWK3462,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/ClatronicWK3462,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/ClatronicWK3462,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/ClatronicWK3462,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/ClatronicWK3462,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/ClatronicWK3462,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/ClatronicWK3462,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/Clatronic,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/Clatronic,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/Clatronic,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/Clatronic,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/Clatronic,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/Clatronic,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/Clatronic,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/Clatronic,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/Clatronic,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/IdeenWelt,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/IdeenWelt,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/IdeenWelt,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/IdeenWelt,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/IdeenWelt,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/IdeenWelt,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/IdeenWelt,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/IdeenWelt,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/IdeenWelt,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/IdeenWelt,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/TCM,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/TCM,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/TCM,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/TCM,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/TCM,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/TCM,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/TCM,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/TCM,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/TCM,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/TCM,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/WIK9501,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/WIK9501,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/WIK9501,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/WIK9501,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/WIK9501,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/WIK9501,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/WIK9501,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/WIK9501,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/WIK9501,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/WIK9501,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/WKF-818B,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/WKF-818B,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/WKF-818B,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/WKF-818B,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/WKF-818B,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/WKF-818B,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/WKF-818B,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/WKF-818B,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/WKF-818B,50.0,1,True,False,5.1
+WHITED,Kettle,WHITED/Kettle/WKF-818B,50.0,1,True,False,5.1
+WHITED,KitchenHood,WHITED/KitchenHood/AmicaUH17051,50.0,1,True,False,5.1
+WHITED,KitchenHood,WHITED/KitchenHood/AmicaUH17051,50.0,1,True,False,5.1
+WHITED,KitchenHood,WHITED/KitchenHood/AmicaUH17051,50.0,1,True,False,5.1
+WHITED,KitchenHood,WHITED/KitchenHood/AmicaUH17051,50.0,1,True,False,5.1
+WHITED,KitchenHood,WHITED/KitchenHood/AmicaUH17051,50.0,1,True,False,5.1
+WHITED,KitchenHood,WHITED/KitchenHood/AmicaUH17051,50.0,1,True,False,5.1
+WHITED,KitchenHood,WHITED/KitchenHood/AmicaUH17051,50.0,1,True,False,5.1
+WHITED,KitchenHood,WHITED/KitchenHood/AmicaUH17051,50.0,1,True,False,5.1
+WHITED,KitchenHood,WHITED/KitchenHood/AmicaUH17051,50.0,1,True,False,5.1
+WHITED,KitchenHood,WHITED/KitchenHood/AmicaUH17051,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/A,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/A,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/A,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/A,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/A,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/A,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/A,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/A,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/A,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/A,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/EcoBayHB100,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/EcoBayHB100,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/EcoBayHB100,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/EcoBayHB100,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/EcoBayHB100,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/EcoBayHB100,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/EcoBayHB100,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/EcoBayHB100,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/EcoBayHB100,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/EcoBayHB100,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/EcoBay,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/EcoBay,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/EcoBay,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/EcoBay,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/EcoBay,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/EcoBay,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/EcoBay,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/EcoBay,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/EcoBay,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/EcoBay,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/FL0301M,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/FL0301M,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/FL0301M,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/FL0301M,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/FL0301M,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/FL0301M,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/FL0301M,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/FL0301M,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/FL0301M,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/FL0301M,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/FLRGB,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/FLRGB,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/FLRGB,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/FLRGB,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/FLRGB,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/FLRGB,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/FLRGB,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/FLRGB,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/FLRGB,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/FLRGB,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/HighBay,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/HighBay,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/HighBay,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/HighBay,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/HighBay,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/HighBay,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/HighBay,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/HighBay,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/HighBay,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/HighBay,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/IceCube,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/IceCube,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/IceCube,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/IceCube,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/IceCube,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/IceCube,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/IceCube,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/IceCube,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/IceCube,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/IceCube,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/MH300,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/MH300,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/MH300,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/MH300,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/MH300,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/MH300,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/MH300,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/MH300,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/MH300,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/MH300,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/SL0211VS,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/SL0211VS,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/SL0211VS,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/SL0211VS,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/SL0211VS,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/SL0211VS,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/SL0211VS,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/SL0211VS,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/SL0211VS,50.0,1,True,False,5.1
+WHITED,LEDLight,WHITED/LEDLight/SL0211VS,50.0,1,True,False,5.1
+WHITED,Laptop,WHITED/Laptop/Lenovo-IdeapadS11,60.0,1,True,False,5.1
+WHITED,Laptop,WHITED/Laptop/Lenovo-IdeapadS11,60.0,1,True,False,5.1
+WHITED,Laptop,WHITED/Laptop/Lenovo-IdeapadS11,60.0,1,True,False,5.1
+WHITED,Laptop,WHITED/Laptop/Lenovo-IdeapadS11,60.0,1,True,False,5.1
+WHITED,Laptop,WHITED/Laptop/Lenovo-IdeapadS11,60.0,1,True,False,5.1
+WHITED,Laptop,WHITED/Laptop/Lenovo-IdeapadS11,60.0,1,True,False,5.1
+WHITED,Laptop,WHITED/Laptop/Lenovo-IdeapadS11,60.0,1,True,False,5.1
+WHITED,Laptop,WHITED/Laptop/Lenovo-IdeapadS11,60.0,1,True,False,5.1
+WHITED,Laptop,WHITED/Laptop/Lenovo-IdeapadS11,60.0,1,True,False,5.1
+WHITED,Laptop,WHITED/Laptop/Lenovo-IdeapadS11,60.0,1,True,False,5.1
+WHITED,Laptop,WHITED/Laptop/Schenker-W503,50.0,0,False,False,5.1
+WHITED,Laptop,WHITED/Laptop/Schenker-W503,50.0,0,False,False,5.1
+WHITED,Laptop,WHITED/Laptop/Schenker-W503,50.0,1,True,False,5.1
+WHITED,Laptop,WHITED/Laptop/Schenker-W503,50.0,1,True,False,5.1
+WHITED,Laptop,WHITED/Laptop/Schenker-W503,50.0,0,False,False,5.1
+WHITED,Laptop,WHITED/Laptop/Schenker-W503,50.0,1,True,False,5.1
+WHITED,Laptop,WHITED/Laptop/Schenker-W503,50.0,0,False,False,5.1
+WHITED,Laptop,WHITED/Laptop/Schenker-W503,50.0,0,False,False,5.1
+WHITED,Laptop,WHITED/Laptop/Schenker-W503,50.0,0,False,False,5.1
+WHITED,Laptop,WHITED/Laptop/Schenker-W503,50.0,1,True,False,5.1
+WHITED,LaserPrinter,WHITED/LaserPrinter/BrotherHL1450,50.0,2,True,True,5.1
+WHITED,LaserPrinter,WHITED/LaserPrinter/BrotherHL1450,50.0,2,True,True,5.1
+WHITED,LaserPrinter,WHITED/LaserPrinter/BrotherHL1450,50.0,1,True,False,5.1
+WHITED,LaserPrinter,WHITED/LaserPrinter/BrotherHL1450,50.0,1,True,False,5.1
+WHITED,LaserPrinter,WHITED/LaserPrinter/BrotherHL1450,50.0,2,True,True,5.1
+WHITED,LaserPrinter,WHITED/LaserPrinter/BrotherHL1450,50.0,2,True,True,5.1
+WHITED,LaserPrinter,WHITED/LaserPrinter/BrotherHL1450,50.0,1,True,False,5.1
+WHITED,LaserPrinter,WHITED/LaserPrinter/BrotherHL1450,50.0,2,True,True,5.1
+WHITED,LaserPrinter,WHITED/LaserPrinter/BrotherHL1450,50.0,2,True,True,5.1
+WHITED,LaserPrinter,WHITED/LaserPrinter/BrotherHL1450,50.0,2,True,True,5.1
+WHITED,LightBulb,WHITED/LightBulb/Halogen-30W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Halogen-30W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Halogen-30W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Halogen-30W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Halogen-30W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Halogen-30W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Halogen-30W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Halogen-30W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Halogen-30W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Halogen-30W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Osram-100W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Osram-100W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Osram-100W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Osram-100W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Osram-100W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Osram-100W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Osram-100W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Osram-100W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Osram-100W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Osram-100W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Osram-25W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Osram-25W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Osram-25W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Osram-25W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Osram-25W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Osram-25W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Osram-25W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Osram-25W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Osram-25W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Osram-25W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Osram25W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Osram25W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Osram25W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Osram25W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Osram25W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Osram25W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Osram25W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Osram25W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Osram25W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Osram25W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/PhilipsClassicTone40W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/PhilipsClassicTone40W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/PhilipsClassicTone40W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/PhilipsClassicTone40W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/PhilipsClassicTone40W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/PhilipsClassicTone40W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/PhilipsClassicTone40W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/PhilipsClassicTone40W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/PhilipsClassicTone40W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/PhilipsClassicTone40W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Tungsten-40W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Tungsten-40W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Tungsten-40W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Tungsten-40W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Tungsten-40W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Tungsten-40W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Tungsten-40W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Tungsten-40W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Tungsten-40W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Tungsten-40W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Vintage-40W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Vintage-40W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Vintage-40W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Vintage-40W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Vintage-40W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Vintage-40W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Vintage-40W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Vintage-40W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Vintage-40W,50.0,1,True,False,5.1
+WHITED,LightBulb,WHITED/LightBulb/Vintage-40W,50.0,1,True,False,5.1
+WHITED,Massage,WHITED/Massage/Advance,50.0,2,True,True,5.1
+WHITED,Massage,WHITED/Massage/Advance,50.0,2,True,True,5.1
+WHITED,Massage,WHITED/Massage/Advance,50.0,2,True,True,5.1
+WHITED,Massage,WHITED/Massage/Advance,50.0,2,True,True,5.1
+WHITED,Massage,WHITED/Massage/Advance,50.0,2,True,True,5.1
+WHITED,Massage,WHITED/Massage/Advance,50.0,2,True,True,5.1
+WHITED,Massage,WHITED/Massage/Advance,50.0,2,True,True,5.1
+WHITED,Massage,WHITED/Massage/Advance,50.0,2,True,True,5.1
+WHITED,Massage,WHITED/Massage/Advance,50.0,1,True,False,5.1
+WHITED,Massage,WHITED/Massage/Advance,50.0,0,False,False,5.1
+WHITED,Massage,WHITED/Massage/InfraTrumper,50.0,1,True,False,5.1
+WHITED,Massage,WHITED/Massage/InfraTrumper,50.0,1,True,False,5.1
+WHITED,Massage,WHITED/Massage/InfraTrumper,50.0,1,True,False,5.1
+WHITED,Massage,WHITED/Massage/InfraTrumper,50.0,1,True,False,5.1
+WHITED,Massage,WHITED/Massage/InfraTrumper,50.0,1,True,False,5.1
+WHITED,Massage,WHITED/Massage/InfraTrumper,50.0,1,True,False,5.1
+WHITED,Massage,WHITED/Massage/InfraTrumper,50.0,1,True,False,5.1
+WHITED,Massage,WHITED/Massage/InfraTrumper,50.0,1,True,False,5.1
+WHITED,Massage,WHITED/Massage/InfraTrumper,50.0,1,True,False,5.1
+WHITED,Massage,WHITED/Massage/InfraTrumper,50.0,1,True,False,5.1
+WHITED,Massage,WHITED/Massage/SumoFootTherapy,50.0,1,True,False,5.1
+WHITED,Massage,WHITED/Massage/SumoFootTherapy,50.0,1,True,False,5.1
+WHITED,Massage,WHITED/Massage/SumoFootTherapy,50.0,0,False,False,5.1
+WHITED,Massage,WHITED/Massage/SumoFootTherapy,50.0,1,True,False,5.1
+WHITED,Massage,WHITED/Massage/SumoFootTherapy,50.0,1,True,False,5.1
+WHITED,Massage,WHITED/Massage/SumoFootTherapy,50.0,1,True,False,5.1
+WHITED,Massage,WHITED/Massage/SumoFootTherapy,50.0,1,True,False,5.1
+WHITED,Massage,WHITED/Massage/SumoFootTherapy,50.0,1,True,False,5.1
+WHITED,Massage,WHITED/Massage/SumoFootTherapy,50.0,1,True,False,5.1
+WHITED,Massage,WHITED/Massage/SumoFootTherapy,50.0,1,True,False,5.1
+WHITED,Microwave,WHITED/Microwave/Privileg8020,50.0,1,True,False,5.1
+WHITED,Microwave,WHITED/Microwave/Privileg8020,50.0,1,True,False,5.1
+WHITED,Microwave,WHITED/Microwave/Privileg8020,50.0,1,True,False,5.1
+WHITED,Microwave,WHITED/Microwave/Privileg8020,50.0,1,True,False,5.1
+WHITED,Microwave,WHITED/Microwave/Privileg8020,50.0,1,True,False,5.1
+WHITED,Microwave,WHITED/Microwave/Privileg8020,50.0,1,True,False,5.1
+WHITED,Microwave,WHITED/Microwave/Privileg8020,50.0,1,True,False,5.1
+WHITED,Microwave,WHITED/Microwave/Privileg8020,50.0,1,True,False,5.1
+WHITED,Microwave,WHITED/Microwave/Privileg8020,50.0,1,True,False,5.1
+WHITED,Microwave,WHITED/Microwave/Privileg8020,50.0,1,True,False,5.1
+WHITED,Microwave,WHITED/Microwave/Sharp,50.0,1,True,False,5.1
+WHITED,Microwave,WHITED/Microwave/Sharp,50.0,1,True,False,5.1
+WHITED,Microwave,WHITED/Microwave/Sharp,50.0,1,True,False,5.1
+WHITED,Microwave,WHITED/Microwave/Sharp,50.0,1,True,False,5.1
+WHITED,Microwave,WHITED/Microwave/Sharp,50.0,1,True,False,5.1
+WHITED,Microwave,WHITED/Microwave/Sharp,50.0,1,True,False,5.1
+WHITED,Microwave,WHITED/Microwave/Sharp,50.0,1,True,False,5.1
+WHITED,Microwave,WHITED/Microwave/Sharp,50.0,1,True,False,5.1
+WHITED,Microwave,WHITED/Microwave/Sharp,50.0,1,True,False,5.1
+WHITED,Microwave,WHITED/Microwave/Sharp,50.0,1,True,False,5.1
+WHITED,Microwave,WHITED/Microwave/Whirlpool,60.0,1,True,False,5.1
+WHITED,Microwave,WHITED/Microwave/Whirlpool,60.0,1,True,False,5.1
+WHITED,Microwave,WHITED/Microwave/Whirlpool,60.0,1,True,False,5.1
+WHITED,Microwave,WHITED/Microwave/Whirlpool,60.0,1,True,False,5.1
+WHITED,Microwave,WHITED/Microwave/Whirlpool,60.0,1,True,False,5.1
+WHITED,Microwave,WHITED/Microwave/Whirlpool,60.0,1,True,False,5.1
+WHITED,Microwave,WHITED/Microwave/Whirlpool,60.0,1,True,False,5.1
+WHITED,Microwave,WHITED/Microwave/Whirlpool,60.0,1,True,False,5.1
+WHITED,Microwave,WHITED/Microwave/Whirlpool,60.0,1,True,False,5.1
+WHITED,Microwave,WHITED/Microwave/Whirlpool,60.0,1,True,False,5.1
+WHITED,Mixer,WHITED/Mixer/IdeenWelt-500W,50.0,1,True,False,5.1
+WHITED,Mixer,WHITED/Mixer/IdeenWelt-500W,50.0,1,True,False,5.1
+WHITED,Mixer,WHITED/Mixer/IdeenWelt-500W,50.0,1,True,False,5.1
+WHITED,Mixer,WHITED/Mixer/IdeenWelt-500W,50.0,1,True,False,5.1
+WHITED,Mixer,WHITED/Mixer/IdeenWelt-500W,50.0,1,True,False,5.1
+WHITED,Mixer,WHITED/Mixer/IdeenWelt-500W,50.0,1,True,False,5.1
+WHITED,Mixer,WHITED/Mixer/IdeenWelt-500W,50.0,1,True,False,5.1
+WHITED,Mixer,WHITED/Mixer/IdeenWelt-500W,50.0,1,True,False,5.1
+WHITED,Mixer,WHITED/Mixer/IdeenWelt-500W,50.0,1,True,False,5.1
+WHITED,Mixer,WHITED/Mixer/IdeenWelt-500W,50.0,1,True,False,5.1
+WHITED,Mixer,WHITED/Mixer/KenwoodCH580W,50.0,1,True,False,5.1
+WHITED,Mixer,WHITED/Mixer/KenwoodCH580W,50.0,1,True,False,5.1
+WHITED,Mixer,WHITED/Mixer/KenwoodCH580W,50.0,1,True,False,5.1
+WHITED,Mixer,WHITED/Mixer/KenwoodCH580W,50.0,1,True,False,5.1
+WHITED,Mixer,WHITED/Mixer/KenwoodCH580W,50.0,1,True,False,5.1
+WHITED,Mixer,WHITED/Mixer/KenwoodCH580W,50.0,1,True,False,5.1
+WHITED,Mixer,WHITED/Mixer/KenwoodCH580W,50.0,1,True,False,5.1
+WHITED,Mixer,WHITED/Mixer/KenwoodCH580W,50.0,1,True,False,5.1
+WHITED,Mixer,WHITED/Mixer/KenwoodCH580W,50.0,1,True,False,5.1
+WHITED,Mixer,WHITED/Mixer/KenwoodCH580W,50.0,1,True,False,5.1
+WHITED,Mixer,WHITED/Mixer/OK-200W,50.0,1,True,False,5.1
+WHITED,Mixer,WHITED/Mixer/OK-200W,50.0,1,True,False,5.1
+WHITED,Mixer,WHITED/Mixer/OK-200W,50.0,1,True,False,5.1
+WHITED,Mixer,WHITED/Mixer/OK-200W,50.0,1,True,False,5.1
+WHITED,Mixer,WHITED/Mixer/OK-200W,50.0,1,True,False,5.1
+WHITED,Mixer,WHITED/Mixer/OK-200W,50.0,1,True,False,5.1
+WHITED,Mixer,WHITED/Mixer/OK-200W,50.0,1,True,False,5.1
+WHITED,Mixer,WHITED/Mixer/OK-200W,50.0,1,True,False,5.1
+WHITED,Mixer,WHITED/Mixer/OK-200W,50.0,1,True,False,5.1
+WHITED,Mixer,WHITED/Mixer/OK-200W,50.0,1,True,False,5.1
+WHITED,Mixer,WHITED/Mixer/VEB-rg5,50.0,1,True,False,5.1
+WHITED,Mixer,WHITED/Mixer/VEB-rg5,50.0,1,True,False,5.1
+WHITED,Mixer,WHITED/Mixer/VEB-rg5,50.0,1,True,False,5.1
+WHITED,Mixer,WHITED/Mixer/VEB-rg5,50.0,1,True,False,5.1
+WHITED,Mixer,WHITED/Mixer/VEB-rg5,50.0,1,True,False,5.1
+WHITED,Mixer,WHITED/Mixer/VEB-rg5,50.0,1,True,False,5.1
+WHITED,Mixer,WHITED/Mixer/VEB-rg5,50.0,1,True,False,5.1
+WHITED,Mixer,WHITED/Mixer/VEB-rg5,50.0,1,True,False,5.1
+WHITED,Mixer,WHITED/Mixer/VEB-rg5,50.0,1,True,False,5.1
+WHITED,Mixer,WHITED/Mixer/VEB-rg5,50.0,1,True,False,5.1
+WHITED,Monitor,WHITED/Monitor/DellU2713H,50.0,1,True,False,5.1
+WHITED,Monitor,WHITED/Monitor/DellU2713H,50.0,0,False,False,5.1
+WHITED,Monitor,WHITED/Monitor/DellU2713H,50.0,0,False,False,5.1
+WHITED,Monitor,WHITED/Monitor/DellU2713H,50.0,0,False,False,5.1
+WHITED,Monitor,WHITED/Monitor/DellU2713H,50.0,0,False,False,5.1
+WHITED,Monitor,WHITED/Monitor/DellU2713H,50.0,0,False,False,5.1
+WHITED,Monitor,WHITED/Monitor/DellU2713H,50.0,0,False,False,5.1
+WHITED,Monitor,WHITED/Monitor/DellU2713H,50.0,0,False,False,5.1
+WHITED,Monitor,WHITED/Monitor/DellU2713H,50.0,0,False,False,5.1
+WHITED,Monitor,WHITED/Monitor/DellU2713H,50.0,0,False,False,5.1
+WHITED,Monitor,WHITED/Monitor/FujitsuP171,50.0,1,True,False,5.1
+WHITED,Monitor,WHITED/Monitor/FujitsuP171,50.0,1,True,False,5.1
+WHITED,Monitor,WHITED/Monitor/FujitsuP171,50.0,1,True,False,5.1
+WHITED,Monitor,WHITED/Monitor/FujitsuP171,50.0,1,True,False,5.1
+WHITED,Monitor,WHITED/Monitor/FujitsuP171,50.0,1,True,False,5.1
+WHITED,Monitor,WHITED/Monitor/FujitsuP171,50.0,1,True,False,5.1
+WHITED,Monitor,WHITED/Monitor/FujitsuP171,50.0,1,True,False,5.1
+WHITED,Monitor,WHITED/Monitor/FujitsuP171,50.0,1,True,False,5.1
+WHITED,Monitor,WHITED/Monitor/FujitsuP171,50.0,1,True,False,5.1
+WHITED,Monitor,WHITED/Monitor/FujitsuP171,50.0,1,True,False,5.1
+WHITED,MosquitoRepellent,WHITED/MosquitoRepellent/Baygon3W,50.0,1,True,False,5.1
+WHITED,MosquitoRepellent,WHITED/MosquitoRepellent/Baygon3W,50.0,0,False,False,5.1
+WHITED,MosquitoRepellent,WHITED/MosquitoRepellent/Baygon3W,50.0,0,False,False,5.1
+WHITED,MosquitoRepellent,WHITED/MosquitoRepellent/Baygon3W,50.0,0,False,False,5.1
+WHITED,MosquitoRepellent,WHITED/MosquitoRepellent/Baygon3W,50.0,0,False,False,5.1
+WHITED,MosquitoRepellent,WHITED/MosquitoRepellent/Baygon3W,50.0,0,False,False,5.1
+WHITED,MosquitoRepellent,WHITED/MosquitoRepellent/Baygon3W,50.0,0,False,False,5.1
+WHITED,MosquitoRepellent,WHITED/MosquitoRepellent/Baygon3W,50.0,0,False,False,5.1
+WHITED,MosquitoRepellent,WHITED/MosquitoRepellent/Baygon3W,50.0,0,False,False,5.1
+WHITED,MosquitoRepellent,WHITED/MosquitoRepellent/Baygon3W,50.0,0,False,False,5.1
+WHITED,MultiTool,WHITED/MultiTool/Mannesmann-135W,50.0,1,True,False,5.1
+WHITED,MultiTool,WHITED/MultiTool/Mannesmann-135W,50.0,1,True,False,5.1
+WHITED,MultiTool,WHITED/MultiTool/Mannesmann-135W,50.0,1,True,False,5.1
+WHITED,MultiTool,WHITED/MultiTool/Mannesmann-135W,50.0,1,True,False,5.1
+WHITED,MultiTool,WHITED/MultiTool/Mannesmann-135W,50.0,1,True,False,5.1
+WHITED,MultiTool,WHITED/MultiTool/Mannesmann-135W,50.0,1,True,False,5.1
+WHITED,MultiTool,WHITED/MultiTool/Mannesmann-135W,50.0,1,True,False,5.1
+WHITED,MultiTool,WHITED/MultiTool/Mannesmann-135W,50.0,1,True,False,5.1
+WHITED,MultiTool,WHITED/MultiTool/Mannesmann-135W,50.0,1,True,False,5.1
+WHITED,MultiTool,WHITED/MultiTool/Mannesmann-135W,50.0,1,True,False,5.1
+WHITED,NetworkSwitch,WHITED/NetworkSwitch/DLink-DGS1008D,60.0,1,True,False,5.1
+WHITED,NetworkSwitch,WHITED/NetworkSwitch/DLink-DGS1008D,60.0,1,True,False,5.1
+WHITED,NetworkSwitch,WHITED/NetworkSwitch/DLink-DGS1008D,60.0,1,True,False,5.1
+WHITED,NetworkSwitch,WHITED/NetworkSwitch/DLink-DGS1008D,60.0,1,True,False,5.1
+WHITED,NetworkSwitch,WHITED/NetworkSwitch/DLink-DGS1008D,60.0,1,True,False,5.1
+WHITED,NetworkSwitch,WHITED/NetworkSwitch/DLink-DGS1008D,60.0,1,True,False,5.1
+WHITED,NetworkSwitch,WHITED/NetworkSwitch/DLink-DGS1008D,60.0,1,True,False,5.1
+WHITED,NetworkSwitch,WHITED/NetworkSwitch/DLink-DGS1008D,60.0,1,True,False,5.1
+WHITED,NetworkSwitch,WHITED/NetworkSwitch/DLink-DGS1008D,60.0,1,True,False,5.1
+WHITED,NetworkSwitch,WHITED/NetworkSwitch/DLink-DGS1008D,60.0,1,True,False,5.1
+WHITED,PowerSupply,WHITED/PowerSupply/AlincoDM340MV,50.0,1,True,False,5.1
+WHITED,PowerSupply,WHITED/PowerSupply/AlincoDM340MV,50.0,1,True,False,5.1
+WHITED,PowerSupply,WHITED/PowerSupply/AlincoDM340MV,50.0,1,True,False,5.1
+WHITED,PowerSupply,WHITED/PowerSupply/AlincoDM340MV,50.0,1,True,False,5.1
+WHITED,PowerSupply,WHITED/PowerSupply/AlincoDM340MV,50.0,1,True,False,5.1
+WHITED,PowerSupply,WHITED/PowerSupply/AlincoDM340MV,50.0,1,True,False,5.1
+WHITED,PowerSupply,WHITED/PowerSupply/AlincoDM340MV,50.0,1,True,False,5.1
+WHITED,PowerSupply,WHITED/PowerSupply/AlincoDM340MV,50.0,1,True,False,5.1
+WHITED,PowerSupply,WHITED/PowerSupply/AlincoDM340MV,50.0,1,True,False,5.1
+WHITED,PowerSupply,WHITED/PowerSupply/AlincoDM340MV,50.0,1,True,False,5.1
+WHITED,PowerSupply,WHITED/PowerSupply/BaseTechBT305,50.0,1,True,False,5.1
+WHITED,PowerSupply,WHITED/PowerSupply/BaseTechBT305,50.0,1,True,False,5.1
+WHITED,PowerSupply,WHITED/PowerSupply/BaseTechBT305,50.0,1,True,False,5.1
+WHITED,PowerSupply,WHITED/PowerSupply/BaseTechBT305,50.0,1,True,False,5.1
+WHITED,PowerSupply,WHITED/PowerSupply/BaseTechBT305,50.0,1,True,False,5.1
+WHITED,PowerSupply,WHITED/PowerSupply/BaseTechBT305,50.0,1,True,False,5.1
+WHITED,PowerSupply,WHITED/PowerSupply/BaseTechBT305,50.0,1,True,False,5.1
+WHITED,PowerSupply,WHITED/PowerSupply/BaseTechBT305,50.0,1,True,False,5.1
+WHITED,PowerSupply,WHITED/PowerSupply/BaseTechBT305,50.0,1,True,False,5.1
+WHITED,PowerSupply,WHITED/PowerSupply/BaseTechBT305,50.0,1,True,False,5.1
+WHITED,PowerSupply,WHITED/PowerSupply/HaoxinRXN3010d,50.0,1,True,False,5.1
+WHITED,PowerSupply,WHITED/PowerSupply/HaoxinRXN3010d,50.0,1,True,False,5.1
+WHITED,PowerSupply,WHITED/PowerSupply/HaoxinRXN3010d,50.0,1,True,False,5.1
+WHITED,PowerSupply,WHITED/PowerSupply/HaoxinRXN3010d,50.0,1,True,False,5.1
+WHITED,PowerSupply,WHITED/PowerSupply/HaoxinRXN3010d,50.0,1,True,False,5.1
+WHITED,PowerSupply,WHITED/PowerSupply/HaoxinRXN3010d,50.0,1,True,False,5.1
+WHITED,PowerSupply,WHITED/PowerSupply/HaoxinRXN3010d,50.0,1,True,False,5.1
+WHITED,PowerSupply,WHITED/PowerSupply/HaoxinRXN3010d,50.0,1,True,False,5.1
+WHITED,PowerSupply,WHITED/PowerSupply/HaoxinRXN3010d,50.0,1,True,False,5.1
+WHITED,PowerSupply,WHITED/PowerSupply/HaoxinRXN3010d,50.0,1,True,False,5.1
+WHITED,PowerSupply,WHITED/PowerSupply/UHS401-1,50.0,1,True,False,5.1
+WHITED,PowerSupply,WHITED/PowerSupply/UHS401-1,50.0,1,True,False,5.1
+WHITED,PowerSupply,WHITED/PowerSupply/UHS401-1,50.0,1,True,False,5.1
+WHITED,PowerSupply,WHITED/PowerSupply/UHS401-1,50.0,1,True,False,5.1
+WHITED,PowerSupply,WHITED/PowerSupply/UHS401-1,50.0,1,True,False,5.1
+WHITED,PowerSupply,WHITED/PowerSupply/UHS401-1,50.0,1,True,False,5.1
+WHITED,PowerSupply,WHITED/PowerSupply/UHS401-1,50.0,1,True,False,5.1
+WHITED,PowerSupply,WHITED/PowerSupply/UHS401-1,50.0,1,True,False,5.1
+WHITED,PowerSupply,WHITED/PowerSupply/UHS401-1,50.0,1,True,False,5.1
+WHITED,PowerSupply,WHITED/PowerSupply/UHS401-1,50.0,1,True,False,5.1
+WHITED,Projector,WHITED/Projector/Epson,50.0,0,False,False,5.1
+WHITED,Projector,WHITED/Projector/Epson,50.0,0,False,False,5.1
+WHITED,Projector,WHITED/Projector/Epson,50.0,0,False,False,5.1
+WHITED,Projector,WHITED/Projector/Epson,50.0,0,False,False,5.1
+WHITED,Projector,WHITED/Projector/Epson,50.0,0,False,False,5.1
+WHITED,Projector,WHITED/Projector/Epson,50.0,0,False,False,5.1
+WHITED,Projector,WHITED/Projector/Epson,50.0,0,False,False,5.1
+WHITED,Projector,WHITED/Projector/Epson,50.0,0,False,False,5.1
+WHITED,Projector,WHITED/Projector/Epson,50.0,0,False,False,5.1
+WHITED,Projector,WHITED/Projector/Epson,50.0,0,False,False,5.1
+WHITED,RiceCooker,WHITED/RiceCooker/PanasonicSRG06,50.0,1,True,False,5.1
+WHITED,RiceCooker,WHITED/RiceCooker/PanasonicSRG06,50.0,1,True,False,5.1
+WHITED,RiceCooker,WHITED/RiceCooker/PanasonicSRG06,50.0,1,True,False,5.1
+WHITED,RiceCooker,WHITED/RiceCooker/PanasonicSRG06,50.0,1,True,False,5.1
+WHITED,RiceCooker,WHITED/RiceCooker/PanasonicSRG06,50.0,1,True,False,5.1
+WHITED,RiceCooker,WHITED/RiceCooker/PanasonicSRG06,50.0,1,True,False,5.1
+WHITED,RiceCooker,WHITED/RiceCooker/PanasonicSRG06,50.0,1,True,False,5.1
+WHITED,RiceCooker,WHITED/RiceCooker/PanasonicSRG06,50.0,1,True,False,5.1
+WHITED,RiceCooker,WHITED/RiceCooker/PanasonicSRG06,50.0,1,True,False,5.1
+WHITED,RiceCooker,WHITED/RiceCooker/PanasonicSRG06,50.0,1,True,False,5.1
+WHITED,RiceCooker,WHITED/RiceCooker/arendo301224,50.0,1,True,False,5.1
+WHITED,RiceCooker,WHITED/RiceCooker/arendo301224,50.0,1,True,False,5.1
+WHITED,RiceCooker,WHITED/RiceCooker/arendo301224,50.0,1,True,False,5.1
+WHITED,RiceCooker,WHITED/RiceCooker/arendo301224,50.0,1,True,False,5.1
+WHITED,RiceCooker,WHITED/RiceCooker/arendo301224,50.0,1,True,False,5.1
+WHITED,RiceCooker,WHITED/RiceCooker/arendo301224,50.0,1,True,False,5.1
+WHITED,RiceCooker,WHITED/RiceCooker/arendo301224,50.0,1,True,False,5.1
+WHITED,RiceCooker,WHITED/RiceCooker/arendo301224,50.0,1,True,False,5.1
+WHITED,RiceCooker,WHITED/RiceCooker/arendo301224,50.0,2,True,True,5.1
+WHITED,RiceCooker,WHITED/RiceCooker/arendo301224,50.0,1,True,False,5.1
+WHITED,SandwichMaker,WHITED/SandwichMaker/ClatronicST3011,50.0,1,True,False,5.1
+WHITED,SandwichMaker,WHITED/SandwichMaker/ClatronicST3011,50.0,1,True,False,5.1
+WHITED,SandwichMaker,WHITED/SandwichMaker/ClatronicST3011,50.0,1,True,False,5.1
+WHITED,SandwichMaker,WHITED/SandwichMaker/ClatronicST3011,50.0,1,True,False,5.1
+WHITED,SandwichMaker,WHITED/SandwichMaker/ClatronicST3011,50.0,1,True,False,5.1
+WHITED,SandwichMaker,WHITED/SandwichMaker/ClatronicST3011,50.0,1,True,False,5.1
+WHITED,SandwichMaker,WHITED/SandwichMaker/ClatronicST3011,50.0,1,True,False,5.1
+WHITED,SandwichMaker,WHITED/SandwichMaker/ClatronicST3011,50.0,1,True,False,5.1
+WHITED,SandwichMaker,WHITED/SandwichMaker/ClatronicST3011,50.0,1,True,False,5.1
+WHITED,SandwichMaker,WHITED/SandwichMaker/ClatronicST3011,50.0,1,True,False,5.1
+WHITED,SewingMachine,WHITED/SewingMachine/Veritas,50.0,1,True,False,5.1
+WHITED,SewingMachine,WHITED/SewingMachine/Veritas,50.0,1,True,False,5.1
+WHITED,SewingMachine,WHITED/SewingMachine/Veritas,50.0,1,True,False,5.1
+WHITED,SewingMachine,WHITED/SewingMachine/Veritas,50.0,1,True,False,5.1
+WHITED,SewingMachine,WHITED/SewingMachine/Veritas,50.0,1,True,False,5.1
+WHITED,SewingMachine,WHITED/SewingMachine/Veritas,50.0,1,True,False,5.1
+WHITED,SewingMachine,WHITED/SewingMachine/Veritas,50.0,1,True,False,5.1
+WHITED,SewingMachine,WHITED/SewingMachine/Veritas,50.0,1,True,False,5.1
+WHITED,SewingMachine,WHITED/SewingMachine/Veritas,50.0,1,True,False,5.1
+WHITED,SewingMachine,WHITED/SewingMachine/Veritas,50.0,1,True,False,5.1
+WHITED,ShoeWarmer,WHITED/ShoeWarmer/Enka,50.0,1,True,False,5.1
+WHITED,ShoeWarmer,WHITED/ShoeWarmer/Enka,50.0,1,True,False,5.1
+WHITED,ShoeWarmer,WHITED/ShoeWarmer/Enka,50.0,1,True,False,5.1
+WHITED,ShoeWarmer,WHITED/ShoeWarmer/Enka,50.0,1,True,False,5.1
+WHITED,ShoeWarmer,WHITED/ShoeWarmer/Enka,50.0,1,True,False,5.1
+WHITED,ShoeWarmer,WHITED/ShoeWarmer/Enka,50.0,1,True,False,5.1
+WHITED,ShoeWarmer,WHITED/ShoeWarmer/Enka,50.0,1,True,False,5.1
+WHITED,ShoeWarmer,WHITED/ShoeWarmer/Enka,50.0,1,True,False,5.1
+WHITED,ShoeWarmer,WHITED/ShoeWarmer/Enka,50.0,1,True,False,5.1
+WHITED,ShoeWarmer,WHITED/ShoeWarmer/Enka,50.0,1,True,False,5.1
+WHITED,ShoeWarmer,WHITED/ShoeWarmer/ThermIc,50.0,1,True,False,5.1
+WHITED,ShoeWarmer,WHITED/ShoeWarmer/ThermIc,50.0,1,True,False,5.1
+WHITED,ShoeWarmer,WHITED/ShoeWarmer/ThermIc,50.0,1,True,False,5.1
+WHITED,ShoeWarmer,WHITED/ShoeWarmer/ThermIc,50.0,1,True,False,5.1
+WHITED,ShoeWarmer,WHITED/ShoeWarmer/ThermIc,50.0,1,True,False,5.1
+WHITED,ShoeWarmer,WHITED/ShoeWarmer/ThermIc,50.0,1,True,False,5.1
+WHITED,ShoeWarmer,WHITED/ShoeWarmer/ThermIc,50.0,1,True,False,5.1
+WHITED,ShoeWarmer,WHITED/ShoeWarmer/ThermIc,50.0,1,True,False,5.1
+WHITED,ShoeWarmer,WHITED/ShoeWarmer/ThermIc,50.0,1,True,False,5.1
+WHITED,ShoeWarmer,WHITED/ShoeWarmer/ThermIc,50.0,1,True,False,5.1
+WHITED,Shredder,WHITED/Shredder/HSMX8-230W,50.0,1,True,False,5.1
+WHITED,Shredder,WHITED/Shredder/HSMX8-230W,50.0,1,True,False,5.1
+WHITED,Shredder,WHITED/Shredder/HSMX8-230W,50.0,1,True,False,5.1
+WHITED,Shredder,WHITED/Shredder/HSMX8-230W,50.0,1,True,False,5.1
+WHITED,Shredder,WHITED/Shredder/HSMX8-230W,50.0,1,True,False,5.1
+WHITED,Shredder,WHITED/Shredder/HSMX8-230W,50.0,1,True,False,5.1
+WHITED,Shredder,WHITED/Shredder/HSMX8-230W,50.0,1,True,False,5.1
+WHITED,Shredder,WHITED/Shredder/HSMX8-230W,50.0,1,True,False,5.1
+WHITED,Shredder,WHITED/Shredder/HSMX8-230W,50.0,1,True,False,5.1
+WHITED,Shredder,WHITED/Shredder/HSMX8-230W,50.0,1,True,False,5.1
+WHITED,Shredder,WHITED/Shredder/Quigg190W,50.0,1,True,False,5.1
+WHITED,Shredder,WHITED/Shredder/Quigg190W,50.0,1,True,False,5.1
+WHITED,Shredder,WHITED/Shredder/Quigg190W,50.0,2,True,True,5.1
+WHITED,Shredder,WHITED/Shredder/Quigg190W,50.0,2,True,True,5.1
+WHITED,Shredder,WHITED/Shredder/Quigg190W,50.0,2,True,True,5.1
+WHITED,Shredder,WHITED/Shredder/Quigg190W,50.0,1,True,False,5.1
+WHITED,Shredder,WHITED/Shredder/Quigg190W,50.0,1,True,False,5.1
+WHITED,Shredder,WHITED/Shredder/Quigg190W,50.0,2,True,True,5.1
+WHITED,Shredder,WHITED/Shredder/Quigg190W,50.0,2,True,True,5.1
+WHITED,Shredder,WHITED/Shredder/Quigg190W,50.0,1,True,False,5.1
+WHITED,SolderingIron,WHITED/SolderingIron/80W,50.0,1,True,False,5.1
+WHITED,SolderingIron,WHITED/SolderingIron/80W,50.0,1,True,False,5.1
+WHITED,SolderingIron,WHITED/SolderingIron/80W,50.0,1,True,False,5.1
+WHITED,SolderingIron,WHITED/SolderingIron/80W,50.0,1,True,False,5.1
+WHITED,SolderingIron,WHITED/SolderingIron/80W,50.0,1,True,False,5.1
+WHITED,SolderingIron,WHITED/SolderingIron/80W,50.0,1,True,False,5.1
+WHITED,SolderingIron,WHITED/SolderingIron/80W,50.0,1,True,False,5.1
+WHITED,SolderingIron,WHITED/SolderingIron/80W,50.0,1,True,False,5.1
+WHITED,SolderingIron,WHITED/SolderingIron/80W,50.0,1,True,False,5.1
+WHITED,SolderingIron,WHITED/SolderingIron/80W,50.0,1,True,False,5.1
+WHITED,SolderingIron,WHITED/SolderingIron/TaiyoKX40R,50.0,1,True,False,5.1
+WHITED,SolderingIron,WHITED/SolderingIron/TaiyoKX40R,50.0,1,True,False,5.1
+WHITED,SolderingIron,WHITED/SolderingIron/TaiyoKX40R,50.0,1,True,False,5.1
+WHITED,SolderingIron,WHITED/SolderingIron/TaiyoKX40R,50.0,1,True,False,5.1
+WHITED,SolderingIron,WHITED/SolderingIron/TaiyoKX40R,50.0,1,True,False,5.1
+WHITED,SolderingIron,WHITED/SolderingIron/TaiyoKX40R,50.0,1,True,False,5.1
+WHITED,SolderingIron,WHITED/SolderingIron/TaiyoKX40R,50.0,1,True,False,5.1
+WHITED,SolderingIron,WHITED/SolderingIron/TaiyoKX40R,50.0,1,True,False,5.1
+WHITED,SolderingIron,WHITED/SolderingIron/TaiyoKX40R,50.0,1,True,False,5.1
+WHITED,SolderingIron,WHITED/SolderingIron/TaiyoKX40R,50.0,1,True,False,5.1
+WHITED,Stove,WHITED/Stove/sOlac,50.0,1,True,False,5.1
+WHITED,Stove,WHITED/Stove/sOlac,50.0,1,True,False,5.1
+WHITED,Stove,WHITED/Stove/sOlac,50.0,1,True,False,5.1
+WHITED,Stove,WHITED/Stove/sOlac,50.0,1,True,False,5.1
+WHITED,Stove,WHITED/Stove/sOlac,50.0,1,True,False,5.1
+WHITED,Stove,WHITED/Stove/sOlac,50.0,1,True,False,5.1
+WHITED,Stove,WHITED/Stove/sOlac,50.0,1,True,False,5.1
+WHITED,Stove,WHITED/Stove/sOlac,50.0,1,True,False,5.1
+WHITED,Stove,WHITED/Stove/sOlac,50.0,1,True,False,5.1
+WHITED,Stove,WHITED/Stove/sOlac,50.0,1,True,False,5.1
+WHITED,TV,WHITED/TV/Fujitsu,50.0,1,True,False,5.1
+WHITED,TV,WHITED/TV/Fujitsu,50.0,1,True,False,5.1
+WHITED,TV,WHITED/TV/Fujitsu,50.0,1,True,False,5.1
+WHITED,TV,WHITED/TV/Fujitsu,50.0,1,True,False,5.1
+WHITED,TV,WHITED/TV/Fujitsu,50.0,1,True,False,5.1
+WHITED,TV,WHITED/TV/Fujitsu,50.0,1,True,False,5.1
+WHITED,TV,WHITED/TV/Fujitsu,50.0,1,True,False,5.1
+WHITED,TV,WHITED/TV/Fujitsu,50.0,1,True,False,5.1
+WHITED,TV,WHITED/TV/Fujitsu,50.0,1,True,False,5.1
+WHITED,TV,WHITED/TV/Fujitsu,50.0,1,True,False,5.1
+WHITED,TV,WHITED/TV/Philips-42pfl3403,50.0,1,True,False,5.1
+WHITED,TV,WHITED/TV/Philips-42pfl3403,50.0,1,True,False,5.1
+WHITED,TV,WHITED/TV/Philips-42pfl3403,50.0,1,True,False,5.1
+WHITED,TV,WHITED/TV/Philips-42pfl3403,50.0,1,True,False,5.1
+WHITED,TV,WHITED/TV/Philips-42pfl3403,50.0,1,True,False,5.1
+WHITED,TV,WHITED/TV/Philips-42pfl3403,50.0,1,True,False,5.1
+WHITED,TV,WHITED/TV/Philips-42pfl3403,50.0,1,True,False,5.1
+WHITED,TV,WHITED/TV/Philips-42pfl3403,50.0,1,True,False,5.1
+WHITED,TV,WHITED/TV/Philips-42pfl3403,50.0,1,True,False,5.1
+WHITED,TV,WHITED/TV/Philips-42pfl3403,50.0,1,True,False,5.1
+WHITED,TV,WHITED/TV/SonyKDL42W700B,50.0,0,False,False,5.1
+WHITED,TV,WHITED/TV/SonyKDL42W700B,50.0,0,False,False,5.1
+WHITED,TV,WHITED/TV/SonyKDL42W700B,50.0,0,False,False,5.1
+WHITED,TV,WHITED/TV/SonyKDL42W700B,50.0,0,False,False,5.1
+WHITED,TV,WHITED/TV/SonyKDL42W700B,50.0,0,False,False,5.1
+WHITED,TV,WHITED/TV/SonyKDL42W700B,50.0,0,False,False,5.1
+WHITED,TV,WHITED/TV/SonyKDL42W700B,50.0,0,False,False,5.1
+WHITED,TV,WHITED/TV/SonyKDL42W700B,50.0,0,False,False,5.1
+WHITED,TV,WHITED/TV/SonyKDL42W700B,50.0,0,False,False,5.1
+WHITED,TV,WHITED/TV/SonyKDL42W700B,50.0,0,False,False,5.1
+WHITED,TV,WHITED/TV/Toshiba43L31OU,60.0,2,True,True,5.1
+WHITED,TV,WHITED/TV/Toshiba43L31OU,60.0,2,True,True,5.1
+WHITED,TV,WHITED/TV/Toshiba43L31OU,60.0,2,True,True,5.1
+WHITED,TV,WHITED/TV/Toshiba43L31OU,60.0,2,True,True,5.1
+WHITED,TV,WHITED/TV/Toshiba43L31OU,60.0,2,True,True,5.1
+WHITED,TV,WHITED/TV/Toshiba43L31OU,60.0,2,True,True,5.1
+WHITED,TV,WHITED/TV/Toshiba43L31OU,60.0,2,True,True,5.1
+WHITED,TV,WHITED/TV/Toshiba43L31OU,60.0,2,True,True,5.1
+WHITED,TV,WHITED/TV/Toshiba43L31OU,60.0,2,True,True,5.1
+WHITED,TV,WHITED/TV/Toshiba43L31OU,60.0,2,True,True,5.1
+WHITED,Toaster,WHITED/Toaster/750W,50.0,1,True,False,5.1
+WHITED,Toaster,WHITED/Toaster/750W,50.0,1,True,False,5.1
+WHITED,Toaster,WHITED/Toaster/750W,50.0,1,True,False,5.1
+WHITED,Toaster,WHITED/Toaster/750W,50.0,1,True,False,5.1
+WHITED,Toaster,WHITED/Toaster/750W,50.0,1,True,False,5.1
+WHITED,Toaster,WHITED/Toaster/750W,50.0,1,True,False,5.1
+WHITED,Toaster,WHITED/Toaster/750W,50.0,1,True,False,5.1
+WHITED,Toaster,WHITED/Toaster/750W,50.0,1,True,False,5.1
+WHITED,Toaster,WHITED/Toaster/750W,50.0,1,True,False,5.1
+WHITED,Toaster,WHITED/Toaster/750W,50.0,1,True,False,5.1
+WHITED,Toaster,WHITED/Toaster/Electrolux,50.0,1,True,False,5.1
+WHITED,Toaster,WHITED/Toaster/Electrolux,50.0,1,True,False,5.1
+WHITED,Toaster,WHITED/Toaster/Electrolux,50.0,1,True,False,5.1
+WHITED,Toaster,WHITED/Toaster/Electrolux,50.0,1,True,False,5.1
+WHITED,Toaster,WHITED/Toaster/Electrolux,50.0,1,True,False,5.1
+WHITED,Toaster,WHITED/Toaster/Electrolux,50.0,1,True,False,5.1
+WHITED,Toaster,WHITED/Toaster/Electrolux,50.0,1,True,False,5.1
+WHITED,Toaster,WHITED/Toaster/Electrolux,50.0,1,True,False,5.1
+WHITED,Toaster,WHITED/Toaster/Electrolux,50.0,1,True,False,5.1
+WHITED,Toaster,WHITED/Toaster/Electrolux,50.0,1,True,False,5.1
+WHITED,Toaster,WHITED/Toaster/PhilipsHD2567,50.0,1,True,False,5.1
+WHITED,Toaster,WHITED/Toaster/PhilipsHD2567,50.0,1,True,False,5.1
+WHITED,Toaster,WHITED/Toaster/PhilipsHD2567,50.0,1,True,False,5.1
+WHITED,Toaster,WHITED/Toaster/PhilipsHD2567,50.0,1,True,False,5.1
+WHITED,Toaster,WHITED/Toaster/PhilipsHD2567,50.0,1,True,False,5.1
+WHITED,Toaster,WHITED/Toaster/PhilipsHD2567,50.0,1,True,False,5.1
+WHITED,Toaster,WHITED/Toaster/PhilipsHD2567,50.0,1,True,False,5.1
+WHITED,Toaster,WHITED/Toaster/PhilipsHD2567,50.0,1,True,False,5.1
+WHITED,Toaster,WHITED/Toaster/PhilipsHD2567,50.0,1,True,False,5.1
+WHITED,Toaster,WHITED/Toaster/PhilipsHD2567,50.0,1,True,False,5.1
+WHITED,Toaster,WHITED/Toaster/Powertec-900W,50.0,1,True,False,5.1
+WHITED,Toaster,WHITED/Toaster/Powertec-900W,50.0,1,True,False,5.1
+WHITED,Toaster,WHITED/Toaster/Powertec-900W,50.0,1,True,False,5.1
+WHITED,Toaster,WHITED/Toaster/Powertec-900W,50.0,1,True,False,5.1
+WHITED,Toaster,WHITED/Toaster/Powertec-900W,50.0,1,True,False,5.1
+WHITED,Toaster,WHITED/Toaster/Powertec-900W,50.0,1,True,False,5.1
+WHITED,Toaster,WHITED/Toaster/Powertec-900W,50.0,1,True,False,5.1
+WHITED,Toaster,WHITED/Toaster/Powertec-900W,50.0,1,True,False,5.1
+WHITED,Toaster,WHITED/Toaster/Powertec-900W,50.0,1,True,False,5.1
+WHITED,Toaster,WHITED/Toaster/Powertec-900W,50.0,1,True,False,5.1
+WHITED,Toaster,WHITED/Toaster/TeamKalorik,50.0,1,True,False,5.1
+WHITED,Toaster,WHITED/Toaster/TeamKalorik,50.0,1,True,False,5.1
+WHITED,Toaster,WHITED/Toaster/TeamKalorik,50.0,1,True,False,5.1
+WHITED,Toaster,WHITED/Toaster/TeamKalorik,50.0,1,True,False,5.1
+WHITED,Toaster,WHITED/Toaster/TeamKalorik,50.0,1,True,False,5.1
+WHITED,Toaster,WHITED/Toaster/TeamKalorik,50.0,1,True,False,5.1
+WHITED,Toaster,WHITED/Toaster/TeamKalorik,50.0,1,True,False,5.1
+WHITED,Toaster,WHITED/Toaster/TeamKalorik,50.0,1,True,False,5.1
+WHITED,Toaster,WHITED/Toaster/TeamKalorik,50.0,1,True,False,5.1
+WHITED,Toaster,WHITED/Toaster/TeamKalorik,50.0,1,True,False,5.1
+WHITED,Treadmill,WHITED/Treadmill/Shaga,50.0,0,False,False,5.1
+WHITED,Treadmill,WHITED/Treadmill/Shaga,50.0,0,False,False,5.1
+WHITED,Treadmill,WHITED/Treadmill/Shaga,50.0,0,False,False,5.1
+WHITED,Treadmill,WHITED/Treadmill/Shaga,50.0,0,False,False,5.1
+WHITED,Treadmill,WHITED/Treadmill/Shaga,50.0,1,True,False,5.1
+WHITED,Treadmill,WHITED/Treadmill/Shaga,50.0,1,True,False,5.1
+WHITED,Treadmill,WHITED/Treadmill/Shaga,50.0,1,True,False,5.1
+WHITED,Treadmill,WHITED/Treadmill/Shaga,50.0,1,True,False,5.1
+WHITED,Treadmill,WHITED/Treadmill/Shaga,50.0,1,True,False,5.1
+WHITED,Treadmill,WHITED/Treadmill/Shaga,50.0,1,True,False,5.1
+WHITED,VacuumCleaner,WHITED/VacuumCleaner/Maximus,50.0,1,True,False,5.1
+WHITED,VacuumCleaner,WHITED/VacuumCleaner/Maximus,50.0,1,True,False,5.1
+WHITED,VacuumCleaner,WHITED/VacuumCleaner/Maximus,50.0,1,True,False,5.1
+WHITED,VacuumCleaner,WHITED/VacuumCleaner/Maximus,50.0,1,True,False,5.1
+WHITED,VacuumCleaner,WHITED/VacuumCleaner/Maximus,50.0,1,True,False,5.1
+WHITED,VacuumCleaner,WHITED/VacuumCleaner/Maximus,50.0,1,True,False,5.1
+WHITED,VacuumCleaner,WHITED/VacuumCleaner/Maximus,50.0,1,True,False,5.1
+WHITED,VacuumCleaner,WHITED/VacuumCleaner/Maximus,50.0,1,True,False,5.1
+WHITED,VacuumCleaner,WHITED/VacuumCleaner/Maximus,50.0,1,True,False,5.1
+WHITED,VacuumCleaner,WHITED/VacuumCleaner/Maximus,50.0,1,True,False,5.1
+WHITED,VacuumCleaner,WHITED/VacuumCleaner/Nilfisk,50.0,1,True,False,5.1
+WHITED,VacuumCleaner,WHITED/VacuumCleaner/Nilfisk,50.0,1,True,False,5.1
+WHITED,VacuumCleaner,WHITED/VacuumCleaner/Nilfisk,50.0,1,True,False,5.1
+WHITED,VacuumCleaner,WHITED/VacuumCleaner/Nilfisk,50.0,1,True,False,5.1
+WHITED,VacuumCleaner,WHITED/VacuumCleaner/Nilfisk,50.0,1,True,False,5.1
+WHITED,VacuumCleaner,WHITED/VacuumCleaner/Nilfisk,50.0,1,True,False,5.1
+WHITED,VacuumCleaner,WHITED/VacuumCleaner/Nilfisk,50.0,1,True,False,5.1
+WHITED,VacuumCleaner,WHITED/VacuumCleaner/Nilfisk,50.0,1,True,False,5.1
+WHITED,VacuumCleaner,WHITED/VacuumCleaner/Nilfisk,50.0,1,True,False,5.1
+WHITED,VacuumCleaner,WHITED/VacuumCleaner/Nilfisk,50.0,1,True,False,5.1
+WHITED,VacuumCleaner,WHITED/VacuumCleaner/Siemens2500W,50.0,1,True,False,5.1
+WHITED,VacuumCleaner,WHITED/VacuumCleaner/Siemens2500W,50.0,1,True,False,5.1
+WHITED,VacuumCleaner,WHITED/VacuumCleaner/Siemens2500W,50.0,1,True,False,5.1
+WHITED,VacuumCleaner,WHITED/VacuumCleaner/Siemens2500W,50.0,1,True,False,5.1
+WHITED,VacuumCleaner,WHITED/VacuumCleaner/Siemens2500W,50.0,1,True,False,5.1
+WHITED,VacuumCleaner,WHITED/VacuumCleaner/Siemens2500W,50.0,1,True,False,5.1
+WHITED,VacuumCleaner,WHITED/VacuumCleaner/Siemens2500W,50.0,1,True,False,5.1
+WHITED,VacuumCleaner,WHITED/VacuumCleaner/Siemens2500W,50.0,1,True,False,5.1
+WHITED,VacuumCleaner,WHITED/VacuumCleaner/Siemens2500W,50.0,1,True,False,5.1
+WHITED,VacuumCleaner,WHITED/VacuumCleaner/Siemens2500W,50.0,1,True,False,5.1
+WHITED,VacuumCleaner,WHITED/VacuumCleaner/Vento,50.0,1,True,False,5.1
+WHITED,VacuumCleaner,WHITED/VacuumCleaner/Vento,50.0,1,True,False,5.1
+WHITED,VacuumCleaner,WHITED/VacuumCleaner/Vento,50.0,1,True,False,5.1
+WHITED,VacuumCleaner,WHITED/VacuumCleaner/Vento,50.0,1,True,False,5.1
+WHITED,VacuumCleaner,WHITED/VacuumCleaner/Vento,50.0,1,True,False,5.1
+WHITED,VacuumCleaner,WHITED/VacuumCleaner/Vento,50.0,1,True,False,5.1
+WHITED,VacuumCleaner,WHITED/VacuumCleaner/Vento,50.0,1,True,False,5.1
+WHITED,VacuumCleaner,WHITED/VacuumCleaner/Vento,50.0,1,True,False,5.1
+WHITED,VacuumCleaner,WHITED/VacuumCleaner/Vento,50.0,1,True,False,5.1
+WHITED,VacuumCleaner,WHITED/VacuumCleaner/Vento,50.0,1,True,False,5.1
+WHITED,WashingMachine,WHITED/WashingMachine/Privileg,50.0,1,True,False,5.1
+WHITED,WashingMachine,WHITED/WashingMachine/Privileg,50.0,1,True,False,5.1
+WHITED,WashingMachine,WHITED/WashingMachine/Privileg,50.0,1,True,False,5.1
+WHITED,WashingMachine,WHITED/WashingMachine/Privileg,50.0,1,True,False,5.1
+WHITED,WashingMachine,WHITED/WashingMachine/Privileg,50.0,1,True,False,5.1
+WHITED,WashingMachine,WHITED/WashingMachine/Privileg,50.0,1,True,False,5.1
+WHITED,WashingMachine,WHITED/WashingMachine/Privileg,50.0,1,True,False,5.1
+WHITED,WashingMachine,WHITED/WashingMachine/Privileg,50.0,1,True,False,5.1
+WHITED,WashingMachine,WHITED/WashingMachine/Privileg,50.0,1,True,False,5.1
+WHITED,WashingMachine,WHITED/WashingMachine/Privileg,50.0,1,True,False,5.1
+WHITED,WaterHeater,WHITED/WaterHeater/AustriaEmailKRU052-A,50.0,1,True,False,5.1
+WHITED,WaterHeater,WHITED/WaterHeater/AustriaEmailKRU052-A,50.0,1,True,False,5.1
+WHITED,WaterHeater,WHITED/WaterHeater/AustriaEmailKRU052-A,50.0,1,True,False,5.1
+WHITED,WaterHeater,WHITED/WaterHeater/AustriaEmailKRU052-A,50.0,1,True,False,5.1
+WHITED,WaterHeater,WHITED/WaterHeater/AustriaEmailKRU052-A,50.0,1,True,False,5.1
+WHITED,WaterHeater,WHITED/WaterHeater/AustriaEmailKRU052-A,50.0,1,True,False,5.1
+WHITED,WaterHeater,WHITED/WaterHeater/AustriaEmailKRU052-A,50.0,1,True,False,5.1
+WHITED,WaterHeater,WHITED/WaterHeater/AustriaEmailKRU052-A,50.0,1,True,False,5.1
+WHITED,WaterHeater,WHITED/WaterHeater/AustriaEmailKRU052-A,50.0,1,True,False,5.1
+WHITED,WaterHeater,WHITED/WaterHeater/AustriaEmailKRU052-A,50.0,1,True,False,5.1
+WHITED,WaterHeater,WHITED/WaterHeater/Daalderop,50.0,1,True,False,5.1
+WHITED,WaterHeater,WHITED/WaterHeater/Daalderop,50.0,1,True,False,5.1
+WHITED,WaterHeater,WHITED/WaterHeater/Daalderop,50.0,1,True,False,5.1
+WHITED,WaterHeater,WHITED/WaterHeater/Daalderop,50.0,1,True,False,5.1
+WHITED,WaterHeater,WHITED/WaterHeater/Daalderop,50.0,1,True,False,5.1
+WHITED,WaterHeater,WHITED/WaterHeater/Daalderop,50.0,1,True,False,5.1
+WHITED,WaterHeater,WHITED/WaterHeater/Daalderop,50.0,1,True,False,5.1
+WHITED,WaterHeater,WHITED/WaterHeater/Daalderop,50.0,1,True,False,5.1
+WHITED,WaterHeater,WHITED/WaterHeater/Daalderop,50.0,1,True,False,5.1
+WHITED,WaterHeater,WHITED/WaterHeater/Daalderop,50.0,1,True,False,5.1
+WHITED,WaterHeater,WHITED/WaterHeater/StiebelEltronSN10S,50.0,1,True,False,5.1
+WHITED,WaterHeater,WHITED/WaterHeater/StiebelEltronSN10S,50.0,1,True,False,5.1
+WHITED,WaterHeater,WHITED/WaterHeater/StiebelEltronSN10S,50.0,1,True,False,5.1
+WHITED,WaterHeater,WHITED/WaterHeater/StiebelEltronSN10S,50.0,1,True,False,5.1
+WHITED,WaterHeater,WHITED/WaterHeater/StiebelEltronSN10S,50.0,1,True,False,5.1
+WHITED,WaterHeater,WHITED/WaterHeater/StiebelEltronSN10S,50.0,1,True,False,5.1
+WHITED,WaterHeater,WHITED/WaterHeater/StiebelEltronSN10S,50.0,1,True,False,5.1
+WHITED,WaterHeater,WHITED/WaterHeater/StiebelEltronSN10S,50.0,1,True,False,5.1
+WHITED,WaterHeater,WHITED/WaterHeater/StiebelEltronSN10S,50.0,1,True,False,5.1
+WHITED,WaterHeater,WHITED/WaterHeater/StiebelEltronSN10S,50.0,1,True,False,5.1
+WHITED,WaterHeater,WHITED/WaterHeater/StiebelEltronSNU5S,50.0,1,True,False,5.1
+WHITED,WaterHeater,WHITED/WaterHeater/StiebelEltronSNU5S,50.0,1,True,False,5.1
+WHITED,WaterHeater,WHITED/WaterHeater/StiebelEltronSNU5S,50.0,1,True,False,5.1
+WHITED,WaterHeater,WHITED/WaterHeater/StiebelEltronSNU5S,50.0,1,True,False,5.1
+WHITED,WaterHeater,WHITED/WaterHeater/StiebelEltronSNU5S,50.0,1,True,False,5.1
+WHITED,WaterHeater,WHITED/WaterHeater/StiebelEltronSNU5S,50.0,1,True,False,5.1
+WHITED,WaterHeater,WHITED/WaterHeater/StiebelEltronSNU5S,50.0,1,True,False,5.1
+WHITED,WaterHeater,WHITED/WaterHeater/StiebelEltronSNU5S,50.0,1,True,False,5.1
+WHITED,WaterHeater,WHITED/WaterHeater/StiebelEltronSNU5S,50.0,1,True,False,5.1
+WHITED,WaterHeater,WHITED/WaterHeater/StiebelEltronSNU5S,50.0,1,True,False,5.1
+WHITED,WaterPump,WHITED/WaterPump/Grundfos,50.0,1,True,False,5.1
+WHITED,WaterPump,WHITED/WaterPump/Grundfos,50.0,1,True,False,5.1
+WHITED,WaterPump,WHITED/WaterPump/Grundfos,50.0,1,True,False,5.1
+WHITED,WaterPump,WHITED/WaterPump/Grundfos,50.0,1,True,False,5.1
+WHITED,WaterPump,WHITED/WaterPump/Grundfos,50.0,1,True,False,5.1
+WHITED,WaterPump,WHITED/WaterPump/Grundfos,50.0,1,True,False,5.1
+WHITED,WaterPump,WHITED/WaterPump/Grundfos,50.0,1,True,False,5.1
+WHITED,WaterPump,WHITED/WaterPump/Grundfos,50.0,1,True,False,5.1
+WHITED,WaterPump,WHITED/WaterPump/Grundfos,50.0,1,True,False,5.1
+WHITED,WaterPump,WHITED/WaterPump/Grundfos,50.0,1,True,False,5.1
+COOLL,Drill,COOLL/Drill_1,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_1,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_1,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_1,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_1,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_1,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_1,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_1,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_1,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_1,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_1,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_1,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_1,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_1,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_1,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_1,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_1,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_1,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_1,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_1,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_2,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_2,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_2,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_2,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_2,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_2,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_2,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_2,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_2,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_2,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_2,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_2,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_2,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_2,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_2,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_2,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_2,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_2,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_2,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_2,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_3,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_3,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_3,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_3,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_3,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_3,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_3,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_3,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_3,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_3,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_3,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_3,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_3,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_3,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_3,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_3,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_3,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_3,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_3,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_3,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_4,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_4,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_4,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_4,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_4,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_4,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_4,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_4,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_4,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_4,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_4,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_4,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_4,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_4,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_4,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_4,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_4,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_4,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_4,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_4,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_5,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_5,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_5,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_5,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_5,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_5,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_5,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_5,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_5,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_5,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_5,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_5,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_5,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_5,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_5,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_5,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_5,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_5,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_5,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_5,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_6,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_6,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_6,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_6,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_6,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_6,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_6,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_6,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_6,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_6,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_6,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_6,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_6,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_6,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_6,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_6,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_6,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_6,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_6,50.0,2,True,True,5.98
+COOLL,Drill,COOLL/Drill_6,50.0,2,True,True,5.98
+COOLL,Fan,COOLL/Fan_1,50.0,2,True,True,5.98
+COOLL,Fan,COOLL/Fan_1,50.0,2,True,True,5.98
+COOLL,Fan,COOLL/Fan_1,50.0,2,True,True,5.98
+COOLL,Fan,COOLL/Fan_1,50.0,2,True,True,5.98
+COOLL,Fan,COOLL/Fan_1,50.0,2,True,True,5.98
+COOLL,Fan,COOLL/Fan_1,50.0,2,True,True,5.98
+COOLL,Fan,COOLL/Fan_1,50.0,2,True,True,5.98
+COOLL,Fan,COOLL/Fan_1,50.0,2,True,True,5.98
+COOLL,Fan,COOLL/Fan_1,50.0,2,True,True,5.98
+COOLL,Fan,COOLL/Fan_1,50.0,2,True,True,5.98
+COOLL,Fan,COOLL/Fan_1,50.0,2,True,True,5.98
+COOLL,Fan,COOLL/Fan_1,50.0,2,True,True,5.98
+COOLL,Fan,COOLL/Fan_1,50.0,2,True,True,5.98
+COOLL,Fan,COOLL/Fan_1,50.0,2,True,True,5.98
+COOLL,Fan,COOLL/Fan_1,50.0,2,True,True,5.98
+COOLL,Fan,COOLL/Fan_1,50.0,2,True,True,5.98
+COOLL,Fan,COOLL/Fan_1,50.0,2,True,True,5.98
+COOLL,Fan,COOLL/Fan_1,50.0,2,True,True,5.98
+COOLL,Fan,COOLL/Fan_1,50.0,2,True,True,5.98
+COOLL,Fan,COOLL/Fan_1,50.0,2,True,True,5.98
+COOLL,Fan,COOLL/Fan_2,50.0,2,True,True,5.98
+COOLL,Fan,COOLL/Fan_2,50.0,2,True,True,5.98
+COOLL,Fan,COOLL/Fan_2,50.0,2,True,True,5.98
+COOLL,Fan,COOLL/Fan_2,50.0,2,True,True,5.98
+COOLL,Fan,COOLL/Fan_2,50.0,2,True,True,5.98
+COOLL,Fan,COOLL/Fan_2,50.0,2,True,True,5.98
+COOLL,Fan,COOLL/Fan_2,50.0,2,True,True,5.98
+COOLL,Fan,COOLL/Fan_2,50.0,2,True,True,5.98
+COOLL,Fan,COOLL/Fan_2,50.0,2,True,True,5.98
+COOLL,Fan,COOLL/Fan_2,50.0,2,True,True,5.98
+COOLL,Fan,COOLL/Fan_2,50.0,2,True,True,5.98
+COOLL,Fan,COOLL/Fan_2,50.0,2,True,True,5.98
+COOLL,Fan,COOLL/Fan_2,50.0,2,True,True,5.98
+COOLL,Fan,COOLL/Fan_2,50.0,2,True,True,5.98
+COOLL,Fan,COOLL/Fan_2,50.0,2,True,True,5.98
+COOLL,Fan,COOLL/Fan_2,50.0,2,True,True,5.98
+COOLL,Fan,COOLL/Fan_2,50.0,2,True,True,5.98
+COOLL,Fan,COOLL/Fan_2,50.0,2,True,True,5.98
+COOLL,Fan,COOLL/Fan_2,50.0,2,True,True,5.98
+COOLL,Fan,COOLL/Fan_2,50.0,2,True,True,5.98
+COOLL,Grinder,COOLL/Grinder_1,50.0,2,True,True,5.98
+COOLL,Grinder,COOLL/Grinder_1,50.0,2,True,True,5.98
+COOLL,Grinder,COOLL/Grinder_1,50.0,2,True,True,5.98
+COOLL,Grinder,COOLL/Grinder_1,50.0,2,True,True,5.98
+COOLL,Grinder,COOLL/Grinder_1,50.0,2,True,True,5.98
+COOLL,Grinder,COOLL/Grinder_1,50.0,2,True,True,5.98
+COOLL,Grinder,COOLL/Grinder_1,50.0,2,True,True,5.98
+COOLL,Grinder,COOLL/Grinder_1,50.0,2,True,True,5.98
+COOLL,Grinder,COOLL/Grinder_1,50.0,2,True,True,5.98
+COOLL,Grinder,COOLL/Grinder_1,50.0,2,True,True,5.98
+COOLL,Grinder,COOLL/Grinder_1,50.0,2,True,True,5.98
+COOLL,Grinder,COOLL/Grinder_1,50.0,2,True,True,5.98
+COOLL,Grinder,COOLL/Grinder_1,50.0,2,True,True,5.98
+COOLL,Grinder,COOLL/Grinder_1,50.0,2,True,True,5.98
+COOLL,Grinder,COOLL/Grinder_1,50.0,2,True,True,5.98
+COOLL,Grinder,COOLL/Grinder_1,50.0,2,True,True,5.98
+COOLL,Grinder,COOLL/Grinder_1,50.0,2,True,True,5.98
+COOLL,Grinder,COOLL/Grinder_1,50.0,2,True,True,5.98
+COOLL,Grinder,COOLL/Grinder_1,50.0,2,True,True,5.98
+COOLL,Grinder,COOLL/Grinder_1,50.0,2,True,True,5.98
+COOLL,Grinder,COOLL/Grinder_2,50.0,2,True,True,5.98
+COOLL,Grinder,COOLL/Grinder_2,50.0,2,True,True,5.98
+COOLL,Grinder,COOLL/Grinder_2,50.0,2,True,True,5.98
+COOLL,Grinder,COOLL/Grinder_2,50.0,2,True,True,5.98
+COOLL,Grinder,COOLL/Grinder_2,50.0,2,True,True,5.98
+COOLL,Grinder,COOLL/Grinder_2,50.0,2,True,True,5.98
+COOLL,Grinder,COOLL/Grinder_2,50.0,2,True,True,5.98
+COOLL,Grinder,COOLL/Grinder_2,50.0,2,True,True,5.98
+COOLL,Grinder,COOLL/Grinder_2,50.0,2,True,True,5.98
+COOLL,Grinder,COOLL/Grinder_2,50.0,2,True,True,5.98
+COOLL,Grinder,COOLL/Grinder_2,50.0,2,True,True,5.98
+COOLL,Grinder,COOLL/Grinder_2,50.0,2,True,True,5.98
+COOLL,Grinder,COOLL/Grinder_2,50.0,2,True,True,5.98
+COOLL,Grinder,COOLL/Grinder_2,50.0,2,True,True,5.98
+COOLL,Grinder,COOLL/Grinder_2,50.0,2,True,True,5.98
+COOLL,Grinder,COOLL/Grinder_2,50.0,2,True,True,5.98
+COOLL,Grinder,COOLL/Grinder_2,50.0,2,True,True,5.98
+COOLL,Grinder,COOLL/Grinder_2,50.0,2,True,True,5.98
+COOLL,Grinder,COOLL/Grinder_2,50.0,2,True,True,5.98
+COOLL,Grinder,COOLL/Grinder_2,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_1,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_1,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_1,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_1,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_1,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_1,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_1,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_1,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_1,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_1,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_1,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_1,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_1,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_1,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_1,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_1,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_1,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_1,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_1,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_1,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_2,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_2,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_2,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_2,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_2,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_2,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_2,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_2,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_2,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_2,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_2,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_2,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_2,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_2,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_2,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_2,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_2,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_2,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_2,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_2,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_3,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_3,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_3,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_3,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_3,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_3,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_3,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_3,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_3,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_3,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_3,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_3,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_3,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_3,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_3,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_3,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_3,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_3,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_3,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_3,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_4,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_4,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_4,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_4,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_4,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_4,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_4,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_4,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_4,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_4,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_4,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_4,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_4,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_4,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_4,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_4,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_4,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_4,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_4,50.0,2,True,True,5.98
+COOLL,HairDryer,COOLL/Hair_drayer_4,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_1,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_1,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_1,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_1,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_1,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_1,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_1,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_1,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_1,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_1,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_1,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_1,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_1,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_1,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_1,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_1,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_1,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_1,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_1,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_1,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_2,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_2,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_2,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_2,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_2,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_2,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_2,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_2,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_2,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_2,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_2,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_2,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_2,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_2,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_2,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_2,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_2,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_2,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_2,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_2,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_3,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_3,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_3,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_3,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_3,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_3,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_3,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_3,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_3,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_3,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_3,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_3,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_3,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_3,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_3,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_3,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_3,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_3,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_3,50.0,2,True,True,5.98
+COOLL,HedgeTrimmer,COOLL/Hedge_trimmer_3,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_1,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_1,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_1,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_1,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_1,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_1,50.0,1,True,False,5.98
+COOLL,Lamp,COOLL/Lamp_1,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_1,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_1,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_1,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_1,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_1,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_1,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_1,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_1,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_1,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_1,50.0,1,True,False,5.98
+COOLL,Lamp,COOLL/Lamp_1,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_1,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_1,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_2,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_2,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_2,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_2,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_2,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_2,50.0,1,True,False,5.98
+COOLL,Lamp,COOLL/Lamp_2,50.0,1,True,False,5.98
+COOLL,Lamp,COOLL/Lamp_2,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_2,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_2,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_2,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_2,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_2,50.0,1,True,False,5.98
+COOLL,Lamp,COOLL/Lamp_2,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_2,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_2,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_2,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_2,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_2,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_2,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_3,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_3,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_3,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_3,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_3,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_3,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_3,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_3,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_3,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_3,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_3,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_3,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_3,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_3,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_3,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_3,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_3,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_3,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_3,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_3,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_4,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_4,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_4,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_4,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_4,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_4,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_4,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_4,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_4,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_4,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_4,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_4,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_4,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_4,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_4,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_4,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_4,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_4,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_4,50.0,2,True,True,5.98
+COOLL,Lamp,COOLL/Lamp_4,50.0,2,True,True,5.98
+COOLL,PaintStripper,COOLL/Paint_stripper_1,50.0,2,True,True,5.98
+COOLL,PaintStripper,COOLL/Paint_stripper_1,50.0,2,True,True,5.98
+COOLL,PaintStripper,COOLL/Paint_stripper_1,50.0,2,True,True,5.98
+COOLL,PaintStripper,COOLL/Paint_stripper_1,50.0,2,True,True,5.98
+COOLL,PaintStripper,COOLL/Paint_stripper_1,50.0,2,True,True,5.98
+COOLL,PaintStripper,COOLL/Paint_stripper_1,50.0,2,True,True,5.98
+COOLL,PaintStripper,COOLL/Paint_stripper_1,50.0,2,True,True,5.98
+COOLL,PaintStripper,COOLL/Paint_stripper_1,50.0,2,True,True,5.98
+COOLL,PaintStripper,COOLL/Paint_stripper_1,50.0,2,True,True,5.98
+COOLL,PaintStripper,COOLL/Paint_stripper_1,50.0,2,True,True,5.98
+COOLL,PaintStripper,COOLL/Paint_stripper_1,50.0,2,True,True,5.98
+COOLL,PaintStripper,COOLL/Paint_stripper_1,50.0,2,True,True,5.98
+COOLL,PaintStripper,COOLL/Paint_stripper_1,50.0,2,True,True,5.98
+COOLL,PaintStripper,COOLL/Paint_stripper_1,50.0,2,True,True,5.98
+COOLL,PaintStripper,COOLL/Paint_stripper_1,50.0,2,True,True,5.98
+COOLL,PaintStripper,COOLL/Paint_stripper_1,50.0,2,True,True,5.98
+COOLL,PaintStripper,COOLL/Paint_stripper_1,50.0,2,True,True,5.98
+COOLL,PaintStripper,COOLL/Paint_stripper_1,50.0,2,True,True,5.98
+COOLL,PaintStripper,COOLL/Paint_stripper_1,50.0,2,True,True,5.98
+COOLL,PaintStripper,COOLL/Paint_stripper_1,50.0,2,True,True,5.98
+COOLL,Planer,COOLL/Planer_1,50.0,2,True,True,5.98
+COOLL,Planer,COOLL/Planer_1,50.0,2,True,True,5.98
+COOLL,Planer,COOLL/Planer_1,50.0,2,True,True,5.98
+COOLL,Planer,COOLL/Planer_1,50.0,2,True,True,5.98
+COOLL,Planer,COOLL/Planer_1,50.0,2,True,True,5.98
+COOLL,Planer,COOLL/Planer_1,50.0,2,True,True,5.98
+COOLL,Planer,COOLL/Planer_1,50.0,2,True,True,5.98
+COOLL,Planer,COOLL/Planer_1,50.0,2,True,True,5.98
+COOLL,Planer,COOLL/Planer_1,50.0,2,True,True,5.98
+COOLL,Planer,COOLL/Planer_1,50.0,2,True,True,5.98
+COOLL,Planer,COOLL/Planer_1,50.0,2,True,True,5.98
+COOLL,Planer,COOLL/Planer_1,50.0,2,True,True,5.98
+COOLL,Planer,COOLL/Planer_1,50.0,2,True,True,5.98
+COOLL,Planer,COOLL/Planer_1,50.0,2,True,True,5.98
+COOLL,Planer,COOLL/Planer_1,50.0,2,True,True,5.98
+COOLL,Planer,COOLL/Planer_1,50.0,2,True,True,5.98
+COOLL,Planer,COOLL/Planer_1,50.0,2,True,True,5.98
+COOLL,Planer,COOLL/Planer_1,50.0,2,True,True,5.98
+COOLL,Planer,COOLL/Planer_1,50.0,2,True,True,5.98
+COOLL,Planer,COOLL/Planer_1,50.0,2,True,True,5.98
+COOLL,Router,COOLL/Router_1,50.0,2,True,True,5.98
+COOLL,Router,COOLL/Router_1,50.0,2,True,True,5.98
+COOLL,Router,COOLL/Router_1,50.0,2,True,True,5.98
+COOLL,Router,COOLL/Router_1,50.0,2,True,True,5.98
+COOLL,Router,COOLL/Router_1,50.0,2,True,True,5.98
+COOLL,Router,COOLL/Router_1,50.0,2,True,True,5.98
+COOLL,Router,COOLL/Router_1,50.0,2,True,True,5.98
+COOLL,Router,COOLL/Router_1,50.0,2,True,True,5.98
+COOLL,Router,COOLL/Router_1,50.0,2,True,True,5.98
+COOLL,Router,COOLL/Router_1,50.0,2,True,True,5.98
+COOLL,Router,COOLL/Router_1,50.0,2,True,True,5.98
+COOLL,Router,COOLL/Router_1,50.0,2,True,True,5.98
+COOLL,Router,COOLL/Router_1,50.0,2,True,True,5.98
+COOLL,Router,COOLL/Router_1,50.0,2,True,True,5.98
+COOLL,Router,COOLL/Router_1,50.0,2,True,True,5.98
+COOLL,Router,COOLL/Router_1,50.0,2,True,True,5.98
+COOLL,Router,COOLL/Router_1,50.0,2,True,True,5.98
+COOLL,Router,COOLL/Router_1,50.0,2,True,True,5.98
+COOLL,Router,COOLL/Router_1,50.0,2,True,True,5.98
+COOLL,Router,COOLL/Router_1,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_1,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_1,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_1,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_1,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_1,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_1,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_1,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_1,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_1,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_1,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_1,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_1,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_1,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_1,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_1,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_1,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_1,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_1,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_1,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_1,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_2,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_2,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_2,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_2,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_2,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_2,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_2,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_2,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_2,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_2,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_2,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_2,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_2,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_2,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_2,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_2,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_2,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_2,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_2,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_2,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_3,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_3,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_3,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_3,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_3,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_3,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_3,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_3,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_3,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_3,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_3,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_3,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_3,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_3,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_3,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_3,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_3,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_3,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_3,50.0,2,True,True,5.98
+COOLL,Sander,COOLL/Sander_3,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_1,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_1,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_1,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_1,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_1,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_1,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_1,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_1,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_1,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_1,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_1,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_1,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_1,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_1,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_1,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_1,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_1,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_1,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_1,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_1,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_2,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_2,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_2,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_2,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_2,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_2,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_2,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_2,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_2,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_2,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_2,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_2,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_2,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_2,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_2,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_2,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_2,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_2,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_2,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_2,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_3,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_3,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_3,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_3,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_3,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_3,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_3,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_3,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_3,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_3,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_3,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_3,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_3,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_3,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_3,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_3,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_3,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_3,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_3,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_3,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_4,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_4,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_4,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_4,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_4,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_4,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_4,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_4,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_4,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_4,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_4,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_4,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_4,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_4,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_4,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_4,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_4,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_4,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_4,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_4,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_5,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_5,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_5,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_5,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_5,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_5,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_5,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_5,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_5,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_5,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_5,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_5,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_5,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_5,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_5,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_5,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_5,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_5,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_5,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_5,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_6,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_6,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_6,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_6,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_6,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_6,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_6,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_6,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_6,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_6,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_6,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_6,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_6,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_6,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_6,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_6,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_6,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_6,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_6,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_6,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_7,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_7,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_7,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_7,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_7,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_7,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_7,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_7,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_7,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_7,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_7,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_7,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_7,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_7,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_7,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_7,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_7,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_7,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_7,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_7,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_8,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_8,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_8,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_8,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_8,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_8,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_8,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_8,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_8,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_8,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_8,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_8,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_8,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_8,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_8,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_8,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_8,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_8,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_8,50.0,2,True,True,5.98
+COOLL,Saw,COOLL/Saw_8,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_1,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_1,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_1,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_1,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_1,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_1,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_1,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_1,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_1,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_1,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_1,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_1,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_1,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_1,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_1,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_1,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_1,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_1,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_1,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_1,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_2,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_2,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_2,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_2,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_2,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_2,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_2,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_2,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_2,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_2,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_2,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_2,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_2,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_2,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_2,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_2,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_2,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_2,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_2,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_2,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_3,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_3,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_3,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_3,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_3,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_3,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_3,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_3,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_3,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_3,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_3,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_3,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_3,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_3,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_3,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_3,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_3,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_3,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_3,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_3,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_4,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_4,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_4,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_4,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_4,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_4,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_4,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_4,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_4,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_4,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_4,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_4,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_4,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_4,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_4,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_4,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_4,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_4,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_4,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_4,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_5,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_5,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_5,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_5,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_5,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_5,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_5,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_5,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_5,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_5,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_5,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_5,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_5,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_5,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_5,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_5,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_5,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_5,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_5,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_5,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_6,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_6,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_6,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_6,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_6,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_6,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_6,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_6,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_6,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_6,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_6,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_6,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_6,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_6,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_6,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_6,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_6,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_6,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_6,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_6,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_7,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_7,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_7,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_7,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_7,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_7,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_7,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_7,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_7,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_7,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_7,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_7,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_7,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_7,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_7,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_7,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_7,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_7,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_7,50.0,2,True,True,5.98
+COOLL,VacuumCleaner,COOLL/Vacuum_cleaner_7,50.0,2,True,True,5.98

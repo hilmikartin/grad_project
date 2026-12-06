@@ -57,6 +57,7 @@ Düşük kademede genelde diyotla yarım dalga çalışır, bu da çift harmonik
 ### 8. Olay tespitini istatistiksel olarak formüle edin
 Basit bir eşik yerine CUSUM ya da GLRT ile değişim noktası tespiti yapın. Tespit gecikmesi ile yanlış alarm oranı arasındaki dengeyi bir ROC eğrisiyle gösterin.
 - **Neden:** Kayabol'un istatistiksel sinyal işleme alanına doğrudan oturuyor. Projenin "akademik" kısmı bu olabilir.
+- **Sonuç (D-12, 6 Aralık):** Yapıldı ve öneri kısmen tersine döndü. 3253 kayıtta CUSUM ile tek periyot eşiği aynı yakalamayı veriyor (%96; proje sınıflarında %99, olayın ilk periyodunda). Yanlış alarmda basit eşik daha iyi (saatte 50'ye karşı 90). Sebep: takma/çıkarma akımı 10–1000 kat değiştiriyor, CUSUM'un üstün olduğu "gürültüye gömülü küçük kayma" durumu yok. Raporda bu sonuç bir karşılaştırma olarak yine "akademik" kısım: hangi varsayım altında hangi test, ve neden. Takas eğrisi `results/09_takas.png`. CUSUM'un yeri: ölçüm tabanına yakın küçük yükler (< 50 mA), kendi donanım gürültümüz ölçülünce.
 
 ### 9. V-I yörüngesi özniteliklerine öncelik verin
 Gao vd. (2015) PLAID üzerinde RF ile yalnız P/Q'da %51.6, yalnız harmoniklerde %49.6, V-I görüntüsünde %81.8, hepsi birlikte %86.0 doğruluk raporluyor.

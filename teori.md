@@ -1135,6 +1135,79 @@ Denediğimiz her şey, olumsuz sonuç verse bile buraya yazılıyor. Amaç, rapo
 
 ---
 
+### D-12 · Olay tespiti: cihaz ne zaman takıldı?
+
+- **Basitçe:** Canlı demoda akım hiç durmadan akıyor. Sınıflandırıcıya "şimdi yeni bir cihaz geldi, şu periyotlara bak" diyecek bir bekçi lazım. 3253 gerçek kayıtta (4.3 saat, ~3800 açma/kapama olayı) iki bekçiyi yarıştırdık: ders kitabının önerdiği **CUSUM** ve en basit **tek periyot eşiği**. Proje sınıflarında ikisi de cihazların **%99'unun** takıldığı anı **aynı periyotta** (20 ms içinde) yakalıyor. Sürpriz: basit eşik CUSUM'dan kötü değil, yanlış alarmda daha iyi. Sebebi, takma/çıkarma olaylarının akımı 10–1000 kat değiştirmesi; CUSUM'un üstün olduğu "gürültüye gömülü küçük kayma" durumu bizde yok. Asıl işi istatistik değil **karar mantığı** yapıyor: oturmayı beklemek, iki kademeli açılışı tek olay saymak, tek periyotluk sıçramaları atmak. Bir de canlı hat için önemli bir sayı çıktı: cihaz takıldıktan sonra akımın oturması medyan **0.18 s**, %90'ında **0.74 s**. Yani sınıflandırma takmadan ~1 s sonra yapılabilir.
+- **Tarih:** 6 Aralık 2026
+- **Soru:** (1) Takma ve çıkarma anlarını ne kadar hızlı ve kaç yanlış alarmla yakalarız? (2) CUSUM tek periyotluk eşikten daha mı iyi? (3) Takmadan sonra kararlı duruma ne zaman geçiliyor (canlı hatta sınıflandırma ne zaman yapılabilir)?
+
+> **Sezgi: Neden log?** Bir periyot için tek bir sayı kullanıyoruz: x = log(I_rms + I0). Log'un iyi yanı, "iki katına çıktı" değişiminin her akım seviyesinde aynı büyüklükte (log 2 ≈ 0.7) görünmesi. 0.2 A'lik laptoptan 0.4 A'e ve 5 A'lik ısıtıcıdan 10 A'e çıkmak aynı sayılır. I0 = 10 mA, cihaz yokken log'un −∞'a kaçmasını engelleyen ölçüm tabanı.
+
+> **Sezgi: CUSUM bir kumbara.** Her periyotta "beklenenden ne kadar saptım?" farkını bir kumbaraya atıyorsun, ama her seferinde ν kadar da geri alıyorsun: g ← max(0, g + (x − μ) − ν). Sapma ν'den küçükse kumbara boş kalır (gürültü). Küçük ama kalıcı bir sapma varsa kumbara yavaş yavaş dolar; h'yi geçince alarm. Tek periyotluk eşik ise kumbarasız: "bu periyot tek başına h'den fazla saptı mı?" Kumbaranın üstünlüğü, tek tek fark edilmeyen küçük kaymaları biriktirmesi. Kumbaranın bir hediyesi daha var: alarm geldiğinde, kumbaranın **en son boş olduğu an** değişimin başladığı andır (Page'in değişim noktası kestirimi).
+
+> **Sezgi: Olay bitti mi?** Takma anını bilmek yetmiyor, akımın **oturduğu** anı da bilmek gerekiyor: kettle 2 periyotta oturuyor, süpürgenin motoru 1–2 saniyede. Kural: son 5 periyot birbirine ν/2'den yakınsa oturdu. Olay anı ile oturma anı arası açılış (geçici durum) bölümü, sonrası kararlı durum. Bu bölütleme, şimdiki ön işlemenin ilk 3 periyodu atma sorununu da (D-03, D-08 kısıtı) canlı hatta ortadan kaldırıyor.
+
+- **Yöntem:**
+  - **Veri:** Üç veri setinin ham kayıtları, periyot RMS'i olarak (`09_rms.npz`): PLAID'in önbellekteki 11 sınıfı, WHITED'ın tamamı ve COOLL'un tamamı (kapanış kesilmeden). Toplam 3253 kayıt, 4.26 saat. PLAID ve WHITED kayıtları kapalı başlıyor (açma olayı, 2943), COOLL kayıtları kapalı bitiyor (kapama olayı, 869). 310 kayıt zaten açık başlıyor; bunlar yalnızca yanlış alarm ölçmeye yarıyor.
+  - **"Doğru cevap"** (`oracle_events`): kaydın tamamına bakılarak geriye dönük. Açma: akımın kapalı seviyenin 2 katını geçip sonraki 5 periyodun en az 3'ünde üstte kaldığı ilk periyot. Laptopun 1–2 periyotluk kondansatör darbesi açma sayılmıyor. Kapama: açık seviyenin %20'sinin altına inilen an. COOLL'daki bazı aletler kapandıktan sonra bir süre ~0.1 A çekiyor.
+  - **Eşleşme:** Kestirilen başlangıç gerçek anın ±3 periyodu içinde ve alarm en geç 25 periyot (0.5 s) sonra. Eşleşmeyen her alarm yanlış alarm.
+  - **İki dedektör, aynı karar mantığı** (`src/events.py`):
+    - CUSUM: ν ∈ {0.05, 0.1, 0.2, 0.5}, h ∈ {0.1 … 2}.
+    - Tek periyot eşiği: h ∈ {0.1 … 2}.
+    - Ortak karar mantığı:
+      - Alarmdan sonra oturmayı bekle (en fazla 3 s).
+      - Yeni taban eskisine ν'den yakınsa sıçrama say ve at.
+      - Olay türünü belirle: açma (kapalıdan açığa ya da 5 kattan fazla artış), kapama (tersi) ya da değişim.
+      - 3 s içinde gelen ikinci yükselmeyi aynı olaya kat. Kapama hiç birleştirilmiyor.
+  - **Çalışma noktası:** Açma yakalamada en iyiden en fazla 1 puan geride kalan ayarlar içinde yanlış alarmı en az olan.
+
+- **Sonuç 1 · İki dedektör** (bütün kayıtlar):
+
+| Ayar | Açma yakalama | Kapama yakalama | Gecikme | Yanlış alarm / saat | Bunların açma/kapama türünde olanı |
+| --- | --- | --- | --- | --- | --- |
+| CUSUM ν = 0.1, h = 0.5 | 0.969 | 0.969 | 1.5 ms | 108 | 36 |
+| CUSUM ν = 0.2, h = 2 (CUSUM'un en iyisi) | 0.962 | 0.972 | 3.8 ms | 90 | 42 |
+| **Tek periyot eşiği, h = 0.8** (seçilen) | 0.963 | 0.953 | 1.2 ms | **50** | **28** |
+
+  ![Takas](results/09_takas.png)
+
+  Gecikme 1–4 ms: alarm neredeyse her zaman olayın **ilk periyodunda** geliyor. h'yi büyütmek yakalamayı pek değiştirmiyor ama yanlış alarmı azaltıyor; olaylar o kadar büyük ki eşik nerede olursa olsun geçiliyor.
+
+- **Sonuç 2 · Sorun nerede?** Açık durumdaki akım seviyesine göre (seçilen ayar):
+
+| Cihazın akımı | Olay | Yakalama | Yanlış alarm / saat |
+| --- | --- | --- | --- |
+| < 50 mA | 75 | 0.55 | 157 |
+| 50–200 mA | 552 | 0.88 | 118 |
+| 0.2–1 A | 945 | 0.96 | 45 |
+| > 1 A | 2240 | **0.996** | 28 |
+
+  - **Proje sınıflarının 1329 kaydında:** açma yakalama **0.991**, kapama 0.946, yanlış alarm saatte 15.6. Bunların 6.2'si açma/kapama türünde, gerisi "değişim".
+  - Kaçırılan olayların ve yanlış alarmların çoğu **küçük elektronik yüklerde**: şarj aleti, LED, CFL, TV, ağ anahtarı. Bunlar ölçüm tabanına (I0) yakın. Ayrıca güçleri kendiliğinden dalgalanıyor.
+  - Büyük yüklerdeki yanlış alarmların kaynağı ise cihazların **gerçek** davranışı: buzdolabı ve çamaşır makinesinde motor kademeleri, mikrodalgada magnetronun açılıp kapanması, laptopun değişen yükü. Bunlar "gürültü" değil, cihazın kendi olayları.
+
+  ![Örnekler](results/09_ornekler.png)
+
+- **Sonuç 3 · Oturma süresi** (yakalanan açma olayları): medyan 9 periyot (0.18 s), %90'ı 37 periyot (0.74 s), %1'i 3 s içinde oturmuyor. Kettle 2–4 periyotta, süpürge ve el aletleri 1–2 s'de oturuyor.
+
+- **Yorum:**
+  1. **CUSUM neden kazanmadı?** CUSUM, sabit ve bilinen gürültü altında **küçük, kalıcı** bir kaymayı en hızlı yakalayan testtir (Page 1954; Basseville & Nikiforov 1993). Bizim olaylarda kayma küçük değil: kapalıdan açığa geçişte log RMS 2–7 birim sıçrıyor, eşikler ise 0.1–2. İlk periyotta her iki test de alarm veriyor. "Gürültü" de beyaz gürültü değil, cihazın kendi yavaş dalgalanması: laptopta periyottan periyoda %3. CUSUM bu sürekli küçük sapmaları biriktirip "değişim" alarmı veriyor. Basit eşik ise 2 kattan (log 0.8 ≈ 2.2 kat) küçük her şeyi görmezden geliyor. Bizim istediğimiz de bu.
+  2. **Kitaptaki yöntemin üstünlüğü, kitaptaki varsayımlar sağlanınca geçerli.** Sınav sorusu gibi: "Hangi koşulda CUSUM'u seçerdiniz?" Cevap: ölçüm tabanına yakın, küçük yükleri (telefon şarjı) beyaz gürültüye gömülü olarak yakalamak gerektiğinde. Kendi donanımımızın gürültüsü ölçülünce (iş C), < 50 mA bandında yeniden denenmeli.
+  3. **Asıl işi karar mantığı yapıyor.** Ölçülen etki: 3 s birleştirme kuralı kapatılınca yanlış alarm saatte 50'den **105**'e çıkıyor (iki kademeli açılışlar iki olay sayılıyor). Sıçrama kuralı da laptop adaptörünün kondansatör darbesini olaydan sayılmaktan kurtarıyor.
+  4. **Canlı hat için zamanlama:** olaydan sonra oturmayı bekle (çoğunlukla < 1 s), sonra 10 periyot (0.2 s) al, sınıflandır. Kullanıcı takar takmaz ~1 s içinde cevap. Açılış öznitelikleri olay anından itibaren, ilk periyotlar atılmadan hesaplanabilir.
+- **Karar:**
+  - **Demo:** tek periyot eşiği, h = 0.8 (≈ 2.2 kat değişim) ve ortak karar mantığı (`ThresholdDetector(h=0.8)`).
+  - CUSUM kodda kalıyor; < 50 mA bandında ve kendi donanımımızın ölçülmüş gürültüsüyle yeniden karşılaştırılacak (iş C ile birlikte).
+  - "Değişim" olayı demoda yalnızca yeniden sınıflandırma tetikler. Sınıf aynı çıkarsa ekranda değişiklik olmaz.
+- **Kısıtlar:**
+  - "Doğru cevap" da bir algoritma (geriye dönük eşik). İki kademeli açılışlarda ve yavaş sönen kapanışlarda "olay anı" tanım gereği biraz keyfi.
+  - Kayıtlar kısa (2–6 s). Saatte kaç yanlış alarm, bu kısa kayıtlardan çıkarılmış bir oran. Gerçek kullanımda cihaz saatlerce takılı kalır; uzun bir kendi kaydımızla (≥ 1 saat, laptop + buzdolabı) doğrulanmalı.
+  - Dedektör ilk 5 periyotla tabanını kuruyor. Kaydın ilk 5 periyodunda gelen olay ancak 1 periyot geç görülüyor. Canlı akışta önemsiz.
+  - Laptop gibi yükü değişen cihazlar için "değişim" olayı gerçekten bir şey ifade ediyor mu (örneğin şarj bitti), henüz bakılmadı.
+- **Dosyalar:** `src/events.py` → `cycle_rms_blocks()`, `to_log()`, `CusumDetector`, `ThresholdDetector`, `Event`, `oracle_events()`; `scripts/09_olay_tespiti.py`; `results/09_rms.npz` (önbellek, git'e girmez), `09_kayitlar.csv`, `09_tarama.csv`, `09_calisma_noktasi.csv`, `09_sinif_bazinda.csv`, `09_seviye.csv`, `09_takas.png`, `09_ornekler.png`, `09_log.txt`
+
+---
+
 ## Kaynakça
 
 1. Hart, G. W. (1992). Nonintrusive appliance load monitoring. *Proceedings of the IEEE*, 80(12), 1870–1891.
@@ -1158,3 +1231,5 @@ Denediğimiz her şey, olumsuz sonuç verse bile buraya yazılıyor. Amaç, rapo
 19. Lee, K., Lee, K., Lee, H., & Shin, J. (2018). A simple unified framework for detecting out-of-distribution samples and adversarial attacks. *NeurIPS*. (sınıf başına Gauss + Mahalanobis; D-11)
 20. Ledoit, O., & Wolf, M. (2004). A well-conditioned estimator for large-dimensional covariance matrices. *Journal of Multivariate Analysis*, 88(2). (kovaryans büzme; D-11)
 21. Fawcett, T. (2006). An introduction to ROC analysis. *Pattern Recognition Letters*, 27(8). (ROC/AUROC; D-11)
+22. Page, E. S. (1954). Continuous inspection schemes. *Biometrika*, 41(1/2), 100–115. (CUSUM; D-12)
+23. Basseville, M., & Nikiforov, I. V. (1993). *Detection of Abrupt Changes: Theory and Application*. Prentice Hall. (CUSUM, değişim noktası kestirimi; D-12)

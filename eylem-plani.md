@@ -259,6 +259,8 @@ Böylece formdaki "5–8 ev aleti, farklı yük türleri" maddesi karşılanıyo
 - Sınıf dışarıda bırakma: laptop ve süpürge %98–100 yakalanıyor (fiziksel olarak tekler); kettle çıkarılınca %98 saç kurutma sanılıyor, "tanımadım" %4.
 - Hiyerarşik çıktı (`heater_p` = 0.67): kettle/saç kurutmada "emin ama yanlış isim" %14.6 → %5.
 
+**Olay tespiti (D-12, 6 Aralık):** Canlı hattın "cihaz şimdi takıldı" parçası hazır: `src/events.py`. Proje sınıflarında takma anı %99, olayın ilk periyodunda yakalanıyor. Akım çoğunlukla 1 s içinde oturuyor, yani demoda cevap takmadan ~1 s sonra gelebilir. CUSUM ile basit eşik karşılaştırıldı; basit eşik seçildi (gerekçe teori.md D-12).
+
 ### 4.3 Demo senaryosu
 1. Kettle, saç kurutma, laptop, vantilatör, akkor ampul sırayla → doğru isim + güç + TL.
 2. Bir LED lamba → **"Tanımadım"**. Bunu jüri sormadan biz gösterelim. D-11'e göre LED lamba açık veride %88 yakalanıyor; telefon şarjı yalnızca %15 (laptop sanılıyor, ikisi de anahtarlamalı güç kaynağı) ve zaten ölçüm alt sınırına yakın (4.5). Demodan önce kendi LED lambamızla denenmeli.
@@ -293,7 +295,7 @@ Telefon şarjı ~5 W ≈ 0.02 A, LED lamba ~9 W ≈ 0.04 A. Tasarımın alt sın
 | --- | --- | --- | --- | --- |
 | **1** | 2–6 Ara | Git reposu. **D-10 rezistif artık deneyi.** Seed oynaklığı (D-08/D-09'u 10 seed'le tekrar). | Kalan sipariş + **wattmetre**. Teslim tarihlerini öğren. | Kayabol'a **görüşme isteği** (e-posta ya da ders sonrası). Ekip arkadaşlarından kendi kısımlarının özetini iste (Bölüm 0.2 şablonu). |
 | **2** | 7–13 Ara | 6 sınıflı veri tablosu (PLAID + WHITED + COOLL). `train.py` (cihaz bazlı, 10 seed, ± std). **Open-set deneyi (D-11).** | Cihaz envanteri ve veri toplama protokolü (bahar İP7'ye hazırlık). | **Ekip durum özeti** birleştirilir → **danışman görüşmesi** (üç kişi). Aynı gün özet e-postası. **Maliyet tablosu v2, Gantt v2, risk tablosu v2.** Rapor iskeleti (IEEE şablonu) + giriş ve literatür bölümleri. |
-| **3** | 14–20 Ara | Simülatör → alıcı → olay tespiti → öznitelik → sınıflandırma → ekran. "Tanımadım" ekranda. | Montaj, firmware: 12.8 kHz, 2 kanal, CP2102 (İP4). **15 Aralık karar kapısı:** donanım çalışmıyorsa B planı (simülatörlü demo) ve bu durum risk tablosuna "gerçekleşen risk" olarak yazılır. | Rapor: yöntem ve deney bölümleri (D-01…D-11). Hoca istediyse rapor taslağını e-postayla gönder. |
+| **3** | 14–20 Ara | Simülatör → alıcı → olay tespiti → öznitelik → sınıflandırma → ekran. "Tanımadım" ekranda. | Montaj, firmware: 12.8 kHz, 2 kanal, CP2102 (İP4). **15 Aralık karar kapısı:** donanım çalışmıyorsa B planı (simülatörlü demo) ve bu durum risk tablosuna "gerçekleşen risk" olarak yazılır. | Rapor: yöntem ve deney bölümleri (D-01…D-12). Hoca istediyse rapor taslağını e-postayla gönder. |
 | **4** | 21–27 Ara | Elde kendi kayıt varsa modelle test (bahardaki İP7–İP8'e erken başlangıç). | İzolasyon trafolu ilk test → kalibrasyon → **wattmetre karşılaştırması (İP5)** → ilk kendi kayıtlar → canlı demo gerçek kartla. | Rapor: prototip ve ölçüm doğrulama bölümü, sonuç, bahar planı. Kaynakça kontrolü. |
 | **5** | 28–31 Ara | — | Demo provası (2 kez), B planı videosu. | Slaytlar, **süre provası**, her üyenin sözlü sınav hazırlığı. Rapor son okuma. **31 Aralık.** |
 
