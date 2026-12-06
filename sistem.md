@@ -1,6 +1,6 @@
 # Akıllı Priz – Prototip Sistem Tasarımı
 
-**Son güncelleme:** 29 Kasım 2026
+**Son güncelleme:** 6 Aralık 2026
 **Kapsam:** Bu dönemin (31 Aralık) prototipi. Bileşen listesi sipariş linklerine göre doğrulandı (29 Kasım). Kutu şeklinde, PC'ye USB ile bağlı, cihaz tanıma PC'de yapılıyor.
 
 Bu dosya prototipin tamamını anlatır: şebekeden gelen kablodan PC'deki Python koduna kadar. Sinyal işlemenin ayrıntıları `teori.md`'de, yapılacaklar `todo.md`'de.
@@ -232,7 +232,7 @@ Pin seçimi CubeMX'te yapılacak. ADC kanalları, OPAMP girişleri ve CP2102'ye 
 USB (sanal seri port) → receiver.py → [ham v, i] → preprocess → features → sınıflandırıcı → ekran
 ```
 
-- `receiver.py` paketleri okuyup kayıp paket kontrolü yapacak (Hafta 3).
+- `receiver.py` paketleri okuyor, CRC ile bozukları atıyor, kayıp örnekleri sayıyor ve ham kodları kaydediyor (6 Aralık, Bölüm 6'daki paket formatı).
 - Ön işleme, öznitelik ve sınıflandırma kodu PLAID/WHITED için yazılanların aynısı (`src/`). Sadece veri kaynağı değişecek.
 - PC, USB izolatörü üzerinden bağlanmalı. Sensörler zaten yalıtım sağlıyor, ama prototipte yapılacak bir bağlantı hatası PC'ye ve kullanıcıya zarar verebilir.
 
