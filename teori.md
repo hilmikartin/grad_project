@@ -1,6 +1,6 @@
 # Akıllı Priz – Sinyal İşlemenin Teorik Altyapısı
 
-**Son güncelleme:** 5 Aralık 2026
+**Son güncelleme:** 6 Aralık 2026
 
 Bu dosya, şimdiye kadar yazdığımız kodun arkasındaki teoriyi anlatır. Her bölüm önce bir **sezgi** kutusuyla başlıyor: formül yok, benzetme ve somut sayı var. Formüller ve ayrıntılar onun altında. Bir kavramı ilk kez okuyorsan önce Bölüm 0.5'teki sözlüğe bak. Denediğimiz her şeyin sonucu ve verdiğimiz kararlar Bölüm 11'deki **deney ve karar günlüğünde**. Her bölümde şu sıra var: **ne yaptık → teori → hesap → kodda nerede → kaynak**. Sayılar ya kendi hesaplarımızdan ya da PLAID üzerinde çalıştırdığımız kodun çıktısından geliyor.
 
@@ -1152,9 +1152,9 @@ Denediğimiz her şey, olumsuz sonuç verse bile buraya yazılıyor. Amaç, rapo
 13. IEC 61000-4-7: Harmonik ve ara harmonik ölçüm yöntemleri.
 14. IEC 61000-3-2: Harmonik akım emisyon sınırları.
 15. IEEE Std 1459: Sinüzoidal, sinüzoidal olmayan, dengeli ve dengesiz koşullarda güç büyüklüklerinin tanımları.
-16. Hendrycks, D., & Gimpel, K. (2017). A baseline for detecting misclassified and out-of-distribution examples in neural networks. *ICLR*. (olasılık eşiği; D-11)
-17. Lee, K., Lee, K., Lee, H., & Shin, J. (2018). A simple unified framework for detecting out-of-distribution samples and adversarial attacks. *NeurIPS*. (sınıf başına Gauss + Mahalanobis; D-11)
-18. Ledoit, O., & Wolf, M. (2004). A well-conditioned estimator for large-dimensional covariance matrices. *Journal of Multivariate Analysis*, 88(2). (kovaryans büzme; D-11)
-19. Fawcett, T. (2006). An introduction to ROC analysis. *Pattern Recognition Letters*, 27(8). (ROC/AUROC; D-11)
 16. Kahl, M., Haq, A. U., Kriechbaumer, T., & Jacobsen, H.-A. (2016). WHITED – A Worldwide Household and Industry Transient Energy Data Set. *3rd International Workshop on Non-Intrusive Load Monitoring*.
 17. Picon, T. vd. (2016). COOLL: Controlled On/Off Loads Library, a public dataset of high-sampled electrical signals for appliance identification. arXiv:1611.05803.
+18. Hendrycks, D., & Gimpel, K. (2017). A baseline for detecting misclassified and out-of-distribution examples in neural networks. *ICLR*. (olasılık eşiği; D-11)
+19. Lee, K., Lee, K., Lee, H., & Shin, J. (2018). A simple unified framework for detecting out-of-distribution samples and adversarial attacks. *NeurIPS*. (sınıf başına Gauss + Mahalanobis; D-11)
+20. Ledoit, O., & Wolf, M. (2004). A well-conditioned estimator for large-dimensional covariance matrices. *Journal of Multivariate Analysis*, 88(2). (kovaryans büzme; D-11)
+21. Fawcett, T. (2006). An introduction to ROC analysis. *Pattern Recognition Letters*, 27(8). (ROC/AUROC; D-11)
