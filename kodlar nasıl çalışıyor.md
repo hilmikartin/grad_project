@@ -135,6 +135,14 @@ Her kayıt şu alanlara sahip:
 ### `summary(records)`
 Sınıf başına kayıt sayısı ve kaç farklı evden geldiği tablosu.
 
+### Proje sınıfları — `PROJECT_CLASSES_6`, `project_label(dataset, label, device)`
+
+Üç veri seti aynı cihaza farklı ad veriyor (PLAID "Heater", WHITED "Kettle"). Üç sözlük (`PLAID_TO_PROJECT`, `WHITED_TO_PROJECT`, `COOLL_TO_PROJECT`) her etiketi 6 ortak sınıftan birine çeviriyor: `rezistif`, `sac_kurutma`, `laptop`, `vantilator`, `akkor_ampul`, `supurge`. `project_label` proje dışı bir etiket için `None` döndürüyor; çağıran kod o kaydı atlıyor.
+
+- COOLL'da eşleme cihaz bazında da yapılıyor: `Lamp_1` ve `Lamp_2` elektronik lamba (D-09), akkor değil. `COOLL_EXCLUDED_DEVICES` bu ikisini dışarıda tutuyor.
+- WHITED'daki tek "Heater" (Heller) 03 deneyiyle tutarlı kalmak için kullanılmıyor.
+- Sınıfların neden bu altısı olduğu: teori.md 10.6.
+
 ---
 
 ## 5. `src/preprocess.py` — ham kayıttan temsilci periyoda
@@ -425,7 +433,53 @@ Log'dan: açılış öznitelikleriyle 4 saç kurutmadan 3'ü 20/20 doğru, Hair_
 
 ---
 
-## 11. Çalıştırma sırası ve bağımlılıklar
+## 11. `scripts/05_veri_tablosu.py` — 6 sınıflı ortak tablo (A, adım 1)
+
+**Soru:** Üç veri setindeki 6 sınıfın kayıtlarını aynı hattan geçirip tek bir tabloya koymak. `train.py` ve bundan sonraki bütün deneyler bu tabloyu okuyor.
+
+**Çalıştırma:** `python scripts/05_veri_tablosu.py` (önbellek varsa saniyeler sürer; `--yeniden` ile baştan hesaplar, ~3 dakika).
+
+**Nasıl çalışıyor:**
+1. `jobs()` bir üreteç: önce PLAID (iki grupta, çünkü PLAID önbelleği etiket kümesine göre ayrı dosyalarda tutuluyor ve eski 3 sınıflı önbellek yeniden kullanılsın istendi), sonra WHITED, sonra COOLL kayıtlarını `(veri seti, proje sınıfı, Record)` üçlüsü olarak veriyor. Proje dışı etiketler daha okunurken eleniyor.
+2. `process_one(job)` bir kaydı `process_record` → `feature_vector` + `transient_features` ile tek satıra çeviriyor. Satırda öznitelikler dışında şunlar var: `dataset`, `label` (proje sınıfı), `orig_label` (veri setindeki ad), `group` (`"PLAID/house12"`, `"WHITED/Kettle/2000W"`, `"COOLL/Fan_1"`), `f_grid`, `region`, `steady_ok`, COOLL için `delay_ms`. İşlenemeyen kayıt `hata` sütunuyla yazılıyor ki sessizce kaybolmasın (1279 kayıtta 0).
+3. `Pool(2)` ile iki çekirdekte paralel.
+4. `class_summary` sınıf × veri seti tablosunu yazıyor. **Asıl sayı grup sayısı**, kayıt değil: cihaz bazlı değerlendirmede bir sınıfta 2 grup varsa, o sınıf test edilirken model yalnızca 1 gruptan öğrenmiş olur.
+5. `plot_space`: iki öznitelik düzleminde 6 sınıf. Renk sınıf, işaret veri seti.
+
+**Dikkat (grup):** PLAID'de grup = ev. Bir evde birden fazla sınıftan cihaz olabildiği için tablodaki "sınıf × grup" çiftleri 177, ama farklı grup sayısı 96. Cihaz bazlı bölmede bir ev bütünüyle ya eğitimde ya testte; bu da LOHO (leave-one-house-out) demek.
+
+**Çıktılar:** `05_oznitelikler_6sinif.csv` (önbellek ve train.py'nin girdisi), `05_sinif_ozeti.csv`, `05_oznitelik_uzayi.png`, `05_log.txt`.
+
+---
+
+## 12. `src/train.py` — ölçüm aracı (A, adım 2; teori.md T-01)
+
+**Bu bir script değil, bir modül:** Başka deneyler `from src.train import evaluate, summarize` ile kullanıyor. `python -m src.train` ile çalıştırınca 6 sınıflı temel çizgiyi (T-01) üretiyor.
+
+**`evaluate(df, cols, model, split, seeds)`** — tek bir ayarı ölçer:
+1. Sınıflar tam sayıya çevriliyor (`classes.index`), `X` = seçilen öznitelik sütunları, `groups` = `group` sütunu.
+2. Her seed için bir bölücü kuruluyor (`make_splitter`):
+   - `"cihaz"` → `StratifiedGroupKFold(5, shuffle=True, random_state=seed)`. **Group:** aynı grubun kayıtları hiçbir zaman ayrı katlara düşmez. **Stratified:** her katta sınıf oranları mümkün olduğunca korunur, yoksa bir katta hiç kettle olmayabilir. **shuffle + seed:** seed değişince hangi grubun hangi kata düştüğü değişir.
+   - `"rastgele"` → `StratifiedKFold`; yalnızca karşılaştırma için.
+3. 5 katın her birinde model eğitim kısmında eğitilip test kısmını tahmin ediyor. Katlar bitince her kaydın **tam bir** tahmini olmuş oluyor (`pred` dizisi).
+4. Metrikler o seed için bütün tahminlerden hesaplanıyor: makro F1, doğruluk, yalnızca 50 Hz kayıtlarda doğruluk, sınıf bazlı F1, karışıklık matrisi (seed'ler boyunca toplanıyor).
+5. Sonuç bir `Result` nesnesi: `per_seed` (seed başına satır), `per_class_f1`, `confusion`.
+
+**`fit_predict`** — RF'te dengeli ağırlık modelin içinde (`class_weight="balanced"`); XGBoost'ta bu seçenek olmadığı için aynı şey `sample_weight` ile veriliyor.
+
+**`summarize(result)`** — ortalama ± standart sapma ve **standart hata** (`std / √n_seed`). Std "tek bir çalıştırma ne kadar oynar", standart hata "ortalamaya ne kadar güvenebilirim". İki yöntemi karşılaştırırken ikincisi önemli (kural: fark > 2·√(sh₁² + sh₂²) ise gerçek).
+
+**`main()`** — 4 öznitelik seti × 2 model × 2 bölme × 10 seed × 5 kat = 800 eğitim, ~7 dakika. Grafikleri çizip özet tabloyu yazıyor.
+
+**Kodda doğrulanan bir şey:** Bölücünün gerçekten grupları ayırdığı test edildi (`set(train grupları) ∩ set(test grupları) = ∅`). Bunu kendin de yazmayı dene (`kavrama ve özümseme.md` Bölüm 4, madde 5).
+
+**Çıktılar:** `06_temel_ozet.csv` (ayar başına ortalama/std/sınıf F1), `06_temel_seed.csv` (her seed'in ham sonucu), `06_temel_f1.png`, `06_temel_karisiklik.png`, `06_log.txt`.
+
+**Sonraki deneyler bunu nasıl kullanacak:** Yeni öznitelik tabloya sütun olarak eklenir, `evaluate(df, eski_sütunlar + yeni_sütunlar)` çağrılır, sonuç T-01'deki 0.900 ± 0.018 ile karşılaştırılır.
+
+---
+
+## 13. Çalıştırma sırası ve bağımlılıklar
 
 ```
 pip install -r requirements.txt       (+ COOLL için ffmpeg kurulu olmalı)
@@ -435,6 +489,8 @@ python scripts/01_onisleme.py        data/6170897.zip
 python scripts/02_ortusme_deneyi.py  data/6170897.zip [--olceksiz]
 python scripts/03_aktarim_deneyi.py  data/6170897.zip data/whited_ana_kayitlar.zip
 python scripts/04_cooll_deneyi.py                                 # 03'ten sonra; COOLL'u data/ altında bulur
+python scripts/05_veri_tablosu.py                                 # 6 sınıflı tablo (PLAID + WHITED + COOLL)
+python -m src.train                                               # 05'ten sonra; temel çizgi (T-01)
 ```
 
 Komutlar `sinyal işleme` klasörünün içinden çalıştırılmalı. Scriptler `src`'yi bulmak için kendi konumlarından bir üst klasörü Python yoluna ekliyor.
@@ -446,6 +502,7 @@ Komutlar `sinyal işleme` klasörünün içinden çalıştırılmalı. Scriptler
 | `data/6170897_<sınıflar>.npz` | `loader.load_plaid` | PLAID okuma kodu değişirse |
 | `results/03_oznitelikler.csv` | 03 | `preprocess.py` veya `features.py` değişirse |
 | `results/04_cooll_oznitelikler.csv` | 04 | Aynı şekilde |
+| `results/05_oznitelikler_6sinif.csv` | 05 | Aynı şekilde; ayrıca `loader.py`'deki sınıf eşlemesi değişirse |
 
 **Script ↔ modül bağımlılığı:**
 
@@ -456,10 +513,12 @@ Komutlar `sinyal işleme` klasörünün içinden çalıştırılmalı. Scriptler
 | 02 | ✓ | PLAID | ✓ | ✓ |
 | 03 | | PLAID + WHITED | ✓ | ✓ |
 | 04 | | COOLL (+ 03'ün CSV'si) | ✓ | ✓ |
+| 05 | | PLAID + WHITED + COOLL | ✓ | ✓ |
+| `src.train` | | sınıf listesi | | öznitelik setleri (+ 05'in CSV'si) |
 
 ---
 
-## 12. Sözlük
+## 14. Sözlük
 
 | Terim | Anlamı |
 |---|---|
@@ -475,3 +534,8 @@ Komutlar `sinyal işleme` klasörünün içinden çalıştırılmalı. Scriptler
 | Makro F1 | Her sınıfın F1'inin düz ortalaması |
 | CV | Değişim katsayısı, std / ortalama |
 | D-xx | `teori.md`'deki deney günlüğü maddeleri |
+| T-xx | `teori.md`'deki ölçüm aracı ve temel çizgi kayıtları (T-01) |
+| Seed | Rastgele sayı üretecinin başlangıç değeri. Aynı seed aynı karıştırmayı verir; farklı seed'ler aynı deneyin farklı "tekrarları" |
+| Standart hata (sh) | Ortalamanın belirsizliği: std / √n. 10 seed'le std'nin ~üçte biri |
+| StratifiedGroupKFold | Grupları bölmeden, sınıf oranlarını koruyarak 5 kat oluşturan bölücü |
+| Temel çizgi | Sonraki deneylerin karşılaştırılacağı referans sonuç (T-01: 0.900 ± 0.018) |

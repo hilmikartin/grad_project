@@ -2,6 +2,8 @@
 
 Bu belge kodun ne yaptığını anlatmıyor; o iş `kodlar nasıl çalışıyor.md` ve `teori.md`'de. Burada başka bir soruya cevap var: **Bitirme projesini yürütürken aynı anda bu konuyu gerçekten nasıl öğrenirim?**
 
+> **Güncel (6 Aralık):** Bölüm 3.5'e `train.py` için boz-gör denemeleri ve ölçülmüş cevapları, Bölüm 10'a yeni jüri soruları eklendi.
+>
 > **Güncel (5 Aralık):** Çalışma sırası artık `todo.md` Bölüm 0'da: önce `iz_surme.ipynb` ile hattı tek kayıtla izle (2 oturum), sonra kalan geliştirme işlerini (A–I) yaparken her birinin teorisini öğren. Bu belgedeki yöntem (tahmin et → çalıştır → karşılaştır → yaz) ve Bölüm 10'daki jüri soruları geçerli.
 
 ---
@@ -104,6 +106,41 @@ Dördüncü alıştırma "neden gerilim?" sorusunun cevabını sana kendi gözü
 
 03'teki alıştırma projenin en önemli dersini veriyor: **değerlendirme yöntemi yanlışsa model çok iyi görünür ama sahada çalışmaz.** COOLL'da rastgele bölme %99.9, cihaz bazlı bölme %59 doğruluk verdi. Jüride bu farkı açıklayabilmen çok değerli.
 
+
+### 3.5 Ölçüm aracı — `src/train.py` (teori.md T-01)
+
+Bu bölümde bozduğun şey sinyal değil, **ölçüm aracının kendisi**. Amaç, "0.90" gibi bir sayının nereden geldiğini ve ne kadar güvenilir olduğunu sezmek. Her deneme 10–30 saniye sürer. Veri gerekmez; `results/05_oznitelikler_6sinif.csv` git'te var.
+
+Başlangıç kodu (`sinyal işleme` klasöründe, Python ya da Jupyter'de):
+
+```python
+import pandas as pd
+from src.train import evaluate, summarize, FEATURE_SETS
+df = pd.read_csv("results/05_oznitelikler_6sinif.csv")
+r = evaluate(df, FEATURE_SETS["hepsi"], model="RF", split="cihaz", seeds=range(5))
+print(summarize(r))
+```
+
+| # | Değiştir | Önce tahmin et | Neye bak |
+|---|---|---|---|
+| 1 | `seeds=[0]`, sonra `[3]`, sonra `[7]` | Üç tek ölçüm birbirinden ne kadar farklı çıkar? | `makro_f1_ort` |
+| 2 | `make_model` içinde RF'ten `class_weight="balanced"`'ı sil | Rezistif (124 kayıt) saç kurutmaya (306) daha çok mu kayar? | `f1_rezistif`, `makro_f1_ort` |
+| 3 | Her kayıt kendi grubu olsun: `df["group"] = df.dataset + "/" + df.rid.astype(str)` | Cihaz bazlı bölmeye ne olur? | `makro_f1_ort` |
+| 4 | `make_splitter`'da `StratifiedGroupKFold(...)` yerine `GroupKFold(n_splits=5)` (karıştırmasız) | Standart sapma artar mı, azalır mı? Neden? | `makro_f1_std` |
+| 5 | `n_estimators=300` → `30` | Az ağaçlı orman daha mı kötü, daha mı oynak? | ort ve std |
+
+<details><summary><b>Kontrol</b> (5 seed'le ölçüldü, 6 Aralık)</summary>
+
+1. **0.893, 0.875, 0.911.** Aynı model, aynı veri; yalnızca hangi cihazların teste düştüğü farklı. En iyi ile en kötü arasında 0.036 fark var. Tek seed'le iki yöntemi karşılaştırsaydık bu kadarlık bir "iyileşmeyi" şans eseri görebilirdik. 10 seed'in sebebi bu.
+2. **Kötüleşmedi:** 0.886 → 0.895, rezistif F1 0.65 → 0.69. Tahmin büyük ihtimalle "dengeleme kalkınca rezistif düşer" idi, ama tutmadı. Dengesizlik burada orta düzeyde (124'e karşı 306) ve rezistif ile saç kurutmanın karışma sebebi sayı değil, gerçekten birbirlerine benzemeleri. Dengeleme, sınıflar ayrılabilirken kalabalığın küçüğü ezdiği durumlarda işe yarar. Burada iki sınıf zaten ayrılamıyor. Ders: bir ayarın "bilinen faydası" her veride ortaya çıkmaz, ölçmek gerekir. Ayar yine de kalıyor (zararsız ve sınıf sayıları kendi verimizde değişecek).
+3. **0.998.** Rastgele bölmeyle aynı. Grubu kaydın kendisi yapınca aynı cihazın diğer kayıtları eğitime düşüyor ve model cihazı ezberliyor. Rastgele bölmenin neden yanıltıcı olduğunun koddaki karşılığı tam olarak bu satır.
+4. **Std 0.012'den 0.002'ye düştü** (ortalama 0.900). `GroupKFold` karıştırmadığı için her seed'de aynı cihazlar aynı katta; seed yalnızca ormanın kendi rastgeleliğini değiştiriyor. Yani sonuçtaki oynamanın neredeyse tamamı modelden değil, **hangi cihazların teste düştüğünden** geliyor. Bu, T-01'deki kısıtın sayısal kanıtı: oynamanın kaynağı az sayıda cihaz.
+5. **0.888 ± 0.015**, 300 ağaçla neredeyse aynı. Ağaç sayısı darboğaz değil. Darboğaz veri: rezistif sınıfta 16 grup var.
+
+Ek gözlem: 5 seed'in ortalaması 0.886, 10 seed'inki 0.900. Bu fark (0.014) T-01'deki "~0.015'ten küçük fark gerçek sayılmaz" kuralının sınırında. Ortalamanın kendisi de oynuyor.
+
+</details>
+
 ---
 
 ## 4. Sıfırdan yazma alıştırmaları
@@ -114,6 +151,7 @@ Boz-gör seni 2. seviyeye taşır. 3. seviyeye geçmek için bazı parçaları *
 2. **Periyodu 256 örneğe getirme:** Bulduğun geçişlerle periyotları kes, `np.interp` ile 256 örneğe getir, FFT'sini al. Harmonikler doğru kutuda mı?
 3. **Harmonik spektrumu ve THD:** ex01'e bakmadan, `2/N` ölçeklemesini kendin türeterek yaz.
 4. **RC filtre:** Sayısal filtreyi yazmadan önce kâğıtta hesapla: 750 Hz'te |H| kaç? Sonra `scipy.signal.freqz` ile koddaki filtrenin cevabını çizdir ve hesabınla karşılaştır.
+5. **Grup bazlı bölme:** `StratifiedGroupKFold` kullanmadan, 15–20 satırda kendi "cihaz bazlı 5 kat"ını yaz: grupları karıştır, beşe böl, her kat için o gruplara ait kayıtları test yap. Sonra kendi bölmende hiçbir grubun hem eğitimde hem testte olmadığını bir `assert` ile kontrol et (`train.py`'yi yazarken de aynı kontrol yapıldı). Sınıf oranlarını korumadığın için hangi katta hangi sınıfın hiç olmayabileceğini düşün: `StratifiedGroupKFold`'daki "Stratified" bu sorunu çözüyor.
 
 Takıldığın yerde koda bakmak serbest. Ama önce en az 10 dakika kendin dene: o 10 dakikada kafanda oluşan soru, cevabı okuduğunda onu kalıcı yapan şey.
 
@@ -249,6 +287,10 @@ Bu soruların her birine kağıda bakmadan, kendi cümlelerinle 1–2 dakikada c
 - [ ] Amerikan (60 Hz) veriyle eğitilen model Türkiye'de neden çalışsın? (10.2, D-07)
 - [ ] Rastgele bölme ile cihaz bazlı bölme arasındaki fark ne? Hangisi doğru, neden? (10.3, D-09)
 - [ ] Kettle ile saç kurutmayı nasıl ayırıyorsunuz? Bu ne kadar güvenilir? (D-07, D-08, D-09)
+- [ ] Neden bu 6 sınıf? Hangi fiziksel farkı temsil ediyorlar? (10.6)
+- [ ] "0.90" ne demek: hangi bölmeyle, kaç seed'le, hangi ölçütle? Neden doğruluk değil de makro F1? (T-01)
+- [ ] Standart sapma ile standart hata arasındaki fark ne? İki sonuç arasındaki fark ne zaman gerçek sayılır? (T-01, Bölüm 3.5 Kontrol 1 ve 4)
+- [ ] Sonuçlarınızdaki oynama nereden geliyor: modelden mi, veriden mi? Nasıl gösterdiniz? (Bölüm 3.5 Kontrol 4)
 - [ ] Sisteminizin en zayıf yanı ne? Daha fazla zamanınız olsa neyi değiştirirdiniz?
 
 Son soru hemen her jüride gelir. Bu soruya dürüst ve somut bir cevap vermek ("cihaz bazlı doğruluğumuz %59, sebebi şu, şunu denerdik") projeyi gerçekten anladığını en iyi gösteren şeydir.

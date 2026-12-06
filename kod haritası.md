@@ -2,7 +2,7 @@
 
 Bu belge `bitirme` klasöründeki kod dosyalarının **birbirine nasıl bağlandığını** gösteriyor. Her dosyanın içinin ayrıntısı `kodlar nasıl çalışıyor.md`'de.
 
-> **Tek cümle:** `loader` getirir, `preprocess` temizler, `features` ölçer, `scripts` soru sorar.
+> **Tek cümle:** `loader` getirir, `preprocess` temizler, `features` ölçer, `scripts` soru sorar, `train` puan verir.
 
 ---
 
@@ -76,6 +76,9 @@ Kod, kartının yaptığı işi bilgisayarda taklit ediyor:
  scripts/03_aktarim.py    ──▶         loader (PLAID + WHITED), preprocess, features
  scripts/04_cooll.py      ──▶         loader (COOLL),          preprocess, features
                               + results/03_oznitelikler.csv  (03'ün çıktısı)
+ scripts/05_veri_tablosu  ──▶         loader (üçü + sınıf eşlemesi), preprocess, features
+ src/train.py             ──▶         loader (sınıf listesi),  features (öznitelik setleri)
+                              + results/05_oznitelikler_6sinif.csv  (05'in çıktısı)
 
  src/preprocess.py        ──▶ config
  src/features.py          ──▶ config
@@ -98,6 +101,8 @@ Hiçbir alıştırma `data/` klasörünü okumaz.
 | `02_ortusme_deneyi.py` | ✓ | PLAID | ✓ | ✓ | |
 | `03_aktarim_deneyi.py` | | PLAID + WHITED | ✓ | ✓ | scikit-learn, xgboost |
 | `04_cooll_deneyi.py` | | COOLL | ✓ | ✓ | 03'ün CSV'si, ffmpeg |
+| `05_veri_tablosu.py` | | üçü | ✓ | ✓ | ffmpeg (COOLL için) |
+| `src/train.py` | | sınıf listesi | | öznitelik setleri | 05'in CSV'si, scikit-learn, xgboost |
 | `ex03`, `ex04` | | | ✓ | | |
 | `ex05`–`ex07` | | | ✓ | ✓ | |
 | `ex08` | | | | | scikit-learn |
@@ -119,8 +124,16 @@ Hiçbir alıştırma `data/` klasörünü okumaz.
       │          ↳ results/03_oznitelikler.csv  ◀── önbellek, sonrakiler kullanır
       ▼
  04_cooll   ──▶ "230 V / 50 Hz'de çalışıyor mu? açılış    (COOLL + 03'ün CSV'si)
-                 fazı önemli mi? hiç görülmemiş cihazda
-                 ne oluyor?"
+      │          fazı önemli mi? hiç görülmemiş cihazda
+      │          ne oluyor?"
+      ▼
+ 05_veri_tablosu ──▶ "altı sınıfı tek tabloda topla"       (PLAID + WHITED + COOLL)
+      │          ↳ results/05_oznitelikler_6sinif.csv
+      ▼
+ src/train.py ──▶ "hiç görülmemiş cihazda ne kadar        (05'in CSV'si)
+                  başarılı, ne kadar oynuyor?" → T-01
+                  Bundan sonraki her deney (D-10, D-11…)
+                  sonucunu bununla ölçer.
 ```
 
 **Kural:** 04'ü 03'ten önce çalıştırırsan son bölümü (saç kurutma aktarım testi) atlanır.
@@ -137,6 +150,7 @@ Hiçbir alıştırma `data/` klasörünü okumaz.
 | `loader.py` | Üç veri setini okuyup hepsini aynı kalıba (`Record`) sokar. | `load_plaid`, `iter_whited`, `iter_cooll`, `find_cooll_dirs` | veri okuma, ortak format, grup bilgisi, önbellek |
 | `preprocess.py` | Ham kaydı tek bir 256 örneklik temsilci periyoda indirir. | `process_record`, `simulate_rc_filter`, `rising_zero_crossings`, `extract_cycles`, `steady_state_slice` | RC filtre, sıfır geçişi, kararlı durum, ortalama |
 | `features.py` | Temsilci periyodu ~30 sayıya çevirir. | `feature_vector`, `harmonic_spectrum`, `power_quantities`, `transient_features` | FFT, harmonik, THD, PF, crest, açılış |
+| `train.py` | Sınıflandırıcıyı ölçer: cihaz bazlı 5 kat, 10 seed, makro F1 ortalama ± std. Diğer deneyler `import` eder; `python -m src.train` temel çizgiyi üretir. | `evaluate`, `summarize`, `make_model`, `make_splitter` | grup bazlı çapraz doğrulama, seed, standart hata, makro F1, temel çizgi |
 | `__init__.py` | Boş. `src`'yi Python paketi yapar, `import` için gerekli. | — | paket |
 
 ### `scripts/` — deneyler (çalıştırılır)
@@ -147,6 +161,7 @@ Hiçbir alıştırma `data/` klasörünü okumaz.
 | `02_ortusme_deneyi.py` | RC filtre örtüşmeyi engellemeye yetiyor mu? | PLAID | `02_ortusme_hata.png`, `02_ortusme_ozet.csv` |
 | `03_aktarim_deneyi.py` | 60 Hz'de eğitilen model 50 Hz'de çalışır mı? | PLAID + WHITED | `03_oznitelikler.csv`, `03_aktarim_sonuclar.csv` |
 | `04_cooll_deneyi.py` | 230 V'ta çalışıyor mu? Açılış fazı önemli mi? | COOLL | `04_cooll_siniflandirma.csv`, `04_log.txt` |
+| `05_veri_tablosu.py` | Altı sınıfın hepsi tek tabloda; her sınıfta kaç farklı cihaz var? | PLAID + WHITED + COOLL | `05_oznitelikler_6sinif.csv`, `05_sinif_ozeti.csv`, `05_oznitelik_uzayi.png` |
 
 ### `exercises/` — alıştırmalar (çalıştırılır, gerçek veri gerekmez)
 
@@ -178,15 +193,17 @@ Rehber: `exercises/README.md`, cevaplar: `exercises/CEVAPLAR.md`.
 
 | Değiştirdiğin | Etkilenen | Yapman gereken |
 |---|---|---|
-| `config.py` (örn. filtre, harmonik sayısı) | Her şey | 03 ve 04'ün CSV önbelleklerini sil, deneyleri yeniden çalıştır |
+| `config.py` (örn. filtre, harmonik sayısı) | Her şey | 03, 04 ve 05'in CSV önbelleklerini sil, deneyleri yeniden çalıştır |
 | `preprocess.py` | 01–04, ex03–ex07 | Aynı şekilde önbellekleri sil |
 | `features.py` | 01–04, ex05–ex07 | Aynı şekilde önbellekleri sil |
-| `loader.py` | Sadece veri okuyan scriptler (01–04) | Önbelleğe gerek yok, ama PLAID okuma değiştiyse `data/6170897_*.npz`'yi sil |
+| `loader.py` | Veri okuyan scriptler (01–05) | Önbelleğe gerek yok, ama PLAID okuma değiştiyse `data/6170897_*.npz`'yi, sınıf eşlemesi değiştiyse `results/05_oznitelikler_6sinif.csv`'yi sil |
+| `train.py` | Sonuç tabloları (06_*) | `python -m src.train` ile yeniden üret; öznitelik önbelleklerine dokunma |
 | Bir script | Sadece kendisi | — |
 
 **Önbellekler:**
 - `results/03_oznitelikler.csv`: 03 oluşturur, 04 ve ex09 okur.
 - `results/04_cooll_oznitelikler.csv`: 04 oluşturur.
+- `results/05_oznitelikler_6sinif.csv`: 05 oluşturur, `train.py` okur.
 - `data/6170897_<sınıflar>.npz`: `loader.load_plaid` oluşturur.
 
 Bunlar varsa ilgili scriptler ham veriyi hiç okumuyor. Kodu değiştirip sonucun değişmediğini görüyorsan sebebi büyük ihtimalle bu.
@@ -199,7 +216,7 @@ Bunlar varsa ilgili scriptler ham veriyi hiç okumuyor. Kodu değiştirip sonucu
 |---|---|
 | Hangi dosya kimi kullanıyor? | **bu belge** |
 | Bir dosyanın içi nasıl çalışıyor? | `kodlar nasıl çalışıyor.md` |
-| Neden böyle yapılmış? (teori, deney günlüğü D-01…) | `teori.md` |
+| Neden böyle yapılmış? (teori, deney günlüğü D-01…, temel çizgi T-01) | `teori.md` |
 | Donanım nasıl? | `sistem.md` |
 | Sırada ne var? | `todo.md`, `eylem-plani.md` |
 | Bunu nasıl öğrenirim? | `kavrama ve özümseme.md`, `exercises/README.md` |
