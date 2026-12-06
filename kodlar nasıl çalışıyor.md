@@ -660,6 +660,29 @@ Canlı akışta "cihaz şimdi takıldı / çıkarıldı / kademesi değişti" di
 
 **Çıktılar:** `11_kartlar.csv` (kart başına kusurlar ve kestirimler), `11_hatalar.csv`, `11_ozet.csv`, `11_siniflandirma.csv`, `11_hatalar.png`, `11_faz_ornek.png`, `11_log.txt`.
 
+## 13j. `src/protocol.py`, `src/receiver.py`, `firmware/protocol.h` — kart ile bilgisayar (T-02)
+
+**`protocol.py`: format.** Dosyanın başındaki tablo formatın kendisi.
+- `encode(type, flags, sample_index, data)`: paket baytları (simülatör ve testler için; firmware'deki karşılığı `pkt_build_normal`).
+- `choose_gain(x1, x8)`: MCU'nun yapacağı kanal seçimi, bir tampon için.
+- `crc16`: tablolu, hızlı CRC; `crc16_ccitt` aynı hesabın okunması kolay hali.
+- **`Parser.feed(chunk)`** (durum makinesi): gelen baytları tampona ekler, sonra döngüde:
+  1. `A5 5A`'yı ara; öncesindeki baytları "atlanan" say.
+  2. Başlık yeterince geldiyse oku. Tür ya da örnek sayısı anlamsızsa, bu yanlışlıkla sync'e benzeyen bir bayt çiftidir: 1 bayt ilerle.
+  3. Paketin tamamı gelmediyse bekle (bir sonraki `feed`).
+  4. CRC tutmazsa 1 bayt ilerle (bir sonraki sync'i aramak için).
+  5. Tutarsa paketi çıkar; örnek indeksindeki boşluğu "kayıp örnek" olarak say.
+
+**`receiver.py`: bilgisayar tarafı.**
+- `to_physical(pkt, board, cal)`: kodları volta ve ampere çevirir. Paketin GAIN8 bitine göre ×1 ya da ×8 merkezini ve kazancını kullanır (`calibration.convert`'in paket başına karşılığı).
+- `Stream`: paketleri sürekli akışa ekler, kopma yerlerini (`breaks`) tutar.
+- `save_recording` / `load_recording`: ham paketleri `.npz`'ye yazar/okur (+ açıklama ve istatistik).
+- `read_packets(port, seconds)`: pyserial ile okur.
+- `synthetic_bytes` + `self_test`: kart olmadan kendini sınama (kayıp, bozuk bayt, çöp).
+- Komut satırı: `test`, `izle`, `kaydet`, `oku`.
+
+**`firmware/protocol.h`: C tarafı.** `pkt_crc16`, `pkt_choose_gain` ve `pkt_build_normal`; dosyanın başında DMA geri çağırmalarına nasıl bağlanacağı yazılı. Kalibrasyon paketi aynı mantıkla, örnek başına 3 kanal.
+
 ---
 
 ## 14. Çalıştırma sırası ve bağımlılıklar
@@ -679,6 +702,7 @@ python scripts/08_tanimadim.py                                    # 05'ten sonra
 python scripts/09_olay_tespiti.py                                 # bağımsız (ham veriyi kendisi okur); D-12 olay tespiti
 python scripts/10_donanim_benzetimi.py                            # 05'ten sonra; D-13 kart benzetimi
 python scripts/11_kalibrasyon.py                                  # 05'ten sonra; D-14 kalibrasyon (sanal kusurlu kartlar)
+python -m src.receiver test                                       # bağımsız; paket formatı ve alıcının kendini sınaması (T-02)
 ```
 
 Komutlar `sinyal işleme` klasörünün içinden çalıştırılmalı. Scriptler `src`'yi bulmak için kendi konumlarından bir üst klasörü Python yoluna ekliyor.
@@ -760,3 +784,6 @@ Komutlar `sinyal işleme` klasörünün içinden çalıştırılmalı. Scriptler
 | Ofset | Sinyal sıfırken ADC'nin gösterdiği değerin tasarımdaki merkezden sapması |
 | Faz öncülüğü | Trafonun çıkışının girişten biraz önce gelmesi; mıknatıslanma akımından, düşük frekansta büyük |
 | Referans cihaz | Kalibrasyonda "doğru" kabul edilen ölçüm (bizde priz tipi wattmetre). Kalibrasyon ondan daha doğru olamaz |
+| Sync | Paketin başını gösteren sabit bayt dizisi (bizde `A5 5A`); kaybolan hizayı yeniden bulmak için |
+| CRC | Paketin baytlarından hesaplanan 16 bitlik sağlama; tek bir bayt bozulsa tutmaz |
+| Örnek indeksi | Paketin ilk örneğinin açılıştan beri sırası; iki paket arasındaki boşluk = kaybolan örnek sayısı |

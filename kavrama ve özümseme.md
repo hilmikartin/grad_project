@@ -305,6 +305,33 @@ Bu bölüm 8. durağın ikinci işinin (H) boz-gör'ü. Çalıştırmak ~10 dk s
 
 </details>
 
+### 3.11 Paket formatı — `src/protocol.py`, `src/receiver.py` (teori.md T-02)
+
+Firmware'i yazarken en çok işine yarayacak bölüm. Başlangıç kodu (saniyeler):
+
+```python
+import numpy as np
+from src import protocol as P, receiver as R
+data, sent = R.synthetic_bytes(seconds=2, corrupt=False)   # kartın göndereceği baytlar
+p = P.Parser(); pk = p.feed(data); print(len(pk), p.stats)
+```
+
+| # | Dene | Önce tahmin et | Neye bak |
+|---|---|---|---|
+| 1 | `len(data) / 2` (2 saniyede kaç bayt/s?) | 1 Mbaud'un yüzde kaçı? (1 bayt = 10 bit) | bayt/s |
+| 2 | `data2 = bytearray(data); data2[5000] ^= 1` ile tek bir biti boz, yeniden çöz | Kaç paket kaybolur? | `stats['crc_hatasi']`, `len(pk)` |
+| 3 | `P.Parser().feed(data[3:])`: akışın ortasından başla | İlk paket kurtarılabilir mi? | `len(pk)`, `atlanan_bayt` |
+| 4 | Bir paketi aradan çıkar: `data[:1036*5] + data[1036*6:]` | Hangi sayaç kaybı görür, kaç örnek? | `kayip_ornek` |
+
+<details><summary><b>Kontrol</b> (6 Aralık'ta ölçüldü)</summary>
+
+1. **2 s'de 103 600 bayt → 51 800 bayt/s.** 1 Mbaud saniyede 100 000 bayt taşır (her bayt 10 bit: başlangıç + 8 veri + bitiş): kullanım ~%52. Kalibrasyon modu (3 kanal) %77.
+2. **Tek bir bit bozulunca 1 CRC hatası, 1 paket eksik (100 yerine 99).** Bozuk paket bütünüyle atılıyor; parser bir sonraki sync'ten devam ediyor. Bir sonraki paketin sayacı, kaybın 256 örnek olduğunu söylüyor.
+3. **İlk paket kurtarılamaz (99 paket), 1033 bayt atlanıyor.** Sync ortadan başlayınca ilk paketin başı yok; parser bir sonraki `A5 5A`'ya kadar her şeyi atıp oradan hizalanıyor. Seri portu firmware çalışırken açtığında her zaman olan şey bu.
+4. **`kayip_ornek` = 256.** Paket sayılarından değil, örnek indeksinden: 5. paket 1280'de bitiyor, sonraki paket 1536'da başlıyor.
+
+</details>
+
 ---
 
 ## 4. Sıfırdan yazma alıştırmaları

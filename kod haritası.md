@@ -13,6 +13,7 @@ Bu belge `bitirme` klasöründeki kod dosyalarının **birbirine nasıl bağland
 | `data/` | Malzeme deposu | Ham ölçüm kayıtları (PLAID, WHITED, COOLL) | Hayır, okunur |
 | `src/` | Mutfak aletleri | Ortak fonksiyonlar | **Hayır**, başka dosyalar kullanır |
 | `scripts/` | Tarifler | Deneyler, her biri bir soruya cevap arar | **Evet** |
+| `firmware/` | Mutfağın kapısı | Kartın C tarafının ortak parçası (`protocol.h`) | Hayır, firmware'e eklenir |
 | `exercises/` | Aşçılık okulu | Sentetik sinyalle alıştırmalar | **Evet** |
 | `results/` | Servis tabakları | Grafikler (.png) ve tablolar (.csv) | Hayır, açılıp bakılır |
 
@@ -89,6 +90,8 @@ Kod, kartının yaptığı işi bilgisayarda taklit ediyor:
  scripts/10_donanim        ──▶ hardware, preprocess, features, train + 05'in jobs()'ı
  src/calibration.py       ──▶ config
  scripts/11_kalibrasyon    ──▶ hardware, calibration, features, train
+ src/protocol.py          ──▶ (yalnızca numpy; C karşılığı firmware/protocol.h)
+ src/receiver.py          ──▶ config, protocol, calibration, hardware (+ pyserial)
 
  src/preprocess.py        ──▶ config
  src/features.py          ──▶ config
@@ -187,6 +190,8 @@ Hiçbir alıştırma `data/` klasörünü okumaz.
 | `features.py` | Temsilci periyodu ~30 sayıya çevirir. | `feature_vector`, `harmonic_spectrum`, `power_quantities`, `transient_features`, `resistive_residual` | FFT, harmonik, THD, PF, crest, açılış, rezistif artık (en küçük kareler) |
 | `train.py` | Sınıflandırıcıyı ölçer: cihaz bazlı 5 kat, 10 seed, makro F1 ortalama ± std. Tabloyu ve temsilci periyotları da okur. Diğer deneyler `import` eder; `python -m src.train` temel çizgiyi üretir. | `evaluate`, `summarize`, `load_table`, `add_fine_labels` | grup bazlı çapraz doğrulama, seed, standart hata, makro F1, temel çizgi, ince etiket |
 | `openset.py` | Eğitilmiş modelin yanına "tanımadım" kapısı ve "rezistif ısıtıcı (muhtemelen …)" çıktısı ekler. `OpenSetClassifier` demo için hazır paket: eşiğini kendisi seçer. | `GaussianGate`, `decide`, `OpenSetClassifier` | açık küme, Mahalanobis, Ledoit–Wolf, eşik, çalışma noktası, hiyerarşik çıktı |
+| `protocol.py` | Kart ile bilgisayarın paket formatı: kodlama, kanal seçimi, CRC ve bayt akışından paket çıkaran `Parser`. C karşılığı `firmware/protocol.h`. | `encode`, `choose_gain`, `crc16`, `Parser` | sync, CRC, örnek indeksi, kayıp paket |
+| `receiver.py` | Seri porttan paketleri okur, denetler, volta/ampere çevirir, kaydeder. `python -m src.receiver test / izle / kaydet / oku`. | `to_physical`, `Stream`, `save_recording`, `load_recording`, `read_packets` | seri port, canlı denetim, ham kayıt |
 | `calibration.py` | Kartın ham kodlarını volt ve ampere çevirir; üç kalibrasyon kaydından (sıfır yük, lamba, kettle + wattmetre) ofset, ölçek, ×8 kazancı ve harmonik başına faz düzeltmesini çıkarır. | `Calibration`, `convert`, `correct_phase`, `step_offsets`, `step_gain8`, `step_kettle` | ofset, ölçek, PGA kazancı, faz öncülüğü, a/h + b + c·h |
 | `hardware.py` | Kartımızın sayısal benzetimi: SCT-013 (2 tur), ×1/×8 kanal ve seçimi, ZMPT, 12 bit ADC ve gürültüsü. Açık veri kaydını "bizim kart ölçseydi" haline getirir. | `Board` (`record`, `measure_current`, `measure_voltage`) | kuantalama, LSB, ENOB, kazanç, kanal seçimi, taşma |
 | `events.py` | Canlı akışta "cihaz takıldı / çıkarıldı / kademe değişti" anını ve akımın oturduğu anı bulur. Demoda `ThresholdDetector(h=0.8)`. | `CusumDetector`, `ThresholdDetector`, `cycle_rms_blocks`, `oracle_events` | olay tespiti, CUSUM, değişim noktası, oturma, yanlış alarm |
@@ -241,6 +246,7 @@ Rehber: `exercises/README.md`, cevaplar: `exercises/CEVAPLAR.md`.
 | `preprocess.py` | 01–04, ex03–ex07 | Aynı şekilde önbellekleri sil |
 | `features.py` | 01–04, ex05–ex07 | Aynı şekilde önbellekleri sil |
 | `loader.py` | Veri okuyan scriptler (01–05) | Önbelleğe gerek yok, ama PLAID okuma değiştiyse `data/6170897_*.npz`'yi, sınıf eşlemesi değiştiyse `results/05_oznitelikler_6sinif.csv`'yi sil |
+| `protocol.py` | `receiver.py` ve **firmware** | `firmware/protocol.h`'yi de aynı şekilde değiştir; `python -m src.receiver test` ile sına |
 | `calibration.py` | 11'in sonuçları | `python scripts/11_kalibrasyon.py` |
 | `hardware.py` | 10 ve 11'in sonuçları | `python scripts/10_donanim_benzetimi.py --yeniden` |
 | `events.py` | 09'un sonuçları | `python scripts/09_olay_tespiti.py` (RMS önbelleğine dokunma) |

@@ -205,6 +205,12 @@ Güncel ve tek geçerli liste: **`donanim/Akilli_Priz_Alinacak_Malzemeler.pdf`**
 - **Gönderilecek kanallar:** Yalnızca 2 kanal: o an seçilen akım kanalı (×1 ya da ×8) ve gerilim. Pakete başlık, kanal seçim biti ve sayaç (`recommendations.md` madde 2).
 - **Alternatifler (gerekirse):** (1) STM32G474'ün kendi USB'si (PA11/PA12, Full-Speed) bir USB breakout'la dışarı alınıp USB CDC ile kullanılır. Bu yol da ADuM3160 ile çalışır ama daha çok firmware işi demek. (2) High-Speed destekli bir USB izolatörü (ADuM3165 tabanlı): ST-LINK'i olduğu gibi kullanırdı ama pahalı ve bulunması zor.
 
+**Paket formatı (sürüm 1, 6 Aralık):** Ayrıntı `src/protocol.py`'nin başında, C karşılığı `firmware/protocol.h`'de (ikisi bayt bayt aynı; bir C testiyle doğrulandı).
+- Bir paket = bir DMA yarım tamponu = 256 örnek (20 ms). Başlık: `A5 5A` sync, tür (0 normal, 1 kalibrasyon), bayraklar (GAIN8, OVERRUN, CLIP), örnek sayısı, ilk örneğin indeksi (uint32). Sonra örnek başına uint16 kodlar (normal: akım, gerilim; kalibrasyon: ×1, ×8, gerilim). Sonda CRC-16/CCITT-FALSE.
+- Normal mod 51.8 kB/s (1 Mbaud'un ~%52'si), kalibrasyon modu 77.4 kB/s (~%77, yalnızca birkaç saniye).
+- Kanal seçimi paket başına MCU'da: ×8'in bütün kodları 102–3993 arasındaysa ×8, değilse ×1 (`pkt_choose_gain`).
+- Bilgisayar tarafı: `python -m src.receiver izle --port COMx` (canlı denetim: 50 paket/s, CRC hatası ve kayıp 0 olmalı), `kaydet` (ham kodları dosyaya), `test` (kart olmadan kendini sınar).
+
 **Besleme:** NUCLEO'nun JP5 jumper'ı kalıcı olarak **[5-6] E5V** konumunda. Kart, CP2102'nin 5 V pininden, yani izolatörün izole 5 V'undan (E5V pini) besleniyor. ZMPT'nin 5 V'u kartın 5 V pininden alınıyor. İzolatörün izole tarafı 1 W'lık bir DC-DC çeviriciden geliyor (~200 mA). NUCLEO + ZMPT + CP2102 bunu zorlayabilir. İlk açılışta E5V'deki gerilim ölçülecek. Yetmezse NUCLEO E5V'den ayrı bir telefon şarj adaptörüyle beslenir ve CP2102'nin 5 V teli çıkarılır, izolatör yalnızca veri taşır.
 
 **İki çalışma modu:**

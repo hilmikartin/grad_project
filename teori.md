@@ -1365,6 +1365,24 @@ Denediğimiz her şey, olumsuz sonuç verse bile buraya yazılıyor. Amaç, rapo
 
 ---
 
+### T-02 · Kart ile bilgisayarın ortak dili: paket formatı ve `receiver.py`
+
+- **Basitçe:** Kart saniyede 12 800 kez iki sayı ölçüyor ve bunları seri kablodan bayt bayt bilgisayara yolluyor. Kablo yalnızca bir bayt akışı taşır: nerede bir ölçümün başladığını, bir baytın yolda bozulup bozulmadığını, arada veri kaybolup kaybolmadığını söylemez. Bu yüzden veriyi 20 ms'lik paketlere koyup her pakete bir başlangıç işareti, bir sayaç ve bir sağlama ekledik. Bilgisayar tarafı (`receiver.py`) bozuk paketi atıyor, kaybolanı sayıyor ve kalanını volta ve ampere çeviriyor. Firmware'in birebir aynısını göndermesi için C karşılığı da hazır (`firmware/protocol.h`); iki taraf bir testle bayt bayt karşılaştırıldı.
+- **Tarih:** 6 Aralık 2026
+
+> **Sezgi: Sync, sayaç, CRC.** Kalabalık bir istasyonda anons dinlediğini düşün. **Sync** (`A5 5A`), anonstan önce çalan "ding dong": cümlenin nerede başladığını bilirsin. Ortasından dinlemeye başlasan bile bir sonraki ding dong'u bekleyip yakalarsın. **Sayaç** (ilk örneğin indeksi), anonsların numarası: 41'den sonra 43 geldiyse 42'yi kaçırdığını anlarsın; sadece "bir şey kaçtı" değil, tam olarak kaç örnek kaçtığını. **CRC**, anonsun sonunda okunan bir kontrol rakamı: cümlenin her harfinden hesaplanır, tek bir harf bozulsa rakam tutmaz ve o anonsu güvenilmez sayıp atarsın. 16 bitlik bir CRC, rastgele bir bozulmayı 65 536'da 1 ihtimalle kaçırır.
+
+- **Kararlar ve gerekçeleri:**
+  - **Paket = 256 örnek (20 ms):** STM32'de DMA çift tamponunun yarısı. Yarısı dolunca gönderilir, diğer yarısı dolarken. Kanal seçimi (×1/×8) de bu blok için yapılır. Kart gelmeden yazılan benzetim (D-13) aynı kuralı periyot başına kullanıyordu.
+  - **Kodlar uint16 olarak:** 12 bit kodu 3 bayta iki tane sıkıştırmak bant genişliğini %25 azaltırdı. Ama 1 Mbaud'un yalnızca yarısını kullandığımız için gerek yok. Basit format firmware'de hata ihtimalini azaltıyor.
+  - **Sayaç olarak örnek indeksi:** Paket numarası yerine ilk örneğin indeksi. Kaybolan paket sayısını değil, kaybolan **örnek** sayısını veriyor; akışın koptuğu yeri bilmek, olay tespitini (D-12) ve periyot kesmeyi orada sıfırlamak için gerekiyor.
+  - **Ham kodlar kaydediliyor, volt/amper değil:** Kalibrasyon sonradan değişse de kayıtlar yeni değerlerle yeniden çevrilebilsin diye.
+- **Doğrulama (`python -m src.receiver test`):** 2 saniyelik sanal bir akış (0.3 A, 230 V) içine bir kayıp paket, bir bozuk bayt ve 37 baytlık çöp kondu; akış seri port gibi rastgele boyda parçalarla verildi. Sonuç: 98 paket doğru çözüldü, 1 CRC hatası yakalandı, 512 örnek (2 paket) kayıp olarak sayıldı, akış 2 yerde koptu, I = 0.300 A, V = 229.8 V. 10 saniyelik verinin çözülmesi 0.03 s sürüyor; gerçek zamanın 300 katı hızlı.
+- **C tarafı:** `firmware/protocol.h` → `pkt_crc16`, `pkt_choose_gain`, `pkt_build_normal`. Aynı girdiyle Python'un `encode`'u ile aynı baytları üretiyor (gcc ile derlenip karşılaştırıldı). CRC kontrolü: "123456789" → 0x29B1.
+- **Dosyalar:** `src/protocol.py`, `src/receiver.py`, `firmware/protocol.h`; sistem.md 6 (paket formatı özeti)
+
+---
+
 ## Kaynakça
 
 1. Hart, G. W. (1992). Nonintrusive appliance load monitoring. *Proceedings of the IEEE*, 80(12), 1870–1891.
@@ -1393,3 +1411,4 @@ Denediğimiz her şey, olumsuz sonuç verse bile buraya yazılıyor. Amaç, rapo
 24. STMicroelectronics. *STM32G474xB/xC/xE Datasheet* (DS12288), ADC ve OPAMP elektriksel karakteristikleri. (ENOB, PGA; D-13)
 25. Kester, W. (ed.) (2005). *The Data Conversion Handbook*. Analog Devices / Newnes. (kuantalama gürültüsü, SINAD ↔ ENOB; D-13)
 26. IEC 61869-2: Ölçü transformatörleri – Akım transformatörleri için ek gereksinimler (oran ve faz hatası sınıfları). (akım trafosunun faz öncülüğü; D-14)
+27. Koopman, P., & Chakravarty, T. (2004). Cyclic redundancy code (CRC) polynomial selection for embedded networks. *DSN 2004*. (CRC'nin hata yakalama gücü; T-02)
