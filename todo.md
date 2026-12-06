@@ -1,6 +1,6 @@
 # Akıllı Priz – Sinyal İşleme TODO
 
-**Son güncelleme:** 5 Aralık 2026
+**Son güncelleme:** 6 Aralık 2026
 **Hedef:** 31 Aralık 2026 dönem sonu sunumu. Cihazı takınca tanıyan, çalışan bir prototip demosu.
 **Kapsam:** Prizde tek seferde tek cihaz var. Hedef cihazlar kettle, saç kurutma makinesi ve laptop adaptörü.
 
@@ -99,7 +99,7 @@ Aşağıdaki haftalık liste (Bölüm 3) ayrıntı ve geçmiş için duruyor. Ç
 
 ### Hafta 1 · 30 Kasım – 6 Aralık · Altyapı ve veri
 - [x] Klasör yapısı (`data/`, `src/`, `scripts/`, `exercises/`, `results/`)
-- [ ] Git reposu
+- [x] Git reposu (6 Aralık; `data/`, `.npz` ve önbellekler hariç)
 - [x] `requirements.txt`
 - [ ] `requirements.txt`'e sürüm sabitle: kodun çalıştığı ortamda `pip freeze > requirements.txt` (şu an sürümsüz, `__pycache__`'te hem Python 3.10 hem 3.11 izi var)
 - [x] FFT alıştırması (`exercises/ex01_fft_harmonikler.py`): harmonikleri geri bulma, THD, spektral sızıntı

@@ -46,7 +46,7 @@ Asıl projeyi bozmamak için:
    cd "oyun alanı"
    python scripts/01_onisleme.py "../sinyal işleme/data/6170897.zip"
    ```
-3. Daha iyisi: `git` kullan. Kopyada `git init` ve ilk `git commit` yap. Bozduğun her şeyi `git checkout .` ile tek komutla geri alırsın. Bu, mühendislikte de lazım olacak bir alışkanlık.
+3. Daha iyisi: `git` kullan. `sinyal işleme` 6 Aralık'tan beri git'te, kopya açmana bile gerek yok. Bozmaya başlamadan `git switch -c boz-gor` ile ayrı bir dal aç, bozduğun her şeyi `git restore .` ile tek komutla geri al, işin bitince `git switch main` ile asıl hâle dön. Bu, mühendislikte de lazım olacak bir alışkanlık.
 
 **Önbellek uyarısı:** 03 ve 04 scriptleri `results/03_oznitelikler.csv` ve `results/04_cooll_oznitelikler.csv` dosyaları varsa ham veriyi hiç okumuyor. `preprocess.py` ya da `features.py`'de bir şey değiştirdiysen bu iki dosyayı oyun alanında silmen gerekir, yoksa değişikliğinin etkisini göremezsin.
 
