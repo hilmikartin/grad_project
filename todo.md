@@ -17,7 +17,10 @@
 
 ### 0.1 Taban: hattı tanı (5–8 Aralık, 2 oturum)
 - [x] `iz_surme.ipynb` Durak 1–6 (6 Aralık, Projedeki ayrı bir sohbette): tek bir laptop ve bir ısıtıcı kaydı boru hattında adım adım. Her duraktaki ❓ soruyu teori.md'ye bakmadan cevapla, sonra karşılaştır. Alıştırmaları (ex02–ex06) yalnızca takılınan durakta aç.
-- [ ] Durak 7 (boz-gör): tek periyot / filtresiz / akımdan kesme.
+- [x] Durak 7 (boz-gör, 6 Aralık): tahminler yazıldı, hücreler çalıştırılmadan Kontrol ile karşılaştırıldı. Çıkan dersler:
+  - A: Ortalama, rastgele oynamayı √N kat azaltır (10 periyot → ~3.2 kat). Tekrarlanabilirliği artırır, sistematik hatayı düzeltmez. Laptopta ortalamanın crest'i (3.64) tek periyotların hepsinden küçük: prototipte de aynı 10 periyot ortalaması kullanılmalı.
+  - B: "Bariz" tahmini tutmadı. PLAID'de Nyquist üstü enerji olmadığı için değişim çok küçük (laptop THD +0.011). Filtre bir sigorta; gerçek risk kendi laptop kaydımızda ölçülecek (D-05).
+  - C: Doğru. Periyot sınırlarının titremesi ~80 kat artıyor (std 0.041 → 3.165 örnek). Akımı sıfıra yakın cihazlarda geçiş hiç bulunamaz.
 - Yol haritası: `kod haritası.md`. Her oturumun başında o günkü dosyanın kartına bak.
 
 ### 0.2 Geliştirme işleri ve öğrettikleri
@@ -214,3 +217,4 @@ Hafta 3'teki simülatörlü canlı demo ve veri setleri üzerindeki sonuçlar su
 | 5 Ara 2026 | Bölüm 0 eklendi: kalan işler öğrettikleri teoriyle birlikte yeniden sıralandı (A–I). `iz_surme.ipynb` (hattı tek kayıtla izleme) eklendi. teori.md 1.3 veri hızı güncel tasarıma (2 kanal, CP2102, 1 Mbaud) çekildi; 2.7'ye AAF_CUTOFF_HZ neden 2300'de kaldı notu eklendi. 2.6'ya not: 51.2 kHz seçeneğinde ham veri 1 Mbaud UART'a sığmıyor (~205 kB/s), indirme MCU'da yapılmalı. Proje (claude.ai) kopyaları 29 Kasım'da kalmıştı, yerel sürümlerle eşitlendi. |
 | 6 Ara 2026 | Siparişteki değişiklikler belgelere işlendi: diyot BAT85 yerine 1N5819 ve yalnız akım kanalında, gerilim kanalında diyot yok. 20 kΩ = 2 × 10 kΩ seri. Cat6 yerine hazır jumper seti, plaket 12 × 12. |
 | 6 Ara 2026 | Klasör düzenlendi: kökte `resmi/`, `sunum/`, `kaynaklar/`, `donanim/`, `tubitak/` alt klasörleri; eski sürümler `_arsiv/`'e; kullanılmayan `WhiteD.zip` (2 GB) `_arsiv/disari_tasinacak/`'ta. `sinyal işleme` git ile sürüm kontrolüne alındı (`data/` hariç). Makale listesi resimden metne çevrildi (Bölüm 1, Kaynaklar). |
+| 6 Ara 2026 | `iz_surme.ipynb` Durak 7 tamam (tahmin + Kontrol). Sıradaki iş A: `train.py`. |
