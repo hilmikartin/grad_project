@@ -28,7 +28,7 @@
   - A: Ortalama, rastgele oynamayı √N kat azaltır (10 periyot → ~3.2 kat). Tekrarlanabilirliği artırır, sistematik hatayı düzeltmez. Laptopta ortalamanın crest'i (3.64) tek periyotların hepsinden küçük: prototipte de aynı 10 periyot ortalaması kullanılmalı.
   - B: "Bariz" tahmini tutmadı. PLAID'de Nyquist üstü enerji olmadığı için değişim çok küçük (laptop THD +0.011). Filtre bir sigorta; gerçek risk kendi laptop kaydımızda ölçülecek (D-05).
   - C: Doğru. Periyot sınırlarının titremesi ~80 kat artıyor (std 0.041 → 3.165 örnek). Akımı sıfıra yakın cihazlarda geçiş hiç bulunamaz.
-- Yol haritası: `kod haritası.md`. Her oturumun başında o günkü dosyanın kartına bak.
+- **Öğrenme haritası: `Ogrenme_Haritam.pdf`** (6 Aralık). Her oturumun başında buna bak: neredeyim, bu durağın tek sorusu ne? Kod haritası ve diğer belgeler yalnızca sözlük olarak.
 
 ### 0.2 Geliştirme işleri ve öğrettikleri
 
