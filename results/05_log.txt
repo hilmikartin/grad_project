@@ -1,0 +1,25 @@
+  100 kayıt işlendi
+  200 kayıt işlendi
+  300 kayıt işlendi
+  400 kayıt işlendi
+  500 kayıt işlendi
+  600 kayıt işlendi
+  700 kayıt işlendi
+  800 kayıt işlendi
+  900 kayıt işlendi
+  1000 kayıt işlendi
+  1100 kayıt işlendi
+  1200 kayıt işlendi
+Toplam 1279 kayıt, işlenemeyen 0
+
+Sınıf özeti (grup = cihaz ya da ev):
+             COOLL_grup  PLAID_grup  WHITED_grup  COOLL_kayit  PLAID_kayit  WHITED_kayit  toplam_grup  toplam_kayit  grup_50hz  kararli_blok_yok
+label                                                                                                                                           
+rezistif              0           7            9            0           35            89           16           124          9                 0
+sac_kurutma           4          32            7           80          156            70           43           306         11                 9
+laptop                0          34            2            0          172            20           36           192          1                85
+vantilator            2          23            6           40          115            60           31           215          8                 0
+akkor_ampul           2          23            7           40          114            70           32           224          9                 0
+supurge               7           8            4          140           38            40           19           218         11                 0
+
+Yazıldı: 05_oznitelikler_6sinif.csv, 05_sinif_ozeti.csv, 05_oznitelik_uzayi.png

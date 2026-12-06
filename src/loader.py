@@ -409,6 +409,52 @@ def iter_cooll(root: str | Path, labels: list[str] | None = None, trim: bool = T
         yield rec
 
 
+# ---------------------------------------------------------------------------
+# Proje sınıfları: üç veri setinin etiketlerini ortak 6 sınıfa eşleme
+# ---------------------------------------------------------------------------
+"""
+Her sınıf fiziksel olarak farklı bir yük tipi (eylem-plani.md 4.1):
+
+  rezistif     saf direnç, tel suya gömülü ya da sıcaklığı sabit   (kettle, ısıtıcı)
+  sac_kurutma  rezistif tel + küçük fan motoru                     (saç kurutma)
+  laptop       kondansatör girişli anahtarlamalı güç kaynağı (SMPS)
+  vantilator   kondansatörlü / endüktif küçük motor
+  akkor_ampul  rezistif ama soğuk tel: açılışta ~3 kat akım (D-09)
+  supurge      üniversal motor (fırçalı)
+
+Bilerek dışarıda bırakılanlar:
+  - WHITED "Heater" (tek cihaz, Heller): 03 deneyinde de kullanılmadı, tutarlılık için.
+  - COOLL Lamp_1 ve Lamp_2: PF 0.35–0.56, elektronik lamba (D-09). Akkor değil.
+    "Tanımadım" (D-11) testinde bilinmeyen cihaz olarak kullanılabilir.
+  - Ütü, tost makinesi: yine rezistif, kettle problemini büyütür.
+"""
+
+PROJECT_CLASSES_6 = ["rezistif", "sac_kurutma", "laptop", "vantilator", "akkor_ampul", "supurge"]
+
+PLAID_TO_PROJECT = {"Heater": "rezistif", "Hairdryer": "sac_kurutma", "Laptop": "laptop",
+                    "Fan": "vantilator", "Incandescent Light Bulb": "akkor_ampul",
+                    "Vacuum": "supurge"}
+WHITED_TO_PROJECT = {"Kettle": "rezistif", "HairDryer": "sac_kurutma", "Laptop": "laptop",
+                     "Fan": "vantilator", "LightBulb": "akkor_ampul",
+                     "VacuumCleaner": "supurge"}
+COOLL_TO_PROJECT = {"HairDryer": "sac_kurutma", "Fan": "vantilator", "Lamp": "akkor_ampul",
+                    "VacuumCleaner": "supurge"}
+COOLL_EXCLUDED_DEVICES = {"Lamp_1", "Lamp_2"}      # elektronik lambalar (D-09)
+
+
+def project_label(dataset: str, label: str, device: str | None = None) -> str | None:
+    """Veri setindeki etiketi proje sınıfına çevirir. Proje dışındaysa None."""
+    if dataset == "PLAID":
+        return PLAID_TO_PROJECT.get(label)
+    if dataset == "WHITED":
+        return WHITED_TO_PROJECT.get(label)
+    if dataset == "COOLL":
+        if device in COOLL_EXCLUDED_DEVICES:
+            return None
+        return COOLL_TO_PROJECT.get(label)
+    raise ValueError(dataset)
+
+
 def summary(records: list[Record]) -> pd.DataFrame:
     """Sınıf başına kayıt ve ev sayısı."""
     df = pd.DataFrame({"label": [r.label for r in records],

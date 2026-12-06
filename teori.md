@@ -587,6 +587,47 @@ Aynı evdeki aynı laptopun 5 kaydı birbirine neredeyse özdeştir. Rastgele b�
 
 **Kodda:** `src/loader.py` → `iter_cooll()`, `cooll_metadata()`, `read_flac_ffmpeg()`, `trim_after_off()`
 
+### 10.6 Altı sınıflı ortak tablo
+
+> **Sezgi:** Üç veri seti aynı cihazlara farklı adlar veriyor: PLAID "Heater", WHITED "Kettle" diyor. Hepsini ortak bir dile çevirip tek tabloda topluyoruz. Ama asıl önemli sayı kayıt sayısı değil, **kaç farklı cihaz** olduğu. Aynı kettle'ın 10 kaydı, model için tek bir kettle demek. Cihaz bazlı değerlendirmede bir sınıfta 2 cihaz varsa, model o sınıfı test ederken yalnızca 1 cihazdan öğrenmiş olur.
+
+**Sınıflar ve gerekçeleri:** Her sınıf fiziksel olarak farklı bir yük tipi (eylem-plani.md 4.1). Konu formundaki "5–8 ev aleti, farklı yük türleri" maddesini karşılıyor.
+
+| Sınıf | Yük tipi | PLAID | WHITED | COOLL |
+| --- | --- | --- | --- | --- |
+| rezistif | saf direnç | Heater | Kettle | — |
+| sac_kurutma | direnç + küçük fan motoru | Hairdryer | HairDryer | Hair_drayer |
+| laptop | SMPS (kondansatör girişli) | Laptop | Laptop | — |
+| vantilator | küçük motor | Fan | Fan | Fan |
+| akkor_ampul | soğuk tel, açılışta ~3 kat akım | Incandescent Light Bulb | LightBulb | Lamp_3, Lamp_4 |
+| supurge | üniversal motor | Vacuum | VacuumCleaner | Vacuum_cleaner |
+
+**Dışarıda bırakılanlar:** WHITED Heater (tek cihaz; 03 deneyiyle tutarlılık için), COOLL Lamp_1 ve Lamp_2 (elektronik lamba, D-09). Bu ikisi "tanımadım" deneyinde (D-11) bilinmeyen cihaz olarak kullanılabilir.
+
+**Sayılar** (grup = PLAID'de ev, WHITED ve COOLL'da cihaz):
+
+| Sınıf | Grup (PLAID / WHITED / COOLL) | Toplam grup | 50 Hz grup | Kayıt | Kararlı blok bulunamayan |
+| --- | --- | --- | --- | --- | --- |
+| rezistif | 7 / 9 / 0 | 16 | 9 | 124 | 0 |
+| sac_kurutma | 32 / 7 / 4 | 43 | 11 | 306 | 9 (hepsi WHITED) |
+| laptop | 34 / 2 / 0 | 36 | **1** | 192 | 85 |
+| vantilator | 23 / 6 / 2 | 31 | 8 | 215 | 0 |
+| akkor_ampul | 23 / 7 / 2 | 32 | 9 | 224 | 0 |
+| supurge | 8 / 4 / 7 | 19 | 11 | 218 | 0 |
+
+1279 kaydın hepsi ön işlemeden hatasız geçti.
+
+![Altı sınıfın öznitelik uzayı](results/05_oznitelik_uzayi.png)
+
+**İlk gözlemler:**
+- Akkor ampul açılış tepesiyle (~3) ayrılıyor, laptop yüksek THD ile (>1), süpürge yüksek açılış tepesi ve 3. harmonikle. Rezistif ile saç kurutma üst üste (D-07…D-09). Vantilatörler PF 0.5–0.99 arasında geniş bir alana yayılmış: "küçük motor" tek tip değil.
+- **50 Hz'de yalnızca 1 laptop var.** Laptop sınıfının neredeyse tamamı PLAID'den (60 Hz). 50 Hz laptop için kendi kayıtlarımız kritik.
+- **Laptopta veri setleri farklı şey kaydetmiş:** Açılış tepesinin medyanı PLAID'de 1.02, WHITED'da 2.08 (en fazla 269). WHITED kayıtları kondansatörün ilk dolma anını içeriyor, PLAID'dekiler çoğunlukla içermiyor gibi görünüyor. Açılış öznitelikleri laptop için veri setine bağlı.
+- **Rezistif yük şebekenin bozulmasını taşıyor, ama ülkeye göre değil:** Ampullerin 3. harmonik oranı (medyan) COOLL'da 0.006, PLAID'de 0.017, WHITED'da 0.023. WHITED'ın PLAID'den yüksek çıkması, farkın yalnızca "ABD şebekesi daha bozuk" diye açıklanamayacağını gösteriyor; ölçüm yeri ve zamanına göre değişiyor olabilir. Kaynağı belirsiz.
+
+**Kodda:** `src/loader.py` → `PROJECT_CLASSES_6`, `project_label()`; `scripts/05_veri_tablosu.py`
+**Çıktılar:** `results/05_oznitelikler_6sinif.csv`, `results/05_sinif_ozeti.csv`, `results/05_oznitelik_uzayi.png`, `results/05_log.txt`
+
 ---
 
 ## 11. Deney ve karar günlüğü
