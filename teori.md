@@ -634,6 +634,8 @@ Aynı evdeki aynı laptopun 5 kaydı birbirine neredeyse özdeştir. Rastgele b�
 
 Denediğimiz her şey, olumsuz sonuç verse bile buraya yazılıyor. Amaç, raporda "neden böyle yaptık" sorusuna veriyle cevap verebilmek. Her kayıtta şunlar var: **soru → yöntem → sonuç → karar**. Kod ve çıktı dosyaları belirtiliyor, böylece her sonuç yeniden üretilebilir.
 
+**D** kayıtları deneyler. **T** kayıtları ölçüm aracının kendisi ve temel çizgi (T-01): D-10'dan itibaren her deneyin sonucu T-01'deki sayılarla karşılaştırılıyor.
+
 ### D-01 · Senkron olmayan pencere ve spektral sızıntı
 
 - **Basitçe:** Şebeke 50 Hz'den biraz kayınca FFT harmonikleri yanlış ölçüyor. Pencere fonksiyonu yardımcı oluyor ama yetmiyor. Çözüm: her periyodu tam başından kesmek.
@@ -897,6 +899,66 @@ Denediğimiz her şey, olumsuz sonuç verse bile buraya yazılıyor. Amaç, rapo
 - **Dosyalar:** `src/loader.py` → `iter_cooll()`; `scripts/04_cooll_deneyi.py`; `results/04_cooll_oznitelikler.csv`, `04_cooll_siniflandirma.csv`, `04_cooll_karisiklik.png`, `04_acilis_fazi.png`, `04_acilis_fazi_cihaz.csv`, `04_acilis_fazi_ozet.csv`, `04_aktarim_cooll.csv`, `04_acilis_tepe_karsilastirma.png`, `04_log.txt`
 
 > **Sezgi: Neden akkor lambanın tepesi açılış anına bu kadar bağlı?** Soğuk tungsten telin direnci sıcakken olduğunun yaklaşık onda biri. Lamba gerilimin tepesinde (90°) açılırsa, tel daha ısınmadan tam 325 V'u görür ve akım bir anda kararlı tepenin ~13 katına fırlar. Sıfır geçişte (0°) açılırsa gerilim sıfırdan yavaş yavaş yükselir. Tel bu çeyrek periyotta (5 ms) ısınmaya başladığı için tepe ~5 katta kalır. Periyot RMS'i ise bir periyodun tamamının ortalaması. Tel birkaç periyot boyunca ısınmaya devam ettiği için ilk periyodun RMS'i, açılış hangi anda olursa olsun benzer çıkıyor (~3 kat). Tek bir örneğe bakmak "şansa" bağlı, periyodun ortalamasına bakmak değil.
+
+
+### T-01 · Ölçüm aracı (`train.py`) ve 6 sınıflı temel çizgi
+
+- **Basitçe:** Bütün deneyleri aynı cetvelle ölçmek için bir araç yazdık: hiç görmediği cihazlarla test, 10 farklı seed, ortalama ± sapma. 6 sınıfta, üç veri setinde makro F1 **0.90 ± 0.02**. Aynı model rastgele bölmeyle 0.997 diyor. En zayıf halka yine kettle: kettle kayıtlarının %36'sı saç kurutma sanılıyor.
+- **Tarih:** 6 Aralık 2026
+- **Soru:** (1) Altı sınıfta cihaz bazlı başarı nedir? (2) Bu sayı ne kadar oynuyor, iki yöntem arasındaki fark ne zaman gerçek bir fark sayılır? (3) Hangi öznitelik grubu neye katkı veriyor?
+- **Yöntem:** Bölüm 10.6'daki tablo (1279 kayıt, 96 farklı ev/cihaz). RF (300 ağaç) ve XGBoost (300 ağaç, derinlik 4), ikisi de dengeli sınıf ağırlığıyla. Dört öznitelik seti: `olceksiz` (25), `+mutlak` (I_rms, P, Q1), `+acilis` (açılış tepesi, oturma süresi, kayma), `hepsi`. Her biri için 10 seed × 5 katlı çapraz doğrulama:
+  - **Cihaz bazlı:** `StratifiedGroupKFold`, grup = veri seti/ev ya da cihaz. Aynı grubun kayıtları hiçbir katta hem eğitimde hem testte değil (kodda doğrulandı).
+  - **Rastgele:** `StratifiedKFold`, yalnızca karşılaştırma için.
+
+  Seed iki şeyi değiştiriyor: hangi cihazların teste düştüğünü ve modelin kendi rastgeleliğini. Her seed'de her kayıt tam bir kez testte. Metrik bütün test tahminlerinden hesaplanıyor.
+
+> **Sezgi: Neden 10 seed?** Tek bir F1 değeri, masanın boyunu bir kez ölçmek gibi. Burada hangi cihazların teste düştüğü şansa bağlı: zor bir kettle bir seferde testte, bir seferde eğitimde olabiliyor. 10 kez farklı karıştırıp ölçünce iki sayı çıkıyor. **Standart sapma (std):** tek bir çalıştırmanın ne kadar oynayabileceği, burada ~0.015. **Standart hata (sh = std/√10):** ortalamanın kendisinin ne kadar güvenilir olduğu, ~0.005. Durak 7'deki "10 periyodun ortalaması gürültüyü √10 kat azaltır" fikrinin aynısı, bu sefer periyotlara değil sonuçlara uygulanıyor.
+
+> **Sezgi: Makro F1.** F1, bir sınıf için "doğru yakaladıklarım" ile "yakaladım dediklerimin doğruluğu" arasındaki dengeyi tek sayıya indiriyor. Makro F1, altı sınıfın F1'inin düz ortalaması. 306 kayıtlı saç kurutma ile 124 kayıtlı kettle aynı ağırlığı alıyor. Düz doğruluk kalabalık sınıfların arkasına saklanabilir, makro F1 saklanamaz.
+
+- **Sonuç (makro F1, 10 seed, ortalama ± std):**
+
+| Öznitelik seti | RF, cihaz bazlı | XGB, cihaz bazlı | RF, rastgele | 50 Hz kayıtlarda doğruluk (RF, cihaz bazlı) |
+| --- | --- | --- | --- | --- |
+| ölçeksiz | 0.800 ± 0.013 | 0.785 ± 0.017 | 0.997 | 0.78 |
+| + mutlak | 0.819 ± 0.016 | 0.809 ± 0.023 | 0.999 | 0.80 |
+| + açılış | 0.896 ± 0.014 | 0.851 ± 0.021 | 0.997 | 0.89 |
+| hepsi | **0.900 ± 0.018** | 0.888 ± 0.018 | 0.997 | 0.88 |
+
+  ![Temel çizgi](results/06_temel_f1.png)
+
+  **Sınıf bazlı F1 (RF):**
+
+| Sınıf | ölçeksiz | + açılış | hepsi |
+| --- | --- | --- | --- |
+| rezistif | 0.56 | 0.74 | 0.69 ± 0.07 |
+| saç kurutma | 0.81 | 0.88 | 0.89 |
+| laptop | 0.91 | 0.91 | 0.96 |
+| vantilatör | 0.72 | 0.92 | 0.93 |
+| akkor ampul | 0.85 | 0.99 | 0.97 |
+| süpürge | 0.94 | 0.94 | 0.96 |
+
+  ![Karışıklık matrisi](results/06_temel_karisiklik.png)
+
+- **Yorum:**
+  1. **Rastgele bölme yine yanıltıcı:** 0.997'ye karşı 0.900. Fark D-09'daki kadar büyük değil, çünkü burada sınıflar fiziksel olarak farklı. Ama 0.997'nin ölçtüğü şey "bu cihazı daha önce gördüm mü", tanıma değil.
+  2. **Açılış öznitelikleri büyük katkı veriyor (+0.10), ve fiziksel olarak anlamlı yerlerden:** vantilatör 0.72 → 0.92 (motor yavaş kalkıyor), akkor ampul 0.85 → 0.99 (soğuk tel tepesi), rezistif 0.56 → 0.74. D-09'daki uyarı geçerliliğini koruyor: kettle/saç kurutma ayrımında açılışa güvenilmiyor. Ama ampul ve motorlarda açılış, cihazın fiziğinden gelen sağlam bir iz.
+  3. **Rezistif en zayıf sınıf (F1 0.69 ± 0.07, sapması da en büyük).** Kettle'ların %36'sı saç kurutma sanılıyor, tersi %7. Asimetri kayıt sayısından geliyor (124'e karşı 306): dengeli ağırlığa rağmen belirsiz durumda model kalabalık sınıfa kayıyor. Rezistif sınıfın yalnızca 16 grubu var, hangisinin teste düştüğü sonucu çok oynatıyor.
+  4. **Hangi fark gerçek?** Kaba kural: iki sonucun farkı, standart hatalarının birleşiminin (√(sh₁² + sh₂²)) 2 katından büyükse gerçek sayılır. Burada bu eşik ~0.015.
+     - ölçeksiz → + açılış: +0.096. Eşiğin ~6 katı, **gerçek**.
+     - + açılış → hepsi: +0.004. **Fark yok.**
+     - RF ile XGB (hepsi): 0.012. Eşiğin altında, **ayırt edilemiyor**.
+  5. **Mutlak öznitelikler bu karışık veride az katkı veriyor (+0.02).** I_rms ve P, 120 V (PLAID) ile 230 V (WHITED, COOLL) arasında aynı cihaz için farklı. Kendi 230 V verimizde daha anlamlı olmalarını bekliyoruz. 50 Hz kayıtlardaki doğruluk sütunu bu yüzden ayrıca tutuluyor.
+- **Karar:**
+  - **Ölçüm standardı:** cihaz bazlı, 10 seed, makro F1 ortalama ± std. Rastgele bölme yalnızca karşılaştırma satırı olarak raporlanacak.
+  - **Varsayılan model RF.** XGB'den kötü değil ve daha basit. XGB karşılaştırma olarak raporlanmaya devam edecek.
+  - **Temel çizgi:** RF, hepsi, **0.900 ± 0.018** (sh 0.006). Sonraki deneylerde bir iyileşme, en az ~0.015 fark ederse gerçek sayılacak.
+  - **Sıradaki iş D-10 (rezistif artık):** En zayıf sınıf tam olarak onun hedeflediği yer.
+- **Kısıtlar:**
+  - 10 seed, ölçüm aracının oynamasını söylüyor. Bu 96 cihazın dünyadaki bütün kettle'ları ne kadar temsil ettiğini söylemiyor. Onu ancak yeni cihazlar (kendi kayıtlarımız) gösterir.
+  - 50 Hz'de yalnızca 1 laptop var (10.6). Laptop sonuçları neredeyse tamamen 60 Hz verisinden.
+  - Hiperparametreler ayarlanmadı (300 ağaç, varsayılanlar). Ayar yapılırsa iç içe çapraz doğrulama gerekir, yoksa test verisi ayara sızar.
+- **Dosyalar:** `src/train.py` (`evaluate()`, `summarize()`, `python -m src.train`); `results/06_temel_ozet.csv`, `06_temel_seed.csv`, `06_temel_f1.png`, `06_temel_karisiklik.png`, `06_log.txt`
 
 ---
 

@@ -38,8 +38,8 @@
 | G | Laptopta kararlı blok (93/172): sınıfa göre eşik ya da başka ölçüt | Ön işlemenin zayıf noktası | Gürbüz istatistik, değişkenlik katsayısı | teori 7.1 | zaman kalırsa / bahar |
 
 **A'nın ilerleyişi:**
-- [x] Adım 1 (6 Aralık): 6 sınıflı öznitelik tablosu (`scripts/05_veri_tablosu.py`, teori.md 10.6). 1279 kayıt, 177 grup. 50 Hz'de yalnızca 1 laptop var.
-- [ ] Adım 2: `train.py`: cihaz bazlı bölme, 10 seed, ortalama ± std, RF ve XGBoost, karışıklık matrisi.
+- [x] Adım 1 (6 Aralık): 6 sınıflı öznitelik tablosu (`scripts/05_veri_tablosu.py`, teori.md 10.6). 1279 kayıt, 96 farklı ev/cihaz. 50 Hz'de yalnızca 1 laptop var.
+- [x] Adım 2 (6 Aralık): `src/train.py` ve temel çizgi (teori.md T-01). Cihaz bazlı makro F1: RF/hepsi **0.900 ± 0.018** (rastgele bölme 0.997). En zayıf sınıf rezistif (F1 0.69): kettle'ların %36'sı saç kurutma sanılıyor. Bundan sonra bir iyileşme ≥ ~0.015 ise gerçek sayılır.
 
 Sıra: A önce, çünkü B, C, D, E'nin sonucunu ölçen araç o. 21–27 Aralık donanım haftası (Hafta 4): teori ilk kez gerçek veriyle sınanıyor.
 
@@ -222,4 +222,4 @@ Hafta 3'teki simülatörlü canlı demo ve veri setleri üzerindeki sonuçlar su
 | 6 Ara 2026 | Siparişteki değişiklikler belgelere işlendi: diyot BAT85 yerine 1N5819 ve yalnız akım kanalında, gerilim kanalında diyot yok. 20 kΩ = 2 × 10 kΩ seri. Cat6 yerine hazır jumper seti, plaket 12 × 12. |
 | 6 Ara 2026 | Klasör düzenlendi: kökte `resmi/`, `sunum/`, `kaynaklar/`, `donanim/`, `tubitak/` alt klasörleri; eski sürümler `_arsiv/`'e; kullanılmayan `WhiteD.zip` (2 GB) `_arsiv/disari_tasinacak/`'ta. `sinyal işleme` git ile sürüm kontrolüne alındı (`data/` hariç). Makale listesi resimden metne çevrildi (Bölüm 1, Kaynaklar). |
 | 6 Ara 2026 | `iz_surme.ipynb` Durak 7 tamam (tahmin + Kontrol). Sıradaki iş A: `train.py`. |
-| 6 Ara 2026 | A adım 1: 6 sınıflı tablo (rezistif, saç kurutma, laptop, vantilatör, akkor ampul, süpürge), 1279 kayıt / 177 grup, teori.md 10.6. |
+| 6 Ara 2026 | A tamam: 6 sınıflı tablo (teori.md 10.6) ve `train.py` ile temel çizgi (T-01): cihaz bazlı makro F1 0.900 ± 0.018. Sıradaki iş I ve B (D-10). |

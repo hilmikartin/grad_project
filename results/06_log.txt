@@ -1,0 +1,45 @@
+1279 kayıt, 96 grup, 6 sınıf
+  cihaz    RF  olceksiz         makro F1 0.800 ± 0.013   (32 s)
+  cihaz    RF  olceksiz+mutlak  makro F1 0.819 ± 0.016   (60 s)
+  cihaz    RF  olceksiz+acilis  makro F1 0.896 ± 0.014   (90 s)
+  cihaz    RF  hepsi            makro F1 0.900 ± 0.018   (121 s)
+  cihaz    XGB olceksiz         makro F1 0.785 ± 0.017   (139 s)
+  cihaz    XGB olceksiz+mutlak  makro F1 0.809 ± 0.023   (161 s)
+  cihaz    XGB olceksiz+acilis  makro F1 0.851 ± 0.021   (183 s)
+  cihaz    XGB hepsi            makro F1 0.888 ± 0.018   (202 s)
+  rastgele RF  olceksiz         makro F1 0.997 ± 0.002   (232 s)
+  rastgele RF  olceksiz+mutlak  makro F1 0.999 ± 0.001   (263 s)
+  rastgele RF  olceksiz+acilis  makro F1 0.997 ± 0.001   (295 s)
+  rastgele RF  hepsi            makro F1 0.997 ± 0.001   (327 s)
+  rastgele XGB olceksiz         makro F1 0.997 ± 0.002   (351 s)
+  rastgele XGB olceksiz+mutlak  makro F1 0.999 ± 0.001   (375 s)
+  rastgele XGB olceksiz+acilis  makro F1 0.993 ± 0.002   (397 s)
+  rastgele XGB hepsi            makro F1 0.995 ± 0.001   (420 s)
+
+Özet (makro F1, ortalama ± std; sh = standart hata = std/√10):
+   bolme model       oznitelik  makro_f1_ort  makro_f1_std  makro_f1_sh  dogruluk_ort  dogruluk_50hz_ort
+   cihaz    RF        olceksiz         0.800         0.013        0.004         0.819              0.784
+   cihaz    RF olceksiz+mutlak         0.819         0.016        0.005         0.841              0.801
+   cihaz    RF olceksiz+acilis         0.896         0.014        0.005         0.908              0.888
+   cihaz    RF           hepsi         0.900         0.018        0.006         0.915              0.884
+   cihaz   XGB        olceksiz         0.785         0.017        0.005         0.808              0.772
+   cihaz   XGB olceksiz+mutlak         0.809         0.023        0.007         0.831              0.796
+   cihaz   XGB olceksiz+acilis         0.851         0.021        0.007         0.863              0.821
+   cihaz   XGB           hepsi         0.888         0.018        0.006         0.902              0.882
+rastgele    RF        olceksiz         0.997         0.002        0.001         0.997              0.998
+rastgele    RF olceksiz+mutlak         0.999         0.001        0.000         0.999              0.999
+rastgele    RF olceksiz+acilis         0.997         0.001        0.000         0.997              1.000
+rastgele    RF           hepsi         0.997         0.001        0.000         0.997              1.000
+rastgele   XGB        olceksiz         0.997         0.002        0.001         0.997              0.999
+rastgele   XGB olceksiz+mutlak         0.999         0.001        0.000         0.999              0.999
+rastgele   XGB olceksiz+acilis         0.993         0.002        0.001         0.994              0.997
+rastgele   XGB           hepsi         0.995         0.001        0.000         0.995              0.997
+
+En iyi cihaz bazlı: RF / hepsi. Sınıf bazlı F1:
+              mean    std
+rezistif     0.693  0.071
+sac_kurutma  0.889  0.018
+laptop       0.960  0.004
+vantilator   0.928  0.018
+akkor_ampul  0.969  0.012
+supurge      0.958  0.014
