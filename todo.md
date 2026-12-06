@@ -54,7 +54,7 @@
 - Yan bulgu: PLAID ve WHITED'da ~4° ölçüm faz hatası (COOLL 0°). H'ye girdi.
 
 **D-10'dan çıkan görevler:**
-- [ ] H'ye ekle: kettle ile **harmonik başına** faz kalibrasyonu; hedef kettle `artik_faz` = 0° ± 0.3°.
+- [x] H'ye ekle: kettle ile **harmonik başına** faz kalibrasyonu; hedef kettle `artik_faz` = 0° ± 0.3°. → D-14: sanal kartlarda ±0.004°.
 - [ ] Fikir (sınanmadı): açık veride veri seti başına faz düzeltmesi (PLAID ve WHITED'a +4°). Öznitelikleri kalibre edilmiş donanıma benzetir, veri seti izini siler. T-01'e karşı ölç.
 - [x] Hiyerarşik çıktı: "rezistif ısıtıcı → muhtemelen kettle %x". E ile birlikte yazıldı (D-11, `heater_p` = 0.67).
 
@@ -81,7 +81,12 @@
 
 **Durak 8 (donanıma hazırlık) başladı, 6 Aralık:**
 - [x] C: kart benzetimi (`src/hardware.py`, teori.md D-13). Açık veri karttan geçince F1 aynı (0.886 → 0.894). Varsayılan gürültüyle ≥ 100 mA kayıpsız, 20 mA'de −3 puan; gerçek gürültü 2–5 LSB ise sınır ~100 mA.
-- [ ] H: kalibrasyon yazılımı (Vbias ofseti, ×1/×8 kazanç oranı, harmonik başına faz; kettle ile). Sentetik "kalibre edilmemiş kart" üzerinde sına.
+- [x] H: kalibrasyon yazılımı (`src/calibration.py`, teori.md D-14). 30 sanal kusurlu kartta P hatası %7.6 → %0.6 (medyan), %95'i %1.6; kettle eşdeğer fazı her kartta ±0.004° (hedef ±0.3°). Düzeltme gerilime uygulanıyor.
+
+**D-14'ten çıkan görevler:**
+- [ ] Firmware: kalibrasyon modu (iki akım kanalı birlikte, birkaç saniye) ve kalibrasyon değerlerinin PC'de bir dosyada saklanması.
+- [ ] Wattmetrenin (GeSi PM-145) doğruluğunu kılavuzundan oku; D-14'te ±%1 varsayıldı.
+- [ ] Kart gelince bölüm laboratuvarında sinyal jeneratörüyle birkaç frekansta (50, 250, 750 Hz) kanallar arası fazı doğrudan ölç; a/h + b + c·h modelini sına.
 - [ ] D: V-I öznitelikleri.
 
 **D-13'ten çıkan görevler:**
@@ -221,7 +226,7 @@ Aşağıdaki haftalık liste (Bölüm 3) ayrıntı ve geçmiş için duruyor. Ç
 ### Hafta 4 · 21 – 27 Aralık · Donanım entegrasyonu *(donanım gelmiş olmalı)*
 - [ ] ZMPT modülü kontrolü: kartın üzerindeki op-amp'i kontrol et (LM358 mi?). 5 V ile besle, 10k/20k bölücü sonrası çıkışın 0–3.3 V'ta kaldığını osiloskopla doğrula. Kazanç potunu ayarla ve sonra sabitle (teori.md Bölüm 2.7).
 - [ ] Filtre parçaları: akım kanalı 910 Ω + 68 nF, gerilim kanalı 10k/20k + 10 nF. %1 direnç, film kondansatör, akım girişine 2 × 1N5819 Schottky diyot (gerilim kanalında diyot yok, teori.md 2.7). 20 kΩ = 2 × 10 kΩ seri. Kesin değerler belli olunca `config.AAF_CUTOFF_HZ`'yi güncelle.
-- [ ] Kalibrasyon: ADC ofseti, akım/gerilim kazancı, ×1/×8 kanal geçişi, V-I faz farkı (kettle ile)
+- [ ] Kalibrasyon: ADC ofseti, akım/gerilim kazancı, ×1/×8 kanal geçişi, V-I faz farkı (kettle ile). Yazılım hazır: `src/calibration.py` (D-14), üç kayıt: sıfır yük, lamba, kettle + wattmetre.
 - [ ] RMS ve güç ölçümünü ticari bir priz tipi enerji ölçerle karşılaştır
 - [ ] Laptop adaptörünü 12.8 ve 51.2 kHz'de kaydet, D-05 karşılaştırmasını gerçek veriyle tekrarla. Fark anlamlıysa aşırı örneklemeye geç.
 - [ ] Kendi veri toplama: her cihaz ve her mod için en az 20 açma-kapama kaydı. Saç kurutma makinesinin her kademesini ayrı kaydet. Açılış anları periyodun farklı noktalarına yayılsın (D-09).
@@ -274,3 +279,4 @@ Hafta 3'teki simülatörlü canlı demo ve veri setleri üzerindeki sonuçlar su
 | 6 Ara 2026 | Durak 6 tamam (D-11): "tanımadım" kapısı yabancıların ~%40'ını yakalıyor (≤ 5 puan kayıpla), hiyerarşik çıktı yanlış ismi %14.6'dan %5'e indiriyor. Ana bulgu: öznitelikler yük fiziğini tanımlıyor; demo çıktısı "yük tipi · muhtemelen cihaz" olacak. Demo paketi `OpenSetClassifier`. Sıradaki durak 7: F (CUSUM olay tespiti). |
 | 6 Ara 2026 | Durak 7 tamam (D-12): olay tespiti. Proje sınıflarında takma anı %99, aynı periyotta; oturma çoğunlukla < 1 s. CUSUM basit eşikten iyi çıkmadı (olaylar çok büyük); demo basit eşikle. Sıradaki durak 8: donanıma hazırlık (C kuantalama, H kalibrasyon, D V-I). Canlı hat (uçtan uca) görevi eklendi. |
 | 6 Ara 2026 | Durak 8'in ilk işi (C) tamam (D-13): kartımızın benzetimi. Kart darboğaz değil (F1 aynı); ölçülebilir alt sınır gürültüye bağlı, varsayılanla ~50–100 mA. Sıradaki: H (kalibrasyon). |
+| 6 Ara 2026 | H tamam (D-14): kalibrasyon yazılımı, sanal kusurlu kartlarda P hatası %0.6 (medyan), "≤ %3" tutuyor; sınır wattmetre. Düzeltme gerilime uygulanmalı (ilk deneme yanlıştı). Durak 8'de kalan: D (V-I öznitelikleri). |

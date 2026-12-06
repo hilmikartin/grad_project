@@ -626,6 +626,40 @@ Canlı akışta "cihaz şimdi takıldı / çıkarıldı / kademesi değişti" di
 
 **Çıktılar:** `10_seviye.csv`, `10_gurultu.csv`, `10_seviye.png`, `10_kanal.csv`, `10_kart_ozet.csv`, `10_oznitelikler_kart.csv` (önbellek), `10_log.txt`.
 
+## 13h. `src/calibration.py` — kalibrasyon (D-14)
+
+**`Calibration`**: kartın "kimlik kartı". Üç kanal merkezi (`i1_center`, `i8_center`, `v_center`, volt), iki ölçek (`k_i`, `k_v`), ×8'in gerçek kazancı (`gain8`) ve faz modeli (`phase` = (a, b, c), e(h) = a/h + b + c·h derece). `Calibration.nominal(board)` kalibrasyonsuz hali verir (tasarım değerleri).
+
+**Ölçüm sırasında** (her kayıtta):
+- `convert(c1, c8, cv, board, cal)`: ham kodlardan volt ve amper. Merkezler çıkarılır, ×8 `gain8`'e bölünür, periyot başına kanal seçilir (kart benzetimindeki kural), ölçekler uygulanır.
+- `correct_phase(v_cycle, cal)`: 10 periyot ortalamasından sonra **gerilimin** 1–15. harmonikleri +e(h) döndürülür. Neden gerilim: D-14 üçüncü Sezgi kutusu.
+
+**Kalibrasyon sırasında** (kart gelince bir kez):
+1. `step_offsets(c1, c8, cv, …)`: sıfır yük kaydı. Kodların ortalaması → merkezler. Gerilimde tam periyot sayısı üzerinden ortalama alınır (yarım periyot kalırsa ortalama sıfır çıkmaz).
+2. `step_gain8(c1, c8, …)`: lamba kaydı, iki kanal birlikte. ×8 kanalın (kazançla bölünmemiş) değerinin ×1'e oranı, tek parametreli en küçük kareler: Σxy / Σx² (D-10'daki ĝ'nin aynısı).
+3. `step_kettle(v_cycle, i_cycle, ref_vrms, ref_irms, cal)`: kettle'ın temsilci periyodu ve wattmetrenin okumaları. Ölçekler = referans / ölçülen. Faz: gerilimde temelin %0.3'ünden büyük harmoniklerde ∠I_h − ∠V_h. Ağırlık (V_h/V_1)². 3 ya da daha fazla nokta varsa a/h + b + c·h uydurulur, yoksa yalnız b. İkinci dönen değer ölçülen noktalar (grafik için).
+
+**`Board`'a eklenenler (`src/hardware.py`):** kusur alanları (`i1_offset_lsb`, `i8_offset_lsb`, `v_offset_lsb`, `sens_err`, `v_scale_err`, `resp_i`, `resp_v`) ve `codes(v, i, fs)`. Kusurlu kartın üç kanalının ham kodlarını verir. Frekans yanıtı sapmaları FFT ile uygulanıyor (`_apply_resp`; yanıt dizisi önbellekte tutuluyor, yoksa yavaş).
+
+---
+
+## 13i. `scripts/11_kalibrasyon.py` — D-14
+
+**Soru:** Kusurlu bir kart üç kayıtla ne kadar iyi kalibre edilir? Güç hatası ≤ %3 olur mu?
+
+**Çalıştırma:** `python scripts/11_kalibrasyon.py` (~10 dk). Önbellek yok.
+
+**Adımlar:**
+1. `make_board(rng, k)`: `KUSURLAR` aralıklarından rastgele kusurlu kart ve harmonik başına gerçek faz hatası (değerlendirme için).
+2. `calibrate(board, v_ref, rng)`: üç kalibrasyon kaydını sanal olarak üretir. Gerilim gerçek bir COOLL dalgası; kettle akımı = gerilim / 30 Ω, lamba = gerilim / 575 Ω; wattmetre okumalarına ±%1 hata eklenir. Sonra `calibration` adımları çağrılır.
+3. `measure(board, cal, v, i)`: bir periyodu 10 kez tekrarlar, karttan geçirir, çevirir, ortalar, gerilimin fazını düzeltir.
+4. Her kart için 300 rastgele cihaz periyodu, kalibrasyonsuz ve kalibrasyonlu → `errors()`: I_rms, P (%), PF, temel faz, THD, h3/h7 faz hataları.
+5. Kettle hedefi: kalibrasyonda kullanılmayan bir WHITED gerilimi ve 45 Ω ile `artik_faz`.
+6. Sınıflandırma: 6 kart, 1279 periyodun hepsi; temiz veriyle eğitilmiş RF, karttan geçmişle test (faz öznitelikleri ile ve onlarsız).
+7. Grafikler: `11_hatalar.png` (kutu grafikleri), `11_faz_ornek.png` (bir kartta gerçek faz hatası, model ve kettle'ın ölçtüğü noktalar).
+
+**Çıktılar:** `11_kartlar.csv` (kart başına kusurlar ve kestirimler), `11_hatalar.csv`, `11_ozet.csv`, `11_siniflandirma.csv`, `11_hatalar.png`, `11_faz_ornek.png`, `11_log.txt`.
+
 ---
 
 ## 14. Çalıştırma sırası ve bağımlılıklar
@@ -644,6 +678,7 @@ python scripts/07_rezistif_artik.py                               # 05'ten sonra
 python scripts/08_tanimadim.py                                    # 05'ten sonra; D-11 (tanımadım + hiyerarşik çıktı)
 python scripts/09_olay_tespiti.py                                 # bağımsız (ham veriyi kendisi okur); D-12 olay tespiti
 python scripts/10_donanim_benzetimi.py                            # 05'ten sonra; D-13 kart benzetimi
+python scripts/11_kalibrasyon.py                                  # 05'ten sonra; D-14 kalibrasyon (sanal kusurlu kartlar)
 ```
 
 Komutlar `sinyal işleme` klasörünün içinden çalıştırılmalı. Scriptler `src`'yi bulmak için kendi konumlarından bir üst klasörü Python yoluna ekliyor.
@@ -676,6 +711,7 @@ Komutlar `sinyal işleme` klasörünün içinden çalıştırılmalı. Scriptler
 | 08 | | PLAID + WHITED + COOLL (05'in `jobs`/`process_one`'ı ile) | ✓ | ✓ (+ `train`, `openset`) |
 | 09 | | PLAID + WHITED + COOLL (ham) | | (yalnız `events`) |
 | 10 | | 05 üzerinden | ✓ | ✓ (+ `hardware`, `train`) |
+| 11 | | | | ✓ (+ `hardware`, `calibration`, `train`) |
 
 ---
 
@@ -720,3 +756,7 @@ Komutlar `sinyal işleme` klasörünün içinden çalıştırılmalı. Scriptler
 | Kuantalama | Sürekli bir değeri en yakın basamağa yuvarlamak. Hatası en fazla ±½ LSB, rms'i 1/√12 ≈ 0.29 LSB |
 | ENOB | Etkin bit sayısı: gürültü ve bozulma hesaba katılınca ADC'nin "gerçekte" kaç bitlik olduğu |
 | PGA | Programlanabilir kazançlı yükselteç; bizde STM32'nin dahili OPAMP'ı, ×8 |
+| Kalibrasyon | Kartın kusurlarını (ofset, ölçek, kazanç, faz) bilinen bir referansla ölçüp yazılımda geri almak |
+| Ofset | Sinyal sıfırken ADC'nin gösterdiği değerin tasarımdaki merkezden sapması |
+| Faz öncülüğü | Trafonun çıkışının girişten biraz önce gelmesi; mıknatıslanma akımından, düşük frekansta büyük |
+| Referans cihaz | Kalibrasyonda "doğru" kabul edilen ölçüm (bizde priz tipi wattmetre). Kalibrasyon ondan daha doğru olamaz |

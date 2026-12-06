@@ -41,6 +41,15 @@ class Board:
     extra_noise_lsb: float = 0.0       # ek gürültü (parazit, Vbias dalgalanması): duyarlılık analizi için
     margin: float = 0.95               # ×8 kanalı aralığın bu kadarını aşarsa ×1'e geç
     gain_err: float = 0.0              # ×8 kazancının gerçek değeri (1 + gain_err)·8; kalibrasyon yoksa ≠ 0
+    # --- Kalibrasyonsuz kartın kusurları (D-14). Yazılım bunları bilmez; hepsi 0 = ideal kart.
+    i1_offset_lsb: float = 0.0         # ×1 kanalın gerçek merkezi, nominal Vbias'tan sapma
+    i8_offset_lsb: float = 0.0         # ×8 kanalın merkez sapması (OPAMP ofseti ×8 dahil)
+    v_offset_lsb: float = 0.0          # gerilim kanalı merkez sapması
+    sens_err: float = 0.0              # akım trafosu hassasiyetinin bağıl hatası
+    v_scale_err: float = 0.0           # ZMPT + pot ölçeğinin bağıl hatası
+    resp_i: object = None              # f [Hz] → karmaşık kazanç; akım zincirinin nominalden sapması
+    resp_v: object = None              # aynısı gerilim zinciri için
+    f_grid: float = config.F_GRID
     seed: int = 0
     rng: np.random.Generator = field(init=False, repr=False)
 
@@ -98,6 +107,32 @@ class Board:
     def measure_voltage(self, v: np.ndarray) -> np.ndarray:
         c = self._adc(self.v_center + v * self.v_scale)
         return (c * self.lsb - self.v_center) / self.v_scale
+
+    # --- kusurlu kart: ham kodlar (D-14) ------------------------------------
+    def _apply_resp(self, x: np.ndarray, resp, fs: float) -> np.ndarray:
+        """Frekans yanıtı sapmasını uygula (kayıt periyodik varsayılıyor: tam periyot sayısı)."""
+        if resp is None:
+            return x
+        key = (id(resp), len(x), fs)
+        cache = self.__dict__.setdefault("_resp_cache", {})
+        if key not in cache:
+            f = np.fft.rfftfreq(len(x), 1 / fs)
+            cache[key] = np.array([resp(fk) if fk > 0 else 1.0 for fk in f])
+        return np.fft.irfft(np.fft.rfft(x) * cache[key], n=len(x))
+
+    def codes(self, v: np.ndarray, i: np.ndarray, fs: float):
+        """
+        Kusurlu kartın üç kanalının ham ADC kodları: (×1, ×8, gerilim).
+        Kusurlar: frekans yanıtı sapmaları, ölçek hataları, merkez (ofset) sapmaları, ×8 kazanç hatası.
+        Yazılım bu kodları nominal sabitlerle ya da bir Calibration ile ampere/volta çevirir.
+        """
+        i = self._apply_resp(i, self.resp_i, fs) * (1 + self.sens_err)
+        v = self._apply_resp(v, self.resp_v, fs) * (1 + self.v_scale_err)
+        s = self.sens_per_turn * self.turns
+        c1 = self._adc(self.vbias + self.i1_offset_lsb * self.lsb + i * s)
+        c8 = self._adc(self.vbias + self.i8_offset_lsb * self.lsb + i * s * self.gain_hi * (1 + self.gain_err))
+        cv = self._adc(self.v_center + self.v_offset_lsb * self.lsb + v * self.v_scale)
+        return c1, c8, cv
 
     # --- uçtan uca: açık veri kaydı → bizim kartın göreceği kayıt ------------
     def record(self, v: np.ndarray, i: np.ndarray, fs: float, f_grid: float):

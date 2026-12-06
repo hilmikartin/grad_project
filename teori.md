@@ -1284,6 +1284,87 @@ Denediğimiz her şey, olumsuz sonuç verse bile buraya yazılıyor. Amaç, rapo
 
 ---
 
+### D-14 · Kalibrasyon yazılımı, kart gelmeden
+
+- **Basitçe:** Gerçek kartın her parçası biraz "yanlış". Ofsetler kayık, akım trafosunun hassasiyeti ±%3, ZMPT'nin potu elle ayarlanıyor (±%20), ×8 kazancı tam 8 değil. En önemlisi: iki kanal sinyali biraz farklı geciktiriyor, üstelik her harmonikte farklı miktarda. Bunları üç basit kayıtla ölçüp düzelten bir yazılım yazdık:
+  1. Prize hiçbir şey takılı değilken bir kayıt.
+  2. Bir lamba.
+  3. Yanında priz tipi wattmetre ile bir kettle.
+
+  Kart gelmeden sınamak için 30 tane rastgele kusurlu **sanal kart** ürettik. Kalibrasyondan sonra gerçek güç hatası **%7.6'dan %0.6'ya** (medyan) iniyor; %95'i **%1.6** içinde, ki bu da çoğunlukla wattmetrenin kendi hatası. "≤ %3" hedefi tutuyor. Kettle'ın eşdeğer fazı her kartta 0° ± 0.004°: D-10'daki ±0.3° hedefinin çok içinde. Bir de ders çıktı: kalibrasyon düzeltmesini akıma değil, **gerilime** uygulamak gerekiyor; ilk denemede tersini yaptık ve akımın öznitelikleri bozuldu.
+- **Tarih:** 6 Aralık 2026
+- **Soru:** (1) Elimizdeki araçlarla (wattmetre, kettle, lamba) kart ne kadar iyi kalibre edilebilir? (2) Konu formundaki "güç ölçümünde ≤ %3 hata" sözü tutulabilir mi? (3) D-10'da bulunan "harmonik başına faz düzeltmesi gerekli" fikri işe yarıyor mu? (4) Kalibrasyonun düzeltemediği bir şey kalıyor mu?
+
+> **Sezgi: Kettle neden mükemmel bir kalibrasyon yükü?** Kettle saf direnç: akımı, gerilimin birebir küçültülmüş kopyası (i = v/R). Şebeke geriliminde küçük harmonikler var (bizim örnekte 3.: %0.5, 5.: %1.6, 7.: %2.1). Kettle'ın akımında da aynı harmonikler, **aynı fazda** olmalı. Kartımız 7. harmoniği akım kanalında gerilim kanalından 1.2° farklı gösteriyorsa, bu 1.2° kettle'dan değil karttan geliyor. Yani şebekenin kendi küçük bozukluğunu bir "test sinyali" gibi kullanıyoruz. Bedava bir sinyal jeneratörü.
+
+> **Sezgi: Neden a/h + b + c·h?** Faz hatasının üç fiziksel kaynağı var ve her biri frekansla farklı değişiyor. (1) **Trafolar** (akım trafosu, ZMPT), mıknatıslanma akımı yüzünden düşük frekansta faz öne kaçırır. Bu etki frekans arttıkça azalır: **a/h**. (2) **RC filtreler ve op-amp**, yüksek frekansta gecikme gibi davranır. Bu etki frekansla artar: **c·h**. (3) Bir de sabit kısım: **b**. Kettle bize yalnızca birkaç harmonikte (1, 3, 5, 7, 9, 11) ölçüm veriyor. Üç parametreli fizik modeli aradaki ve üstteki harmonikleri dolduruyor. D-10'daki "tek bir zaman gecikmesi (yalnız c·h) yetmiyor" bulgusu bu modelin gerekçesi.
+
+> **Sezgi: Düzeltmeyi neden gerilime uyguluyoruz?** Kettle bize yalnızca iki kanalın **farkını** söylüyor: "akım, gerilime göre 7. harmonikte 1.2° önde". Bu farkı akımı geri çevirerek de, gerilimi ileri çevirerek de kapatabilirsin. P, PF gibi büyüklükler için ikisi aynı. Ama akımın kendi harmonik faz öznitelikleri (h3_faz, h7_faz) yalnızca akıma bakıyor. Akımı çevirirsen, ona gerilim zincirinin (ZMPT'nin, daha büyük) kusurunu eklemiş olursun. Gerilimi çevirmek akımı olduğu gibi bırakıyor. İki saatin farkını düzeltirken, sınavda kullanacağın saati değil, duvardakini ayarlamak gibi.
+
+- **Yöntem:**
+  - **Kusurlu kart** (`Board`'a eklenen kusurlar). Aralıklar varsayım; gerekçeleri `scripts/11_kalibrasyon.py` → `KUSURLAR`:
+    - Ofsetler: ×1 ±40, ×8 ±30, gerilim ±40 LSB.
+    - Ölçekler: akım trafosu ±%3, ZMPT ±%20.
+    - ×8 kazanç hatası ±%1.5.
+    - Faz:
+      - Akım trafosunun 50 Hz'de 0.3–2°, ZMPT'nin 0.5–5° faz öncülüğü (∝ 1/f).
+      - ZMPT modülündeki op-amp'ın kutbu 5–20 kHz.
+      - İki RC filtrenin kesimi ±%5.
+  - **Kalibrasyon** (`src/calibration.py`):
+    1. **Sıfır yük, 1 s:** kodların ortalaması → üç kanalın gerçek merkezi.
+    2. **Lamba (~0.4 A, ×8 aralığında):** iki akım kanalı birlikte gönderiliyor. Bunun için firmware'de bir "kalibrasyon modu" gerekiyor. ×8 kanalın ×1'e en küçük kareler oranı → gerçek ×8 kazancı.
+    3. **Kettle + wattmetre:** wattmetrenin V ve I okuması / bizim ölçtüğümüz → iki ölçek (wattmetre hatası ±%1 varsayıldı). Gerilimde temelin en az %0.3'ü olan harmoniklerde e(h) = ∠I_h − ∠V_h ölçülüyor ve e(h) = a/h + b + c·h ağırlıklı en küçük karelerle uyduruluyor.
+    4. **Uygulama:** her ölçümde ofset → ölçek → kanal seçimi (gerçek ×8 kazancıyla) → 10 periyot ortalaması → gerilimin 1–15. harmonikleri +e(h) kadar döndürülüyor.
+  - **Test:** 30 kart × 300 rastgele cihaz periyodu (05'in temsilci periyotları, 6 sınıf). Her biri kalibrasyonsuz (tasarım değerleriyle) ve kalibrasyonlu ölçülüp gerçek değerle karşılaştırıldı.
+    - Kettle hedefi: kalibrasyonda kullanılmayan başka bir gerilim dalgası ve başka bir dirençle.
+    - Sınıflandırma: 6 kusurlu kart; temiz veriyle eğitilmiş RF, kartın ölçtüğüyle test edildi.
+
+- **Sonuç 1 · Hatalar** (30 kart × 300 periyot; mutlak hata, medyan / %95):
+
+| | Kalibrasyonsuz | Kalibrasyonlu |
+| --- | --- | --- |
+| Gerçek güç P | %7.6 / %19 | **%0.6 / %1.6** |
+| I_rms | %1.8 / %3.3 | %0.4 / %1.0 |
+| PF | 0.004 / 0.022 | < 0.0001 / 0.0003 |
+| Temel faz (V–I) | 1.73° / 3.2° | 0.002° / 0.013° |
+| 7. harmonik faz (cos) | 0.068 / 0.18 | 0.068 / 0.18 (**değişmiyor**) |
+
+  ![Hatalar](results/11_hatalar.png)
+
+  - P hatası > %3 olan periyot: kalibrasyonsuz %71, kalibrasyonlu %1.3. Kalan hatanın büyüğü wattmetrenin ±%1'lik hatası: V ve I'nın hatası P'de toplanıyor.
+  - Saç kurutmada %95 dilimi %2.9. Düşük kademede güçlü çift harmonikler (2., 4.) var; kettle bu harmoniklerde ölçüm vermiyor, faz modeli onları ara değerle tahmin ediyor.
+  - ×8 kazancı %0.02 doğrulukla kestiriliyor. Temel faz hatası 0.001° doğrulukla.
+  - 1–15. harmoniklerde faz modelinin en büyük hatası medyan 0.33°, en kötü kartta 0.97°. Ölçülmeyen harmoniklerde, özellikle 2. ve 4.'de.
+  - **Kettle'ın eşdeğer fazı** (başka gerilim, başka direnç): kalibrasyonsuz medyan 1.7°, kalibrasyonlu 0.001°, en kötü 0.004°. 30 kartın hepsi ±0.3° hedefinin içinde.
+
+  ![Faz kalibrasyonu](results/11_faz_ornek.png)
+
+- **Sonuç 2 · İlk deneme yanlıştı.** Düzeltme önce **akıma** uygulandı (3 kartlık ön deneme): P ve PF yine düzeldi, ama 7. harmonik faz özniteliğinin hatası medyan 0.044'ten **0.079'a çıktı**. Gerilime uygulanınca 0.043'te kaldı (ikinci Sezgi kutusu).
+
+- **Sonuç 3 · Sınıflandırma** (temiz veriyle eğitilmiş RF, 6 kusurlu kart; temiz veride 0.900):
+
+| | Kalibrasyonsuz | Kalibrasyonlu |
+| --- | --- | --- |
+| ölçeksiz + açılış | 0.878 (en kötü kart 0.849) | **0.890** (en kötü 0.883) |
+| aynısı, harmonik faz öznitelikleri olmadan | 0.870 (0.843) | 0.877 (0.866) |
+
+- **Yorum:**
+  1. **"≤ %3" sözü tutuluyor ve darboğaz wattmetre.** Kalibrasyonsuz bir kart (yalnızca ZMPT potu yüzünden) %20'ye kadar yanlış ölçebilir. Kalibrasyondan sonra hatanın çoğu referansın kendisinden geliyor. Raporda bunu söylemek önemli: "Ölçümümüz, kalibre ettiğimiz cihaz kadar doğru."
+  2. **Kalibrasyonun göremediği bir kusur var:** akım trafosunun harmonikler arası faz dağılımı. Kettle yalnızca iki kanalın farkını gösteriyor, akım zincirinin "kendi" hatasını değil. Bu, harmonik faz özniteliklerinde 0.07 (medyan) hata bırakıyor ve sınıflandırmada ~1 puan kaybettiriyor (0.900 → 0.890). Faz özniteliklerini atmak çözüm değil: onlarsız sonuç daha kötü (0.877). Gerçek çözüm, **modeli kendi kartımızla toplanan veriyle eğitmek**: o zaman kartın kusuru hem eğitimde hem testte aynı olur.
+  3. **Şebekenin kendi bozukluğu bir ölçüm aracı oldu.** Kettle'ın akımındaki %0.5–2'lik harmonikler, D-10'da "gerilim bozuk olduğu için THD sıfır değil" diye bir rahatsızlıktı. Burada aynı harmonikler faz kalibrasyonunun test sinyali.
+- **Karar:**
+  - Kalibrasyon prosedürü bu üç adım. Kart gelince donanım haftasının ilk günü yapılacak, değerler bir dosyada saklanacak (kartın "kimliği").
+  - **Firmware gereksinimi:** iki akım kanalını birlikte gönderen bir kalibrasyon modu (birkaç saniye; veri hızı geçici olarak 3 kanal).
+  - Faz düzeltmesi gerilime uygulanacak. 1–15. harmonikler, a/h + b + c·h modeliyle.
+  - Kendi verimizle eğitim önceliği artıyor (Yorum 2).
+- **Kısıtlar:**
+  - Kusur aralıkları ve fiziksel faz modeli varsayım. Gerçek ZMPT'nin faz eğrisi farklı biçimdeyse 3 parametre yetmeyebilir. Kart gelince bir sinyal jeneratörüyle (bölüm laboratuvarı) birkaç frekansta doğrudan ölçüp model sınanmalı.
+  - Kanallar doğrusal varsayıldı. Akım trafosunun büyük akımda doyması ve ZMPT'nin doğrusalsızlığı yok.
+  - Wattmetrenin hatası ±%1 düzgün dağılım varsayıldı. Gerçek doğruluğu kılavuzundan okunmalı.
+- **Dosyalar:** `src/calibration.py` → `Calibration`, `convert()`, `correct_phase()`, `step_offsets()`, `step_gain8()`, `step_kettle()`; `src/hardware.py` → `Board.codes()` ve kusur alanları; `scripts/11_kalibrasyon.py`; `results/11_kartlar.csv`, `11_hatalar.csv`, `11_ozet.csv`, `11_siniflandirma.csv`, `11_hatalar.png`, `11_faz_ornek.png`, `11_log.txt`
+
+---
+
 ## Kaynakça
 
 1. Hart, G. W. (1992). Nonintrusive appliance load monitoring. *Proceedings of the IEEE*, 80(12), 1870–1891.
@@ -1311,3 +1392,4 @@ Denediğimiz her şey, olumsuz sonuç verse bile buraya yazılıyor. Amaç, rapo
 23. Basseville, M., & Nikiforov, I. V. (1993). *Detection of Abrupt Changes: Theory and Application*. Prentice Hall. (CUSUM, değişim noktası kestirimi; D-12)
 24. STMicroelectronics. *STM32G474xB/xC/xE Datasheet* (DS12288), ADC ve OPAMP elektriksel karakteristikleri. (ENOB, PGA; D-13)
 25. Kester, W. (ed.) (2005). *The Data Conversion Handbook*. Analog Devices / Newnes. (kuantalama gürültüsü, SINAD ↔ ENOB; D-13)
+26. IEC 61869-2: Ölçü transformatörleri – Akım transformatörleri için ek gereksinimler (oran ve faz hatası sınıfları). (akım trafosunun faz öncülüğü; D-14)

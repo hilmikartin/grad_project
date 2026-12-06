@@ -1,0 +1,35 @@
+Kalibrasyon gerilimindeki harmonikler (temelin %'si): {1: np.float64(100.0), 3: np.float64(0.52), 5: np.float64(1.6), 7: np.float64(2.07), 9: np.float64(0.52), 11: np.float64(0.57), 15: np.float64(0.25)}
+
+30 kart × 300 periyot. Hatalar (mutlak):
+            kalibrasyonlu (|hata| medyan)  kalibrasyonsuz (|hata| medyan)  kalibrasyonlu (|hata| %95)  kalibrasyonsuz (|hata| %95)
+irms_%                             0.3961                          1.7917                      0.9583                       3.3216
+p_%                                0.5920                          7.6288                      1.6253                      19.1501
+pf                                 0.0000                          0.0041                      0.0003                       0.0222
+faz1_der                           0.0022                          1.7278                      0.0129                       3.2007
+thd                                0.0000                          0.0000                      0.0011                       0.0011
+h3_faz_cos                         0.0320                          0.0321                      0.0755                       0.0755
+h7_faz_cos                         0.0681                          0.0683                      0.1802                       0.1806
+
+Kalibrasyonlu, |P hatası| > %3 olan periyot oranı: 0.0134 | kalibrasyonsuz: 0.7058
+
+Kalibrasyonlu P hatası, sınıf bazında (|hata| %95):
+label
+akkor_ampul    1.50
+laptop         1.49
+rezistif       1.63
+sac_kurutma    2.93
+supurge        1.54
+vantilator     1.49
+
+Kart parametreleri:
+  ×8 kazanç kestirim hatası: medyan 0.017%
+  Temel faz hatası: gerçek medyan |e1| 1.74°, kestirim hatası medyan 0.001°
+  h=1..15 faz modelinin en büyük hatası: medyan 0.33°, en kötü 0.97°
+  Kettle eşdeğer fazı (başka gerilim, başka direnç): kalibrasyonsuz medyan |·| 1.74°, kalibrasyonlu 0.001°, en kötü 0.004°; hedef ±0.3° içinde: 1.00
+
+Sınıflandırma (temiz veriyle eğitilmiş RF; 6 kusurlu kart, seed 0):
+                oznitelik          durum  makro_f1  en_kotu_kart  temiz
+          olceksiz+acilis kalibrasyonsuz     0.878         0.849  0.900
+          olceksiz+acilis  kalibrasyonlu     0.890         0.883  0.900
+faz öznitelikleri olmadan kalibrasyonsuz     0.870         0.843  0.893
+faz öznitelikleri olmadan  kalibrasyonlu     0.877         0.866  0.893

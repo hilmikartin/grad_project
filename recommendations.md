@@ -25,6 +25,7 @@ Kettle saf rezistif bir yük, akım ile gerilim aynı fazda olmalı. Ölçtüğ�
 - **Neden:** Faz hatası PF'yi, Q'yu ve V-I yörüngesinin şeklini bozar, bu üçü de en önemli özniteliklerin. Ek ekipman gerektirmeyen bir kalibrasyon.
 - **ZMPT için ayrıca önemli:** Modülün kart üstü op-amp katı ve kendi filtre elemanları akım kanalındaki RC filtreyle birebir eşleşmez. Bu yüzden iki kanal arasında ek faz kayması beklenmeli. Gerekirse farklı frekanslarda (harmonikler için) faz farkını ayrıca ölçün.
 - **Kanıt (D-10):** PLAID ve WHITED'ın ölçüm zincirlerinde kettle akımı gerilimden ~4° önde görünüyor (COOLL'da 0°). Bu hata rezistif bir yükte Q1/P'yi −0.07 yapıyor. Ayrıca harmoniklerde basit bir zaman gecikmesi gibi davranmıyor, yani tek bir gecikme düzeltmesi yetmez; harmonik başına faz ölçün. Hedef: kalibrasyondan sonra kettle'ın eşdeğer fazı 0° ± 0.3° (`features.resistive_residual` → `artik_faz`).
+- **Sonuç (D-14, 6 Aralık):** Yazılım hazır (`src/calibration.py`) ve 30 sanal kusurlu kartta sınandı: kettle eşdeğer fazı her kartta ±0.004°, P hatası medyan %0.6. İki ek ders: (1) Kettle şebekedeki küçük harmonikler sayesinde 1, 3, 5, 7, 9, 11. harmoniklerde faz verir; çift harmonikler modelle tahmin edilir. (2) Düzeltme **gerilime** uygulanmalı; akıma uygulanırsa akımın harmonik faz öznitelikleri bozulur.
 
 ### 3b. ZMPT modülünü 5 V ile besleyin, çıkışı bölücüyle 3.3 V'a indirin
 Çoğu ZMPT101B modülünde LM358 op-amp var. LM358'in çıkışı besleme geriliminin ~1.5 V altına kadar çıkabiliyor: 3.3 V ile beslenirse tepeler kırpılır.

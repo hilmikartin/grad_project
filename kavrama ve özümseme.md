@@ -283,6 +283,28 @@ def olc(I_rms, b=b):
 
 </details>
 
+### 3.10 Kalibrasyon — `src/calibration.py` (teori.md D-14)
+
+Bu bölüm 8. durağın ikinci işinin (H) boz-gör'ü. Çalıştırmak ~10 dk sürdüğü için Kontrol cevapları `results/11_log.txt` ve `11_kartlar.csv`'den.
+
+| # | Soru / dene | Önce tahmin et | Neye bak |
+|---|---|---|---|
+| 1 | Kalibrasyon gerilimindeki harmonikler (log'un ilk satırı). Kettle hangi harmoniklerde faz ölçümü verir (eşik: temelin %0.3'ü)? | Hangi harmonikler kör kalır? | harmonik listesi |
+| 2 | Wattmetrenin V ve I okuması ±%1 hatalı. Kalibrasyondan sonra P hatasının %95 dilimi kaç olur? | ±%1 + ±%1 → ? | `p_%` satırı |
+| 3 | Kalibrasyonsuz kartta P hatası neden bu kadar büyük? `11_kartlar.csv`'de hangi kusur sütunu baskın? | ZMPT potu mu, akım trafosu mu? | `v_scale_err`, `sens_err` aralıkları |
+| 4 | `correct_phase`'i gerilim yerine akıma uygula (3 kartla) | P, PF ve h7 faz hatası nasıl değişir? | `p_%`, `pf`, `h7_faz_cos` |
+| 5 | Kalibrasyonlu kartta h7 faz hatası neden hiç azalmıyor? | Kettle bu hatayı görebilir mi? | D-14 Yorum 2 |
+
+<details><summary><b>Kontrol</b> (6 Aralık'ta ölçüldü)</summary>
+
+1. **Gerilimde 3.: %0.5, 5.: %1.6, 7.: %2.1, 9.: %0.5, 11.: %0.6, 15.: %0.25.** Kettle 1, 3, 5, 7, 9, 11'de ölçüm veriyor. Kör kalanlar bütün çift harmonikler, 13 ve 15. Saç kurutmanın düşük kademesi çift harmoniklerle dolu: kalibrasyonlu P hatasının saç kurutmada en büyük çıkması (%95 dilimi %2.9; diğerlerinde ~%1.5) buradan.
+2. **%1.6.** V ve I'nın hataları P = V·I·PF'de toplanıyor: en kötü durumda ±%2, ama ikisi bağımsız ve düzgün dağılımlı olduğu için %95 dilimi biraz altında. Kalibrasyonun kendi hatası ihmal edilebilir; sınır referans cihaz.
+3. **ZMPT potu (±%20).** Medyan P hatası %7.6, %95'i %19: tam ZMPT aralığının büyüklüğünde. Akım trafosunun ±%3'ü bunun yanında küçük. Pot ayarlandıktan sonra yapıştırıcıyla sabitlenmeli (recommendations 3b); kalibrasyondan sonra oynarsa bütün güç ölçümü kayar.
+4. **P ve PF yine düzeliyor, ama h7 faz hatası medyan 0.044 → 0.079.** Akımı döndürünce ona ZMPT'nin (daha büyük) harmonikler arası faz dağılımını taşıdık. Bu yüzden düzeltme gerilime uygulanıyor.
+5. **Çünkü bu, akım trafosunun kendi hatası:** harmonikler arasında farklı faz öncülüğü. Kettle yalnızca iki kanalın farkını gösteriyor; akım zincirinin kendi dağılımını göremiyor. Görmek için akımı bilinen bir dalga şekli (ör. sinyal jeneratörü ile doğrudan akım trafosuna) gerekirdi. Pratik çözüm: modeli kendi kartımızla toplanan veriyle eğitmek.
+
+</details>
+
 ---
 
 ## 4. Sıfırdan yazma alıştırmaları
@@ -301,6 +323,8 @@ Boz-gör seni 2. seviyeye taşır. 3. seviyeye geçmek için bazı parçaları *
 8. **CUSUM:** 1000 örneklik beyaz gürültü (σ = 1) üret, 600. örnekten sonra ortalamayı 0.5 artır. Kendi CUSUM'unu yaz (ν = 0.25, h = 5) ve alarm anını bul. Aynı veride "tek örnek > 3" kuralı ne zaman alarm veriyor? Sonra kaymayı 0.5 yerine 5 yap ve tekrarla. Hangi durumda CUSUM açık ara kazanıyor, hangisinde fark kalmıyor? (D-12'nin cevabı bu ikinci durum.)
 
 9. **Kuantalama gürültüsü:** 0–1 arasında düzgün dağılmış 100 000 sayı üret, `np.round` ile yuvarla, hatanın std'sini hesapla. 1/√12 = 0.289 çıkıyor mu? Sonra 12 bitlik bir ADC'ye tam ölçekli bir sinüs ver, SNR'yi hesapla ve 6.02·12 + 1.76 = 74 dB ile karşılaştır. Sinüsün genliğini 10 kat küçült: SNR kaç dB düşer?
+
+10. **Faz kalibrasyonu:** 256 örneklik bir gerilim periyodu üret (temel + %2'lik 5. ve 7. harmonik). Akımı gerilim/30 yap, sonra akımın h. harmoniğini (2/h + 0.2·h) derece döndür (FFT ile). Kettle adımını kendin yaz: ∠I_h − ∠V_h'yi 1, 5, 7'de ölç, a/h + b + c·h'yi uydur. 3. harmonikte (ölçmediğin) tahminin ne kadar doğru? Sonra gerilime 3. harmonik de ekle: tahmin ne kadar iyileşir?
 
 Takıldığın yerde koda bakmak serbest. Ama önce en az 10 dakika kendin dene: o 10 dakikada kafanda oluşan soru, cevabı okuduğunda onu kalıcı yapan şey.
 
@@ -452,6 +476,8 @@ Bu soruların her birine kağıda bakmadan, kendi cümlelerinle 1–2 dakikada c
 - [ ] Takmadan kaç saniye sonra cevap veriyorsunuz, neden o kadar? (D-12 Sonuç 3: oturma süresi)
 - [ ] 12 bitlik bir ADC yeterli mi? Ölçebildiğiniz en küçük akım ne, nasıl buldunuz? (D-13)
 - [ ] ×8 kanal neden var, ne zaman ×1'e geçiyorsunuz? Kalibrasyonsuz bir ×8 kazancı neyi bozar? (D-13 Sonuç 2)
+- [ ] Ölçümünüz ne kadar doğru? Nasıl kalibre ettiniz? Doğruluğu ne sınırlıyor? (D-14: wattmetre)
+- [ ] Faz hatasını nasıl ölçtünüz, neden tek bir gecikme değil de harmonik başına? (D-10, D-14 Sezgi 1–2)
 - [ ] Sisteminizin en zayıf yanı ne? Daha fazla zamanınız olsa neyi değiştirirdiniz?
 
 Son soru hemen her jüride gelir. Bu soruya dürüst ve somut bir cevap vermek ("cihaz bazlı doğruluğumuz %59, sebebi şu, şunu denerdik") projeyi gerçekten anladığını en iyi gösteren şeydir.

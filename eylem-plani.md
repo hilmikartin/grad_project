@@ -283,6 +283,7 @@ Telefon şarjı ~5 W ≈ 0.02 A, LED lamba ~9 W ≈ 0.04 A. Tasarımın alt sın
 
 ### 4.6 Ölçüm doğrulama ve güvenlik sözleri
 - [ ] **Priz tipi wattmetre (GeSi PM-145) bu hafta sipariş:** alınacaklar listesinde "opsiyonel", ama konu formunda zorunlu ve öneri bütçesinde var (850 TL). Biri olmadan "≤ %3" iddiası kurulamaz.
+- **Kalibrasyon benzetimi (D-14, 6 Aralık):** Wattmetre yalnızca karşılaştırma için değil, kalibrasyonun referansı olarak da gerekli. 30 sanal kusurlu kartta kalibrasyondan sonra P hatası medyan %0.6, %95'i %1.6; kalan hatanın kaynağı wattmetrenin kendi hatası (±%1 varsayıldı). Kalibrasyonsuz kartta (ZMPT potu ±%20) %19'a kadar. "≤ %3" sözü kalibrasyonla tutuluyor.
 - [ ] Karşılaştırma tablosu: 6 cihaz × (P, I_rms, PF) bizim ölçüm ↔ wattmetre, % hata. Ucuz wattmetrelerin kendi doğruluğu da sınırlı (kutusunda/kılavuzunda yazanı not et).
 - [ ] İlk enerjilendirmeyi bölüm laboratuvarında **izolasyon trafosu** üzerinden yap (sunumda R4 için verilen söz). Fotoğrafını çek: rapora ve sunuma girer.
 - [ ] `sistem.md` Bölüm 8 kontrol listesine "izolasyon trafosuyla ilk test" maddesini ekle.

@@ -87,6 +87,8 @@ Kod, kartının yaptığı işi bilgisayarda taklit ediyor:
  scripts/09_olay_tespiti   ──▶ loader (üçü, ham), events
  src/hardware.py          ──▶ config, preprocess (RC filtre)
  scripts/10_donanim        ──▶ hardware, preprocess, features, train + 05'in jobs()'ı
+ src/calibration.py       ──▶ config
+ scripts/11_kalibrasyon    ──▶ hardware, calibration, features, train
 
  src/preprocess.py        ──▶ config
  src/features.py          ──▶ config
@@ -115,6 +117,7 @@ Hiçbir alıştırma `data/` klasörünü okumaz.
 | `08_tanimadim.py` | | üçü (05 üzerinden) | ✓ | ✓ | `train`, `openset`, 05'in fonksiyonları |
 | `09_olay_tespiti.py` | | üçü (ham) | | | `events` |
 | `10_donanim_benzetimi.py` | | üçü (05 üzerinden) | ✓ | ✓ | `hardware`, `train` |
+| `11_kalibrasyon.py` | | | | ✓ | `hardware`, `calibration`, `train` |
 | `ex03`, `ex04` | | | ✓ | | |
 | `ex05`–`ex07` | | | ✓ | ✓ | |
 | `ex08` | | | | | scikit-learn |
@@ -163,6 +166,9 @@ Hiçbir alıştırma `data/` klasörünü okumaz.
  10_donanim_benzetimi ──▶ "bizim 12 bitlik kartımız sonucu bozar mı? (05'in periyotları + ham kayıtlar)
                           en küçük ölçülebilir akım?" → D-13
                           ↳ results/10_oznitelikler_kart.csv  ◀── önbellek
+      ▼
+ 11_kalibrasyon ──▶ "kusurlu kart üç kayıtla kalibre edilir mi?   (05'in periyotları)
+                    güç hatası ≤ %3?" → D-14
 ```
 
 **Kural:** 04'ü 03'ten önce çalıştırırsan son bölümü (saç kurutma aktarım testi) atlanır.
@@ -181,6 +187,7 @@ Hiçbir alıştırma `data/` klasörünü okumaz.
 | `features.py` | Temsilci periyodu ~30 sayıya çevirir. | `feature_vector`, `harmonic_spectrum`, `power_quantities`, `transient_features`, `resistive_residual` | FFT, harmonik, THD, PF, crest, açılış, rezistif artık (en küçük kareler) |
 | `train.py` | Sınıflandırıcıyı ölçer: cihaz bazlı 5 kat, 10 seed, makro F1 ortalama ± std. Tabloyu ve temsilci periyotları da okur. Diğer deneyler `import` eder; `python -m src.train` temel çizgiyi üretir. | `evaluate`, `summarize`, `load_table`, `add_fine_labels` | grup bazlı çapraz doğrulama, seed, standart hata, makro F1, temel çizgi, ince etiket |
 | `openset.py` | Eğitilmiş modelin yanına "tanımadım" kapısı ve "rezistif ısıtıcı (muhtemelen …)" çıktısı ekler. `OpenSetClassifier` demo için hazır paket: eşiğini kendisi seçer. | `GaussianGate`, `decide`, `OpenSetClassifier` | açık küme, Mahalanobis, Ledoit–Wolf, eşik, çalışma noktası, hiyerarşik çıktı |
+| `calibration.py` | Kartın ham kodlarını volt ve ampere çevirir; üç kalibrasyon kaydından (sıfır yük, lamba, kettle + wattmetre) ofset, ölçek, ×8 kazancı ve harmonik başına faz düzeltmesini çıkarır. | `Calibration`, `convert`, `correct_phase`, `step_offsets`, `step_gain8`, `step_kettle` | ofset, ölçek, PGA kazancı, faz öncülüğü, a/h + b + c·h |
 | `hardware.py` | Kartımızın sayısal benzetimi: SCT-013 (2 tur), ×1/×8 kanal ve seçimi, ZMPT, 12 bit ADC ve gürültüsü. Açık veri kaydını "bizim kart ölçseydi" haline getirir. | `Board` (`record`, `measure_current`, `measure_voltage`) | kuantalama, LSB, ENOB, kazanç, kanal seçimi, taşma |
 | `events.py` | Canlı akışta "cihaz takıldı / çıkarıldı / kademe değişti" anını ve akımın oturduğu anı bulur. Demoda `ThresholdDetector(h=0.8)`. | `CusumDetector`, `ThresholdDetector`, `cycle_rms_blocks`, `oracle_events` | olay tespiti, CUSUM, değişim noktası, oturma, yanlış alarm |
 | `__init__.py` | Boş. `src`'yi Python paketi yapar, `import` için gerekli. | — | paket |
@@ -198,6 +205,7 @@ Hiçbir alıştırma `data/` klasörünü okumaz.
 | `08_tanimadim.py` | Model hiç görmediği cihazı fark eder mi? Kettle/saç kurutmada yanlış isim yerine "ısıtıcı, muhtemelen …" (D-11) | 05'in tablosu + 60 tiplik yabancılar havuzu | `08_esik_egrisi.png`, `08_tip_bazinda.png`, `08_hiyerarsik.png`, `08_demo_paketi.csv` |
 | `09_olay_tespiti.py` | Cihazın takıldığı/çıkarıldığı an ne kadar hızlı, kaç yanlış alarmla yakalanır? CUSUM basit eşikten iyi mi? (D-12) | Üç veri setinin ham kayıtları | `09_takas.png`, `09_ornekler.png`, `09_seviye.csv` |
 | `10_donanim_benzetimi.py` | Kartımızın 12 bitlik ölçümü sınıflandırmayı bozar mı? Ne kadar küçük akım ölçülebilir? (D-13) | 05'in periyotları + ham kayıtlar | `10_seviye.png`, `10_kart_ozet.csv`, `10_kanal.csv` |
+| `11_kalibrasyon.py` | Kusurlu bir kart üç kayıtla (sıfır yük, lamba, kettle + wattmetre) ne kadar iyi kalibre edilir? Güç hatası ≤ %3? (D-14) | 05'in periyotları + sanal kusurlu kartlar | `11_hatalar.png`, `11_faz_ornek.png`, `11_ozet.csv` |
 
 ### `exercises/` — alıştırmalar (çalıştırılır, gerçek veri gerekmez)
 
@@ -233,7 +241,8 @@ Rehber: `exercises/README.md`, cevaplar: `exercises/CEVAPLAR.md`.
 | `preprocess.py` | 01–04, ex03–ex07 | Aynı şekilde önbellekleri sil |
 | `features.py` | 01–04, ex05–ex07 | Aynı şekilde önbellekleri sil |
 | `loader.py` | Veri okuyan scriptler (01–05) | Önbelleğe gerek yok, ama PLAID okuma değiştiyse `data/6170897_*.npz`'yi, sınıf eşlemesi değiştiyse `results/05_oznitelikler_6sinif.csv`'yi sil |
-| `hardware.py` | 10'un sonuçları | `python scripts/10_donanim_benzetimi.py --yeniden` |
+| `calibration.py` | 11'in sonuçları | `python scripts/11_kalibrasyon.py` |
+| `hardware.py` | 10 ve 11'in sonuçları | `python scripts/10_donanim_benzetimi.py --yeniden` |
 | `events.py` | 09'un sonuçları | `python scripts/09_olay_tespiti.py` (RMS önbelleğine dokunma) |
 | `openset.py` | 08'in sonuçları | `python scripts/08_tanimadim.py` (havuz önbelleğine dokunma) |
 | `train.py` | Sonuç tabloları (06_*) | `python -m src.train` ile yeniden üret; öznitelik önbelleklerine dokunma |
