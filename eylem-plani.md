@@ -251,12 +251,18 @@ Böylece formdaki "5–8 ev aleti, farklı yük türleri" maddesi karşılanıyo
 - Bilinmeyen havuz: WHITED'ın diğer sınıfları (Charger 7, LEDLight 9, Iron 5, Toaster 5, Mixer 4, TV 3, Microwave 2…) ve COOLL'daki el aletleri (matkap, testere, taşlama).
 - Ayrıca **bir sınıfı dışarıda bırak** testi: 6 sınıftan birini eğitimden tamamen çıkar, ona "tanımadım" deniyor mu?
 - Çıktı: τ (ya da d) değiştikçe "bilinen cihaz doğruluğu" ile "bilinmeyeni yakalama oranı" grafiği. Çalışma noktasını bu grafikten seç.
-- [ ] `openset.py` + D-11 olarak `teori.md`'ye.
+- [x] `openset.py` + D-11 olarak `teori.md`'ye (6 Aralık).
+
+**Sonuç (D-11, 6 Aralık):** 60 tip, 1964 kayıtlık yabancı havuzu; bilinen doğrulukta ≤ 5 puan kayıpla:
+- Olasılık eşiği %34, Mahalanobis %28, **birleşik skor %40** yakalıyor (AUROC sırasıyla 0.66 / 0.80 / 0.78). Demo paketi (`OpenSetClassifier`) eşiğini yalnızca bilinen cihazlardan kendisi seçince %35.
+- Yakalanamayanlar fiziksel ikizler: monitör, modem, oyun konsolu → laptop; el aletleri → süpürge; ütü, ocak → rezistif. **Öznitelikler yük fiziğini tanımlıyor.** Demo çıktısı buna göre: "yük tipi · muhtemelen cihaz (%p)".
+- Sınıf dışarıda bırakma: laptop ve süpürge %98–100 yakalanıyor (fiziksel olarak tekler); kettle çıkarılınca %98 saç kurutma sanılıyor, "tanımadım" %4.
+- Hiyerarşik çıktı (`heater_p` = 0.67): kettle/saç kurutmada "emin ama yanlış isim" %14.6 → %5.
 
 ### 4.3 Demo senaryosu
 1. Kettle, saç kurutma, laptop, vantilatör, akkor ampul sırayla → doğru isim + güç + TL.
-2. Bir telefon şarjı ya da LED lamba → **"Tanımadım"**. Bunu jüri sormadan biz gösterelim.
-3. Jüri kendi cihazını takarsa: tanırsa iyi, tanımazsa sistem zaten "tanımadım" der. İki durumda da yanlış isim söylemez.
+2. Bir LED lamba → **"Tanımadım"**. Bunu jüri sormadan biz gösterelim. D-11'e göre LED lamba açık veride %88 yakalanıyor; telefon şarjı yalnızca %15 (laptop sanılıyor, ikisi de anahtarlamalı güç kaynağı) ve zaten ölçüm alt sınırına yakın (4.5). Demodan önce kendi LED lambamızla denenmeli.
+3. Jüri kendi cihazını takarsa: tanırsa iyi; fiziksel olarak bilinmeyen bir yükse "tanımadım" der; fiziksel ikizse (ör. monitör) yük tipini doğru söyler: "anahtarlamalı güç kaynağı · muhtemelen laptop". D-11: bu üçüncü durumda isim yanlış olabilir ama yük tipi doğru; sunumda bunu önceden açıklamak gerekir.
 
 ### 4.4 Uyarı ve enerji/TL (önerinin "UYAR" ayağı) — *Gantt'ta bahar (İP8–İP9), zaman kalırsa*
 Güzde zorunlu değil. Yapılırsa basit, açıklanabilir kurallar yeter:

@@ -56,7 +56,18 @@
 **D-10'dan çıkan görevler:**
 - [ ] H'ye ekle: kettle ile **harmonik başına** faz kalibrasyonu; hedef kettle `artik_faz` = 0° ± 0.3°.
 - [ ] Fikir (sınanmadı): açık veride veri seti başına faz düzeltmesi (PLAID ve WHITED'a +4°). Öznitelikleri kalibre edilmiş donanıma benzetir, veri seti izini siler. T-01'e karşı ölç.
-- [ ] Hiyerarşik çıktı: "rezistif ısıtıcı → muhtemelen kettle %x". E ("tanımadım") ile aynı olasılık eşiği altyapısını kullanır, onunla birlikte yaz.
+- [x] Hiyerarşik çıktı: "rezistif ısıtıcı → muhtemelen kettle %x". E ile birlikte yazıldı (D-11, `heater_p` = 0.67).
+
+**Durak 6 (E) tamam, 6 Aralık** (teori.md D-11):
+- [x] E: "tanımadım" kapısı. 60 tiplik yabancılar havuzunda, bilinen doğrulukta ≤ 5 puan kayıpla birleşik skor yabancıların **~%40'ını** yakalıyor (demo paketi, eşiğini kendisi seçince %35). Yakalanamayanlar fiziksel ikizler: monitör/modem → laptop, el aletleri → süpürge, ütü/ocak → rezistif. **Öznitelikler yük fiziğini tanımlıyor, cihaz kimliğini değil.**
+- [x] Hiyerarşik çıktı: "emin ama yanlış isim" %14.6 → %5.
+- [x] Demo paketi: `src/openset.py` → `OpenSetClassifier`.
+
+**D-11'den çıkan görevler:**
+- [ ] Demo çıktısını "yük tipi · muhtemelen cihaz (%p)" biçiminde tasarla (canlı demo arayüzüyle birlikte).
+- [ ] Fikir (sınanmadı): VEYA kapısı. Mesafe ya da olasılık **kendi** eşiğini aşarsa "tanımadım". Mahalanobis'in tek başına yakaladığı tipleri (ağ anahtarı, projeksiyon, meyve sıkacağı) birleşik skor kaçırıyor.
+- [ ] Açık soru: büzmesiz (EmpiricalCovariance) kapının 10 seed'de çalışma noktası nasıl? Tek katta AUROC'u daha yüksek çıktı (0.83 > 0.78), ama bilinenlerin mesafesi de 10 kat büyüdü (kavrama 3.7, Kontrol 3).
+- [ ] Kendi verimizle eşiği yeniden seç (donanım haftası sonrası).
 
 Sıra: A önce, çünkü B, C, D, E'nin sonucunu ölçen araç o. 21–27 Aralık donanım haftası (Hafta 4): teori ilk kez gerçek veriyle sınanıyor.
 
@@ -241,3 +252,4 @@ Hafta 3'teki simülatörlü canlı demo ve veri setleri üzerindeki sonuçlar su
 | 6 Ara 2026 | `iz_surme.ipynb` Durak 7 tamam (tahmin + Kontrol). Sıradaki iş A: `train.py`. |
 | 6 Ara 2026 | A tamam: 6 sınıflı tablo (teori.md 10.6) ve `train.py` ile temel çizgi (T-01): cihaz bazlı makro F1 0.900 ± 0.018. Sıradaki iş I ve B (D-10). |
 | 6 Ara 2026 | Durak 5 tamam (D-10): kademe etiketi etkisiz, rezistif artık ikilide 0.84 (hiyerarşik çıktı bandı). PLAID/WHITED'da ~4° ölçüm faz hatası bulundu. Sıradaki durak 6: E ("tanımadım"). |
+| 6 Ara 2026 | Durak 6 tamam (D-11): "tanımadım" kapısı yabancıların ~%40'ını yakalıyor (≤ 5 puan kayıpla), hiyerarşik çıktı yanlış ismi %14.6'dan %5'e indiriyor. Ana bulgu: öznitelikler yük fiziğini tanımlıyor; demo çıktısı "yük tipi · muhtemelen cihaz" olacak. Demo paketi `OpenSetClassifier`. Sıradaki durak 7: F (CUSUM olay tespiti). |

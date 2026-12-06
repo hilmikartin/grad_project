@@ -1,0 +1,63 @@
+dataset,orig_label,tur,yakalama,mesafe,olasilik,sanilan
+COOLL,Drill,motor,0.3325,0.16666666666666666,0.07333333333333333,supurge
+COOLL,Grinder,motor,0.0,0.2925,0.0,supurge
+COOLL,HedgeTrimmer,motor,0.0016666666666666668,0.0016666666666666668,0.0,supurge
+COOLL,Lamp,elektronik,0.1075,0.525,0.0475,laptop
+COOLL,PaintStripper,rezistif benzeri,0.0,0.0,0.0,sac_kurutma
+COOLL,Planer,motor,0.0,0.61,0.0,supurge
+COOLL,Router,motor,0.0,0.0,0.0,supurge
+COOLL,Sander,motor,0.31833333333333336,0.0,0.2916666666666667,supurge
+COOLL,Saw,motor,0.125,0.00125,0.113125,supurge
+PLAID,Air Conditioner,motor,0.503030303030303,0.3181818181818182,0.4863636363636364,vantilator
+PLAID,Compact Fluorescent Lamp,elektronik,0.0,0.021714285714285714,0.0,laptop
+PLAID,Fridge,motor,0.8657894736842106,0.42105263157894735,0.8605263157894737,vantilator
+PLAID,Microwave,elektronik,1.0,0.9985611510791367,0.8330935251798561,supurge
+PLAID,Washing Machine,motor,0.7307692307692307,0.55,0.5307692307692308,sac_kurutma
+WHITED,AC,motor,1.0,0.84,1.0,vantilator
+WHITED,AirPump,motor,0.63,0.0,0.82,vantilator
+WHITED,BenchGrinder,motor,1.0,0.0,1.0,sac_kurutma
+WHITED,CFL,elektronik,0.5,1.0,0.5,laptop
+WHITED,CableModem,elektronik,0.0,0.0,0.0,laptop
+WHITED,CableReceiver,elektronik,0.0,0.0,0.0,laptop
+WHITED,Charger,elektronik,0.1457142857142857,0.4042857142857143,0.002857142857142857,laptop
+WHITED,CoffeeMachine,rezistif benzeri,0.0,0.0,0.0,rezistif
+WHITED,DeepFryer,rezistif benzeri,0.0,0.0,0.01,rezistif
+WHITED,DesktopPC,elektronik,1.0,0.0,1.0,laptop
+WHITED,Desoldering,rezistif benzeri,0.1,0.0,0.1,vantilator
+WHITED,DrillingMachine,motor,0.2,0.0,0.155,supurge
+WHITED,FanHeater,rezistif benzeri,0.0,0.0,0.2,rezistif
+WHITED,FlatIron,rezistif benzeri,1.0,0.99,0.79,laptop
+WHITED,Fridge,motor,1.0,1.0,0.98,sac_kurutma
+WHITED,GameConsole,elektronik,0.0,0.025,0.0,laptop
+WHITED,GuitarAmp,elektronik,0.48,0.0,0.03,laptop
+WHITED,HIFI,elektronik,0.0,0.77,0.0,laptop
+WHITED,Halogen,rezistif benzeri,0.01,0.0,0.01,akkor_ampul
+WHITED,HalogenFluter,rezistif benzeri,1.0,0.0,1.0,akkor_ampul
+WHITED,Iron,rezistif benzeri,0.04,0.0,0.364,rezistif
+WHITED,JigSaw,motor,0.01,0.0,0.0,supurge
+WHITED,JuiceMaker,motor,0.09,0.97,0.0,supurge
+WHITED,KitchenHood,motor,1.0,0.0,1.0,vantilator
+WHITED,LEDLight,elektronik,0.8788888888888889,0.2388888888888889,0.8755555555555555,vantilator
+WHITED,LaserPrinter,elektronik,0.98,0.6,0.23,laptop
+WHITED,Massage,motor,0.0,0.22333333333333333,0.0,laptop
+WHITED,Microwave,elektronik,0.9833333333333333,1.0,0.05333333333333334,supurge
+WHITED,Mixer,motor,0.9425,0.25,0.92,vantilator
+WHITED,Monitor,elektronik,0.0,0.0,0.0,laptop
+WHITED,MosquitoRepellent,rezistif benzeri,1.0,0.76,0.38,laptop
+WHITED,MultiTool,motor,1.0,0.0,1.0,laptop
+WHITED,NetworkSwitch,elektronik,0.0,0.97,0.0,laptop
+WHITED,PowerSupply,elektronik,0.7575,0.475,0.1925,laptop
+WHITED,Projector,elektronik,0.23,1.0,0.0,laptop
+WHITED,RiceCooker,rezistif benzeri,0.835,0.05,0.945,sac_kurutma
+WHITED,SandwichMaker,rezistif benzeri,0.04,0.0,0.62,sac_kurutma
+WHITED,SewingMachine,motor,0.98,0.0,1.0,vantilator
+WHITED,ShoeWarmer,rezistif benzeri,0.7,0.29,0.985,laptop
+WHITED,Shredder,motor,0.835,0.65,0.375,laptop
+WHITED,SolderingIron,rezistif benzeri,1.0,0.5,0.87,vantilator
+WHITED,Stove,rezistif benzeri,0.0,0.0,0.0,rezistif
+WHITED,TV,elektronik,0.5625,0.44,0.5,laptop
+WHITED,Toaster,rezistif benzeri,0.2,0.0,0.582,rezistif
+WHITED,Treadmill,motor,0.34,0.0,0.37,laptop
+WHITED,WashingMachine,motor,1.0,1.0,1.0,laptop
+WHITED,WaterHeater,rezistif benzeri,0.3075,0.0725,0.2725,rezistif
+WHITED,WaterPump,motor,1.0,0.0,1.0,sac_kurutma

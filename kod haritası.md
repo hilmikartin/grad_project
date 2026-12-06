@@ -80,6 +80,9 @@ Kod, kartının yaptığı işi bilgisayarda taklit ediyor:
  src/train.py             ──▶         loader (sınıf listesi),  features (öznitelik setleri)
                               + results/05_oznitelikler_6sinif.csv, 05_periyotlar.npz  (05'in çıktıları)
  scripts/07_rezistif_artik ──▶ features (resistive_residual), train (load_table, evaluate)
+ src/openset.py           ──▶ (yalnızca numpy + scikit-learn; src içinden kimseyi kullanmaz)
+ scripts/08_tanimadim      ──▶ loader, features, train, openset
+                              + 05'in jobs()/process_one()'ı (havuzu aynı ön işlemeyle çıkarmak için)
 
  src/preprocess.py        ──▶ config
  src/features.py          ──▶ config
@@ -105,6 +108,7 @@ Hiçbir alıştırma `data/` klasörünü okumaz.
 | `05_veri_tablosu.py` | | üçü | ✓ | ✓ | ffmpeg (COOLL için) |
 | `src/train.py` | | sınıf listesi | | öznitelik setleri | 05'in CSV ve npz'si, scikit-learn, xgboost |
 | `07_rezistif_artik.py` | | | | `resistive_residual` | `train` |
+| `08_tanimadim.py` | | üçü (05 üzerinden) | ✓ | ✓ | `train`, `openset`, 05'in fonksiyonları |
 | `ex03`, `ex04` | | | ✓ | | |
 | `ex05`–`ex07` | | | ✓ | ✓ | |
 | `ex08` | | | | | scikit-learn |
@@ -140,6 +144,11 @@ Hiçbir alıştırma `data/` klasörünü okumaz.
       ▼
  07_rezistif_artik ──▶ "kettle ile saç kurutmayı akımın      (05'in periyotları)
                    gerilimle açıklanamayan kısmı ayırır mı?" → D-10
+      │
+      ▼
+ 08_tanimadim ──▶ "hiç görmediği bir cihazı fark eder mi?   (05'in tablosu + yabancılar havuzu)
+                  kettle/saç karışıklığını dürüst söyler mi?" → D-11
+                  ↳ results/08_bilinmeyen_havuz.csv  ◀── önbellek
 ```
 
 **Kural:** 04'ü 03'ten önce çalıştırırsan son bölümü (saç kurutma aktarım testi) atlanır.
@@ -157,6 +166,7 @@ Hiçbir alıştırma `data/` klasörünü okumaz.
 | `preprocess.py` | Ham kaydı tek bir 256 örneklik temsilci periyoda indirir. | `process_record`, `simulate_rc_filter`, `rising_zero_crossings`, `extract_cycles`, `steady_state_slice` | RC filtre, sıfır geçişi, kararlı durum, ortalama |
 | `features.py` | Temsilci periyodu ~30 sayıya çevirir. | `feature_vector`, `harmonic_spectrum`, `power_quantities`, `transient_features`, `resistive_residual` | FFT, harmonik, THD, PF, crest, açılış, rezistif artık (en küçük kareler) |
 | `train.py` | Sınıflandırıcıyı ölçer: cihaz bazlı 5 kat, 10 seed, makro F1 ortalama ± std. Tabloyu ve temsilci periyotları da okur. Diğer deneyler `import` eder; `python -m src.train` temel çizgiyi üretir. | `evaluate`, `summarize`, `load_table`, `add_fine_labels` | grup bazlı çapraz doğrulama, seed, standart hata, makro F1, temel çizgi, ince etiket |
+| `openset.py` | Eğitilmiş modelin yanına "tanımadım" kapısı ve "rezistif ısıtıcı (muhtemelen …)" çıktısı ekler. `OpenSetClassifier` demo için hazır paket: eşiğini kendisi seçer. | `GaussianGate`, `decide`, `OpenSetClassifier` | açık küme, Mahalanobis, Ledoit–Wolf, eşik, çalışma noktası, hiyerarşik çıktı |
 | `__init__.py` | Boş. `src`'yi Python paketi yapar, `import` için gerekli. | — | paket |
 
 ### `scripts/` — deneyler (çalıştırılır)
@@ -169,6 +179,7 @@ Hiçbir alıştırma `data/` klasörünü okumaz.
 | `04_cooll_deneyi.py` | 230 V'ta çalışıyor mu? Açılış fazı önemli mi? | COOLL | `04_cooll_siniflandirma.csv`, `04_log.txt` |
 | `05_veri_tablosu.py` | Altı sınıfın hepsi tek tabloda; her sınıfta kaç farklı cihaz var? | PLAID + WHITED + COOLL | `05_oznitelikler_6sinif.csv`, `05_periyotlar.npz`, `05_sinif_ozeti.csv`, `05_oznitelik_uzayi.png` |
 | `07_rezistif_artik.py` | Kettle ile saç kurutma, akımın gerilimle açıklanamayan kısmından ayrılır mı? (D-10) | 05'in tablosu ve periyotları | `07_sonuclar.csv`, `07_artik_dagilim.png`, `07_ikili_f1.png` |
+| `08_tanimadim.py` | Model hiç görmediği cihazı fark eder mi? Kettle/saç kurutmada yanlış isim yerine "ısıtıcı, muhtemelen …" (D-11) | 05'in tablosu + 60 tiplik yabancılar havuzu | `08_esik_egrisi.png`, `08_tip_bazinda.png`, `08_hiyerarsik.png`, `08_demo_paketi.csv` |
 
 ### `exercises/` — alıştırmalar (çalıştırılır, gerçek veri gerekmez)
 
@@ -204,6 +215,7 @@ Rehber: `exercises/README.md`, cevaplar: `exercises/CEVAPLAR.md`.
 | `preprocess.py` | 01–04, ex03–ex07 | Aynı şekilde önbellekleri sil |
 | `features.py` | 01–04, ex05–ex07 | Aynı şekilde önbellekleri sil |
 | `loader.py` | Veri okuyan scriptler (01–05) | Önbelleğe gerek yok, ama PLAID okuma değiştiyse `data/6170897_*.npz`'yi, sınıf eşlemesi değiştiyse `results/05_oznitelikler_6sinif.csv`'yi sil |
+| `openset.py` | 08'in sonuçları | `python scripts/08_tanimadim.py` (havuz önbelleğine dokunma) |
 | `train.py` | Sonuç tabloları (06_*) | `python -m src.train` ile yeniden üret; öznitelik önbelleklerine dokunma |
 | Bir script | Sadece kendisi | — |
 
@@ -211,6 +223,7 @@ Rehber: `exercises/README.md`, cevaplar: `exercises/CEVAPLAR.md`.
 - `results/03_oznitelikler.csv`: 03 oluşturur, 04 ve ex09 okur.
 - `results/04_cooll_oznitelikler.csv`: 04 oluşturur.
 - `results/05_oznitelikler_6sinif.csv` ve `results/05_periyotlar.npz`: 05 birlikte oluşturur, `train.py` okur. npz git'e girmez; `05_veri_tablosu.py --yeniden` ile üretilir.
+- `results/08_bilinmeyen_havuz.csv`: 08 oluşturur (60 tip, 1964 kayıt). `preprocess`/`features` değişirse `--yeniden` ile baştan çıkar.
 - `data/6170897_<sınıflar>.npz`: `loader.load_plaid` oluşturur.
 
 Bunlar varsa ilgili scriptler ham veriyi hiç okumuyor. Kodu değiştirip sonucun değişmediğini görüyorsan sebebi büyük ihtimalle bu.

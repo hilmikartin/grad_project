@@ -510,6 +510,49 @@ Log'dan: açılış öznitelikleriyle 4 saç kurutmadan 3'ü 20/20 doğru, Hair_
 
 **Çıktılar:** `07_artik_oznitelikler.csv`, `07_sonuclar.csv`, `07_artik_dagilim.png`, `07_ikili_f1.png`, `07_log.txt`. Isınma işinin (ince etiket) sonucu: `07_ince_etiket.csv`.
 
+## 13b. `src/openset.py` — "tanımadım" kapısı ve hiyerarşik çıktı (D-11)
+
+Üç parça var. Hepsi eğitilmiş bir RF'nin **yanına** takılıyor, RF'nin kendisini değiştirmiyor.
+
+**`GaussianGate(log_cols)`:** "Bu kayıt bilinen sınıfların bulutlarından birinin içinde mi?"
+- `fit(X, y)`: Önce `log_cols` sütunlarına log1p (çarpık öznitelikleri yuvarlaklaştırmak için), sonra `StandardScaler` (her öznitelik ortalama 0, std 1). Her sınıf için ortalama `mu_` ve Ledoit–Wolf kovaryansının tersi `prec_` saklanıyor.
+- `distances(X)`: her kayıt için her sınıfa Mahalanobis² mesafesi, (n, 6) matris. `einsum` tek satırda (x−μ)ᵀ P (x−μ)'yü bütün kayıtlar için hesaplıyor.
+- `score(X)`: en yakın sınıfa olan mesafe. Büyükse yabancı.
+
+**`decide(proba, classes, d2, d2_max, p_min, heater_p)`:** Olasılık ve mesafeden tek bir etiket üretiyor. Sıra önemli:
+1. Mesafe eşiği aşılırsa → "tanımadım"
+2. En yüksek olasılık `p_min`'in altındaysa → "tanımadım"
+3. Kazanan kettle ya da saç kurutmaysa ve olasılığı `heater_p`'nin altındaysa → "rezistif ısıtıcı (muhtemelen X, %p)"
+4. Değilse → sınıf adı
+
+**`OpenSetClassifier`:** Demo için hazır paket. Dışarıdan eşik vermiyorsun, kendisi seçiyor.
+- `fit(X, y_names, groups)`:
+  1. Eğitim verisinde cihaz bazlı 5 katlı **iç** çapraz doğrulama. Her katta RF ve kapı eğitiliyor, dışarıda kalan cihazlar skorlanıyor ("oof" = out-of-fold: her kayıt, kendisini hiç görmemiş bir modelle skorlanmış).
+  2. Bu oof skorlarından iki ölçünün ortalaması ve std'si (`norm_`). Birleşik skor = (−p_max standart) + (log d² standart).
+  3. Eşik: bilinen kayıtlarda doğruluk taban − 5 puanın altına düşmeyecek **en küçük** eşik. Bilinmeyen veri hiç kullanılmıyor.
+  4. RF ve kapı bütün eğitim verisiyle yeniden eğitiliyor.
+- `predict(X)`: `decide` ile etiket, sonra birleşik skor eşiği aşanlar "tanımadım".
+- `unknown_score(X)`: yalnızca birleşik skor (canlı demoda ekranda bir "yabancılık çubuğu" göstermek için).
+
+---
+
+## 13c. `scripts/08_tanimadim.py` — D-11
+
+**Soru:** Model hiç görmediği bir cihazı fark edebilir mi? Kettle ↔ saç kurutma karışıklığı dürüst bir çıktıya çevrilebilir mi?
+
+**Çalıştırma:** `python scripts/08_tanimadim.py` (05'ten sonra; ilk sefer yabancılar havuzunu da çıkardığı için ~15 dakika, sonra ~10 dakika). `--yeniden` havuzu baştan çıkarır, `--sadece-havuz` yalnızca havuzu çıkarıp durur.
+
+**Adımlar:**
+1. `build_pool()`: yabancılar havuzu. 05'in `jobs()` ve `process_one()` fonksiyonlarını kullanıyor (aynı ön işleme, aynı öznitelikler), yalnızca etiket listesi farklı. 05 bir modül değil script olduğu için `_load_05()` onu `importlib` ile yüklüyor. Paralel işçilerin onu bulabilmesi için `sys.modules`'e de kaydediyor (yoksa "Can't pickle" hatası). Her tipe `kind_of()` ile bir tür veriliyor: elektronik / motor / rezistif benzeri.
+2. `scores()`: 10 seed × 5 kat. Her katta RF ve kapı eğitim cihazlarıyla eğitiliyor; test cihazları ve **bütün havuz** skorlanıyor. Havuz her katta skorlandığı için 5 katın ortalaması alınıyor (mesafe log ortamında).
+3. `score_arrays(s, yöntem)`: üç skor: olasılık, mesafe, birleşik. `curve()` eşiği tarayıp eğriyi, `operating_point()` ≤ 5 puan kayıplı noktayı, `auroc()` AUROC'u veriyor.
+4. Tip bazında yakalama oranları ve "yakalanamayan neye benzetildi" tablosu.
+5. `leave_class_out()`: altı sınıftan biri eğitimden çıkarılıp yabancı yapılıyor (3 seed).
+6. `hierarchical()`: `heater_p` 0.5 → 1 taranarak kettle ve saç kurutma kayıtlarının dört sonucu (emin-doğru, hiyerarşik, emin-yanlış, başka sınıf).
+7. `demo_check()`: `OpenSetClassifier`'ın uçtan uca denemesi; eşiği kendisi seçtiğinde ne oluyor?
+
+**Çıktılar:** `08_bilinmeyen_havuz.csv` (önbellek), `08_havuz_log.txt`, `08_calisma_noktasi.csv`, `08_tip_bazinda.csv`, `08_sinif_disarida.csv`, `08_hiyerarsik.csv`, `08_demo_paketi.csv`, `08_esik_egrisi.png`, `08_tip_bazinda.png`, `08_hiyerarsik.png`, `08_log.txt`.
+
 ---
 
 ## 14. Çalıştırma sırası ve bağımlılıklar
@@ -525,6 +568,7 @@ python scripts/04_cooll_deneyi.py                                 # 03'ten sonra
 python scripts/05_veri_tablosu.py                                 # 6 sınıflı tablo (PLAID + WHITED + COOLL)
 python -m src.train                                               # 05'ten sonra; temel çizgi (T-01)
 python scripts/07_rezistif_artik.py                               # 05'ten sonra; D-10
+python scripts/08_tanimadim.py                                    # 05'ten sonra; D-11 (tanımadım + hiyerarşik çıktı)
 ```
 
 Komutlar `sinyal işleme` klasörünün içinden çalıştırılmalı. Scriptler `src`'yi bulmak için kendi konumlarından bir üst klasörü Python yoluna ekliyor.
@@ -538,6 +582,7 @@ Komutlar `sinyal işleme` klasörünün içinden çalıştırılmalı. Scriptler
 | `results/04_cooll_oznitelikler.csv` | 04 | Aynı şekilde |
 | `results/05_oznitelikler_6sinif.csv` | 05 | Aynı şekilde; ayrıca `loader.py`'deki sınıf eşlemesi değişirse |
 | `results/05_periyotlar.npz` | 05 | Tabloyla birlikte; ikisi hep birlikte üretilir (`--yeniden`) |
+| `results/08_bilinmeyen_havuz.csv` | 08 | `preprocess.py`/`features.py` değişirse ya da havuzdaki etiket listesi değişirse (`--yeniden`) |
 
 **Script ↔ modül bağımlılığı:**
 
@@ -551,6 +596,7 @@ Komutlar `sinyal işleme` klasörünün içinden çalıştırılmalı. Scriptler
 | 05 | | PLAID + WHITED + COOLL | ✓ | ✓ |
 | `src.train` | | sınıf listesi | | öznitelik setleri (+ 05'in CSV'si) |
 | 07 | | | | `resistive_residual` (+ 05'in CSV ve npz'si, `train`) |
+| 08 | | PLAID + WHITED + COOLL (05'in `jobs`/`process_one`'ı ile) | ✓ | ✓ (+ `train`, `openset`) |
 
 ---
 
@@ -578,3 +624,10 @@ Komutlar `sinyal işleme` klasörünün içinden çalıştırılmalı. Scriptler
 | En küçük kareler | Bir modelin parametresini, artıkların kareleri toplamı en küçük olacak şekilde seçmek. Tek parametrede ĝ = Σvi / Σv²: i'nin v üzerine izdüşümü |
 | Artık (residual) | Ölçülen − modelin açıkladığı. Rezistif artık: akımın gerilimle açıklanamayan kısmı |
 | Hilbert / 90° kaydırma | Her harmoniği çeyrek periyot kaydırmak. v ile v₉₀ birlikte her faz kaymasını temsil edebilir |
+| Açık küme (open-set) | Sınıflandırıcının eğitimde görmediği bir şeyle karşılaşabileceği durum. Karşılığı: "tanımadım" diyebilmek |
+| Mahalanobis mesafesi | Bulutun şekline göre ölçeklenmiş mesafe: d² = (x−μ)ᵀ Σ⁻¹ (x−μ). Bulutun yayıldığı yönde uzak olmak az, yayılmadığı yönde uzak olmak çok sayılır |
+| Ledoit–Wolf büzme | Az veriyle kovaryans tahminini kararlı kılmak için onu bir miktar "küreye" çekmek |
+| AUROC | Rastgele bir yabancının skorunun rastgele bir bilinenden yüksek olma olasılığı. 0.5 yazı tura, 1 kusursuz |
+| Çalışma noktası | Cihazın gerçekten kullanacağı tek eşik. Bizde: bilinen doğrulukta ≤ 5 puan kayıp |
+| OOF (out-of-fold) | Her kaydın, kendisini eğitimde hiç görmemiş bir modelle skorlanması |
+| Hiyerarşik çıktı | Emin olunmayan durumda önce üst grubu söylemek: "rezistif ısıtıcı (muhtemelen kettle, %62)" |

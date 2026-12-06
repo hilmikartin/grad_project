@@ -171,6 +171,49 @@ print(ft.resistive_residual(V[k], I[k]))
 
 </details>
 
+### 3.7 "Tanımadım" kapısı — `src/openset.py` (teori.md D-11)
+
+Bu bölüm 6. durağın boz-gör'ü. Başlangıç kodu (tek bir cihaz bazlı kat; ~1 dakika):
+
+```python
+import numpy as np, pandas as pd
+from sklearn.model_selection import StratifiedGroupKFold
+from sklearn.ensemble import RandomForestClassifier
+from src import train as T
+from src.openset import GaussianGate, decide, OpenSetClassifier
+
+cols = list(T.FEATURE_SETS["hepsi"])
+LOG = ["thd", "crest", "irms", "acilis_tepe", "oturma_s"] + [f"h{k}" for k in range(2, 16)]
+log_idx = [cols.index(c) for c in LOG if c in cols]
+df = T.load_table(); pool = pd.read_csv("results/08_bilinmeyen_havuz.csv")
+classes = sorted(df.label.unique())
+X, yn, g = df[cols].values, df.label.values, df.group.values
+y = np.array([classes.index(c) for c in yn]); Xp = pool[cols].values
+tr, te = next(StratifiedGroupKFold(5, shuffle=True, random_state=0).split(X, y, g))
+gate = GaussianGate(log_idx).fit(X[tr], y[tr])
+rf = RandomForestClassifier(300, class_weight="balanced", random_state=0).fit(X[tr], y[tr])
+```
+
+| # | Değiştir / dene | Önce tahmin et | Neye bak |
+|---|---|---|---|
+| 1 | Bir test laptop'u, bir buzdolabı (havuzdan, `orig_label` "Fridge") ve bir monitör için `gate.distances(x[None])` ve `rf.predict_proba(x[None])` | Hangisi en uzak çıkar? Monitör "yabancı" görünür mü? | en küçük d², log d², RF'nin olasılığı |
+| 2 | `GaussianGate([])` ile log dönüşümünü kapat; mesafe skorunun AUROC'unu karşılaştır | Log dönüşümü işe yarıyor mu? | AUROC |
+| 3 | `openset.py`'de `LedoitWolf` yerine `sklearn.covariance.EmpiricalCovariance` kullan | Büzme olmadan ne olur? | AUROC ve bilinen test kayıtlarının medyan d²'si |
+| 4 | Olasılık skorunun AUROC'u; havuzdaki buzdolaplarına RF ne diyor? | Buzdolabına "emin olmadığını" söyler mi? | ortalama max p, en çok sanılan sınıf |
+| 5 | Olasılığı 0.5–0.67 arasında kalan bir kettle/saç kurutma kaydına `decide(..., heater_p=0.67)` ve `heater_p=0.5` | Çıktı nasıl değişir? | metin |
+| 6 | `OpenSetClassifier(classes, log_idx, max_loss=m).fit(X[tr], yn[tr], g[tr])`, m = 0, 0.05, 0.10 | Kayıp hakkını ikiye katlayınca yakalama ikiye katlanır mı? | eşik, bilinende "tanımadım" ve doğru oranı, yabancıda "tanımadım" |
+
+<details><summary><b>Kontrol</b> (6 Aralık'ta ölçüldü, seed 0, ilk kat)</summary>
+
+1. **Laptop: en yakın laptop, d² = 11.0 (log 2.4), RF %100 laptop. Buzdolabı: en yakın vantilatör, d² = 67 (log 4.2), RF %39 vantilatör. Monitör: en yakın laptop, d² = 27 (log 3.3), RF %97 laptop.** 31 boyutta bulutun tipik bir üyesinin d²'si ~31 civarında olur; laptop bulutun merkezine yakın. Buzdolabı uzak ve RF kararsız: iki skor da alarm veriyor. Monitör ise **içeride** ve RF neredeyse emin. Elektriksel olarak monitör bir laptop adaptörü; bunu bu özniteliklerle hiçbir eşik yakalayamaz. D-11'in ana bulgusu bu tek satırda.
+2. **0.781 → 0.725.** Log dönüşümü mesafe skorunu belirgin iyileştiriyor. Sebep: harmonik oranları ve açılış tepesi gibi öznitelikler çok sağa çarpık; birkaç uç kayıt kovaryansı şişiriyor ve bulut "yayılmış" görünüyor. Log, bulutu Gauss'a yaklaştırıyor.
+3. **AUROC 0.781 → 0.829 (yükseldi!), ama bilinen test kayıtlarının medyan d²'si 21 → 206.** Büzme olmadan bulutlar eğitim kayıtlarına **fazla sıkı** oturuyor (aşırı öğrenme). Hiç görülmemiş bilinen cihazlar bile bulutun çok dışında kalıyor. AUROC sıralamaya baktığı için bu ölçek kaymasını görmüyor; bu katta yabancılar daha da dışarıda kaldığı için sıralama iyileşmiş. Tek bir katın sonucu, tek başına karar vermeye yetmez. **Açık soru:** 10 seed'de büzmesiz kapının çalışma noktası nasıl? (todo'ya eklendi.) Ders: AUROC sıralamayı ölçer, skorun anlamını değil.
+4. **AUROC 0.668. Buzdolaplarında ortalama max p 0.50, ama 48 kaydın 26'sına vantilatör, 18'ine saç kurutma diyor.** RF kararsız ama yine de bir isim veriyor. Olasılık eşiği bu kararsızlığı yakalar; kararsız olmayan yabancıları (monitör gibi) yakalayamaz.
+5. **`heater_p=0.67`: "rezistif ısıtıcı (muhtemelen sac_kurutma, %56)". `heater_p=0.5`: "sac_kurutma".** Aynı tahmin, çekingen söylenmiş hali. Bu iki kayıt zaten doğruydu; bedel bu: doğruların bir kısmı da çekingen söyleniyor.
+6. **max_loss = 0: eşik 4.62, bilinende "tanımadım" %0, yabancıda %7. 0.05: eşik 2.83, bilinende %2.8, doğru 0.869 (değişmedi!), yabancıda %27. 0.10: eşik 1.60, bilinende %19, doğru 0.770, yabancıda %48.** İlk 5 puanlık hak "bedava" çıktı: reddedilen bilinen kayıtlar zaten yanlış tahmin edilenlerdi, doğruluk hiç düşmedi. İkinci 5 puan pahalı: bilinen cihazların beşte birine "tanımadım" demeye başlıyor. Takas eğrisi (`08_esik_egrisi.png`) tam bu: solda düz, sonra hızla düşüyor.
+
+</details>
+
 ---
 
 ## 4. Sıfırdan yazma alıştırmaları
@@ -183,6 +226,8 @@ Boz-gör seni 2. seviyeye taşır. 3. seviyeye geçmek için bazı parçaları *
 4. **RC filtre:** Sayısal filtreyi yazmadan önce kâğıtta hesapla: 750 Hz'te |H| kaç? Sonra `scipy.signal.freqz` ile koddaki filtrenin cevabını çizdir ve hesabınla karşılaştır.
 5. **Grup bazlı bölme:** `StratifiedGroupKFold` kullanmadan, 15–20 satırda kendi "cihaz bazlı 5 kat"ını yaz: grupları karıştır, beşe böl, her kat için o gruplara ait kayıtları test yap. Sonra kendi bölmende hiçbir grubun hem eğitimde hem testte olmadığını bir `assert` ile kontrol et (`train.py`'yi yazarken de aynı kontrol yapıldı). Sınıf oranlarını korumadığın için hangi katta hangi sınıfın hiç olmayabileceğini düşün: `StratifiedGroupKFold`'daki "Stratified" bu sorunu çözüyor.
 6. **En küçük kareler:** Sentetik bir sinüs gerilim üret, akımı `v/30` yap ve üstüne %1 gürültü ekle. ĝ'yi önce tek satırda (Σvi/Σv²) bul, sonra `a·v + b·v₉₀` modelini kendi normal denklemlerinle (2×2 matris) çöz. `np.linalg.lstsq` ile karşılaştır. Akımı 3° kaydırınca a ve b nasıl değişiyor? atan2(b, a) kaç çıkıyor?
+
+7. **Mahalanobis kapısı:** İki boyutlu iki sınıf üret: biri yuvarlak (σ = 1, 1), biri uzun ve yatık (σ = 3, 0.3, 30° döndürülmüş). Her sınıfın ortalamasını ve kovaryansını `np.cov` ile hesapla, `np.linalg.inv` ile tersini al, (x−μ)ᵀ Σ⁻¹ (x−μ)'yü yaz. Uzun bulutun ekseni boyunca 3 birim ötedeki nokta ile ona dik 3 birim ötedeki noktanın d²'sini karşılaştır. Öklid mesafesi ikisine aynı der; Mahalanobis neden farklı der? Sonra bir sınıftan yalnızca 5 nokta al: kovaryans ne kadar oynuyor?
 
 Takıldığın yerde koda bakmak serbest. Ama önce en az 10 dakika kendin dene: o 10 dakikada kafanda oluşan soru, cevabı okuduğunda onu kalıcı yapan şey.
 
@@ -324,6 +369,11 @@ Bu soruların her birine kağıda bakmadan, kendi cümlelerinle 1–2 dakikada c
 - [ ] Sonuçlarınızdaki oynama nereden geliyor: modelden mi, veriden mi? Nasıl gösterdiniz? (Bölüm 3.5 Kontrol 4)
 - [ ] Kettle ile saç kurutmayı ayırmak için ne denediniz, neden tam olmadı? Şimdiki çözümünüz ne? (D-08, D-09, D-10: hiyerarşik çıktı)
 - [ ] Açık veri setlerinin ölçüm faz hatasını nasıl buldunuz, kendi donanımınızda bunu nasıl önleyeceksiniz? (D-10, kettle kalibrasyonu)
+- [ ] Prize tanımadığı bir cihaz takılırsa ne olur? "Tanımadım" diyebiliyor mu, ne kadar? (D-11)
+- [ ] Monitör takarsak ne der, neden? Bu bir hata mı? (D-11 Yorum 1: öznitelikler yük fiziğini tanımlıyor)
+- [ ] Eşiği nasıl seçtiniz? Bilinmeyen cihaz verisini eşik seçiminde kullandınız mı? (D-11, `OpenSetClassifier.fit`)
+- [ ] AUROC'u en yüksek yöntemi neden seçmediniz? (D-11 Sonuç 1, Bölüm 3.7 Kontrol 3)
+- [ ] "Rezistif ısıtıcı (muhtemelen …)" çıktısı ne kadar dürüst, bedeli ne? (D-11 Sonuç 3)
 - [ ] Sisteminizin en zayıf yanı ne? Daha fazla zamanınız olsa neyi değiştirirdiniz?
 
 Son soru hemen her jüride gelir. Bu soruya dürüst ve somut bir cevap vermek ("cihaz bazlı doğruluğumuz %59, sebebi şu, şunu denerdik") projeyi gerçekten anladığını en iyi gösteren şeydir.

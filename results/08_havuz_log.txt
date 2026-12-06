@@ -1,0 +1,15 @@
+  havuz: 200 kayıt
+  havuz: 400 kayıt
+  havuz: 600 kayıt
+  havuz: 800 kayıt
+  havuz: 1000 kayıt
+  havuz: 1200 kayıt
+  havuz: 1400 kayıt
+  havuz: 1600 kayıt
+  havuz: 1800 kayıt
+Bilinmeyen havuz: 1964 kayıt, 60 tip
+dataset           COOLL  PLAID  WHITED
+tur                                   
+elektronik           40    314     430
+motor               480    130     230
+rezistif benzeri     20      0     320

@@ -1041,6 +1041,100 @@ Denediğimiz her şey, olumsuz sonuç verse bile buraya yazılıyor. Amaç, rapo
 
 ---
 
+### D-11 · "Tanımadım" demek ve hiyerarşik çıktı
+
+- **Basitçe:** Model şimdiye kadar her prize takılan şeye altı isimden birini veriyordu; buzdolabını da "vantilatör" diye çağırıyordu. Bu deneyde modele **"tanımadım" deme hakkı** verdik ve bu hakkı ne kadar iyi kullandığını, hiç görmediği 60 tip, 1964 kayıtlık bir "yabancılar havuzu"yla ölçtük. Bilinen cihazlarda en fazla 5 puan doğruluk kaybetmeye razı olunca yabancıların **~%40'ını** yakalıyor. Yakalayamadıkları rastgele değil: monitör, modem, oyun konsolu "laptop" sanılıyor (hepsi aynı anahtarlamalı güç kaynağı), matkap, testere, planya "süpürge" sanılıyor (hepsi aynı fırçalı motor), ütü, tost makinesi, ocak "rezistif" sanılıyor (hepsi direnç). **Öznitelikler cihazın kimliğini değil yükün fiziğini anlatıyor.** Fiziği aynı olanı ayırmak bu yöntemle mümkün değil. Kettle ↔ saç kurutma karışıklığı için de D-10'da planlanan hiyerarşik çıktı yazıldı: "emin ama yanlış isim" %14.6'dan %5'e iniyor.
+- **Tarih:** 6 Aralık 2026
+- **Soru:** (1) Model, eğitimde görmediği bir cihaz takıldığında bunu fark edebilir mi? En iyi "yabancılık" ölçüsü hangisi, bedeli ne? (2) Kettle ↔ saç kurutma karışıklığı, yanlış isim vermek yerine dürüst bir "ısıtıcı, muhtemelen X" çıktısına çevrilebilir mi?
+
+> **Sezgi: Olasılık neden yetmez?** Rastgele orman (RF) her kayda altı sınıf arasında paylaştırılmış bir olasılık verir; toplamı her zaman 1. Buzdolabını gördüğünde "hiçbiri" diyemez, 1'i altı sınıfa bölmek zorunda. Buzdolabı motorlu olduğu için olasılığın çoğu "vantilatör"e gider, model kendinden emin görünür. Olasılık, "bu altısından hangisi?" sorusunun cevabı; "bu altısından biri mi?" sorusunun değil.
+
+> **Sezgi: Mahalanobis mesafesi.** Her sınıfın eğitim kayıtlarını 31 boyutlu öznitelik uzayında bir **bulut** gibi düşün. Yeni kayıt hangi bulutun içinde? Sıradan (Öklid) mesafe bulutun şeklini bilmez. Oysa bulutlar yuvarlak değil, uzun ve yatık: örneğin laptop bulutunda THD çok oynar, güç faktörü az. Mahalanobis mesafesi, mesafeyi bulutun o yöndeki **yayılmasıyla** böler: d² = (x−μ)ᵀ Σ⁻¹ (x−μ). Bulutun uzun ekseni boyunca 3 birim gitmek "normal", kısa ekseni boyunca 3 birim gitmek "çok tuhaf" sayılır. d² ≈ boyut sayısı (≈ 31) bulutun tipik bir üyesi demek. d² ≈ 120 (log d² ≈ 4.8, Mahalanobis'in çalışma noktasındaki eşiği) bulutun çok dışında demek. Kayıt **en yakın** buluta göre ölçülür. Bir sınıfta 100–300 kayıt var, 31×31 = 961 sayılık kovaryans tahmini gürültülü olurdu. Bunun için Ledoit–Wolf "büzme" (shrinkage) kullanıldı: kovaryansı bir miktar küreye doğru çeker, tersini kararlı kılar.
+
+> **Sezgi: Eşik, AUROC ve çalışma noktası.** Her kayda bir "yabancılık" skoru veriyoruz. Bir eşik seçip üstünü "tanımadım" diyoruz. Eşiği düşürürsen daha çok yabancı yakalarsın ama bilinen cihazlara da "tanımadım" demeye başlarsın. Bu bir **takas**. AUROC, "rastgele bir yabancı ile rastgele bir bilinen seçsem, yabancının skoru daha yüksek mi?" sorusuna evet deme olasılığı. 0.5 yazı tura, 1.0 kusursuz. AUROC bütün eşiklerin ortalaması, oysa cihaz tek bir eşikle çalışacak. Bu yüzden asıl ölçü **çalışma noktası**: bilinen cihazlarda doğruluktan en fazla 5 puan vazgeçerek en çok kaç yabancıyı yakalıyoruz? Eşik **yalnızca bilinen cihazlardan** seçiliyor; sahada da elimizde yalnızca onlar olacak.
+
+- **Yöntem:**
+  - **Bilinen veri:** 6 sınıflı tablo (1279 kayıt), öznitelik seti `hepsi` (ölçeksiz + mutlak + açılış, 31 öznitelik). Cihaz bazlı 5 kat, 10 seed. Her katta RF ve Gauss kapısı yalnız eğitim cihazlarıyla eğitiliyor; test cihazları ve havuz ona sorulup skorlanıyor.
+  - **Yabancılar havuzu** (`08_bilinmeyen_havuz.csv`): 1964 kayıt, 60 tip. PLAID'den klima, CFL, buzdolabı, mikrodalga, çamaşır makinesi; WHITED'dan proje eşlemesinde olmayan tüm etiketler (Heater hariç, çünkü rezistif sınıfına çok yakın); COOLL'dan eşlenmeyen bütün aletler ve elektronik lambalar. Fiziğe göre üç tür: elektronik 784, motor 840, rezistif benzeri 340.
+  - **Üç skor** (büyük = daha yabancı):
+    1. olasılık: −max p
+    2. mesafe: log d², en yakın sınıfa
+    3. birleşik: ikisi bilinen test kayıtlarına göre standartlaştırılıp toplanıyor, z₁ + z₂
+  - **Sınıf dışarıda bırakma:** Altı sınıftan biri eğitimden tamamen çıkarılıp "yabancı" yapılıyor (3 seed).
+  - **Hiyerarşik çıktı:** En yüksek olasılık kettle ya da saç kurutmaysa ve `heater_p`'nin altındaysa çıktı "rezistif ısıtıcı (muhtemelen X, %p)". `heater_p` 0.5'ten 1'e taranıyor.
+  - **Log dönüşümü:** Çarpık öznitelikler (THD, crest, I_rms, açılış tepesi, oturma süresi, harmonikler) Gauss kapısına girmeden önce log1p'den geçiyor. Bulutlar daha "yuvarlak" olsun, Gauss varsayımı daha az yanlış olsun diye. RF dönüşümsüz.
+
+- **Sonuç 1 · Çalışma noktası** (10 seed; bilinen cihazlarda taban doğruluk 0.915 ± 0.014):
+
+| Skor | AUROC | Yabancı yakalama | Bilinende doğru ve kabul |
+| --- | --- | --- | --- |
+| olasılık | 0.661 ± 0.010 | 0.338 ± 0.040 | 0.868 |
+| Mahalanobis | **0.804** ± 0.006 | 0.277 ± 0.024 | 0.866 |
+| birleşik | 0.778 ± 0.008 | **0.398** ± 0.036 | 0.867 |
+
+  ![Eşik eğrisi](results/08_esik_egrisi.png)
+
+  **Çelişki gibi görünen durum:** Mahalanobis'in AUROC'u en yüksek ama çalışma noktasında en az yakalayan o. Eğriye bakınca sebep görünüyor: Mahalanobis'in üstünlüğü eğrinin **sağında**, yani yabancıların %50'sinden fazlasını yakalamaya razı olup bilinenlerden çok kaybettiğimiz bölgede. Bizim ilgilendiğimiz sol üst köşede (az kayıp) birleşik skor önde. İki skor farklı yabancıları yakalıyor: olasılık "iki sınıf arasında kalmış" kayıtları, mesafe "hiçbir buluta benzemeyen" kayıtları. Toplam ikisinin ortak işini yapıyor. **AUROC tek başına yöntem seçmek için yanıltıcı olabilir.** Seçimi çalışma noktası belirlemeli.
+
+- **Sonuç 2 · Neyi yakalıyor, neyi yakalayamıyor?**
+
+| Tür | olasılık | Mahalanobis | birleşik |
+| --- | --- | --- | --- |
+| elektronik (784) | 0.32 | 0.43 | **0.45** |
+| motor (840) | 0.31 | 0.19 | **0.37** |
+| rezistif benzeri (340) | **0.45** | 0.14 | 0.34 |
+
+  ![Tip bazında](results/08_tip_bazinda.png)
+
+  - **Kolay yakalananlar:** bilinen hiçbir sınıfa fiziksel olarak benzemeyenler. Buzdolabı, klima, çamaşır makinesi, su pompası (indüksiyon motoru: neredeyse sinüs akım, düşük güç faktörü, hiçbir sınıfta yok); masaüstü PC, mikrodalga, lazer yazıcı (aktif PFC'li ya da çok yüksek güçlü elektronik); havya, düz ütü, sivrisinek kovucu (WHITED'da tip başına 1–2 cihaz; muhtemelen güç seviyeleri ya da açılışları bilinen sınıfların dışında).
+  - **Hiç yakalanmayanlar ve neye benzetildikleri:**
+    - Monitör, kablo modem, oyun konsolu, ağ anahtarı, HiFi, CFL → **laptop** (hepsi köprü doğrultucu + kapasitör + anahtarlamalı güç kaynağı, aynı sivri akım)
+    - Taşlama, planya, freze, çit budama, dekupaj testere → **süpürge** (hepsi fırçalı üniversal motor)
+    - Ocak, kahve makinesi, fritöz, fanlı ısıtıcı → **rezistif**; halojen → **akkor**; boya sökücü → **saç kurutma**
+  - **Sınıf dışarıda bırakma** (birleşik skor, yakalama):
+    - laptop 0.98, süpürge 1.00: bunlar fiziksel olarak tek; çıkarılınca hiçbir şeye benzemiyorlar.
+    - vantilatör 0.56 (→ akkor sanılıyor), saç kurutma 0.43 (→ rezistif), akkor 0.19 (→ vantilatör), rezistif 0.04 (→ saç kurutma).
+    - Kettle'ı eğitimden çıkarınca model onu %98 "saç kurutma" sanıyor ve neredeyse hiç "tanımadım" demiyor. Bu, D-10'un bulgusunun başka bir açıdan doğrulanması: bu iki sınıf öznitelik uzayında **aynı bulut**.
+
+- **Sonuç 3 · Hiyerarşik çıktı** (kettle ve saç kurutma kayıtları, 10 seed):
+
+| heater_p | Emin ve doğru isim | "Rezistif ısıtıcı (muhtemelen …)" | Emin ama yanlış isim | Başka sınıf sanıldı |
+| --- | --- | --- | --- | --- |
+| 0.50 (hiyerarşi yok) | 0.820 | 0.027 | **0.146** | 0.007 |
+| **0.67** | 0.675 | 0.268 | **0.050** | 0.007 |
+| 1.00 (hep hiyerarşik) | 0.000 | 0.993 | 0.000 | 0.007 |
+
+  ![Hiyerarşik çıktı](results/08_hiyerarsik.png)
+
+  `heater_p` = 0.67, "emin ama yanlış isim ≤ %5" kuralını sağlayan en küçük değer. Bedeli: doğru isimlerin bir kısmı da (%82 → %67.5) "muhtemelen …" diye çekingen söyleniyor. Bunların çoğunda "muhtemelen" kısmındaki isim zaten doğru.
+
+- **Sonuç 4 · Demo paketi uçtan uca** (`OpenSetClassifier`, seed 0, cihaz bazlı 5 kat). Eşiği ve normalizasyonu kendi içinde, yalnızca eğitim cihazlarının iç çapraz doğrulamasından seçiyor; test cihazları ve havuz ona hiç gösterilmiyor:
+
+| Bilinen cihazlarda | Oran |
+| --- | --- |
+| tam doğru isim | 0.859 |
+| doğru grupta hiyerarşik ("rezistif ısıtıcı …") | 0.052 |
+| "tanımadım" (gereksiz) | 0.052 |
+| yanlış isim | 0.036 |
+
+  Yabancılara "tanımadım" deme oranı **0.346**. Ölçülen çalışma noktasından (0.398) biraz düşük; çünkü burada eşik dışarıdan ayarlanmıyor, sahadaki gibi eğitim verisinden kendisi seçiyor. Gerçekçi beklenti bu sayı.
+
+- **Yorum:**
+  1. **Asıl bulgu: öznitelikler yük tipini tanımlıyor.** Altı sınıfımız aslında altı **yük fiziği**: saf direnç, direnç + küçük motor, anahtarlamalı güç kaynağı, kondansatörlü indüksiyon motoru, ısınan tungsten tel, fırçalı motor. "Tanımadım" kapısı yalnızca bu altı fiziğin hiçbirine uymayan yükleri yakalayabilir. Monitör ile laptop elektriksel olarak aynı şey; onları ayırmak için ya başka bir bilgi (güç seviyesi, kullanım zamanı) ya da daha ince bir imza gerekir.
+  2. **Bu bir başarısızlık değil, tasarım bilgisi.** Demo çıktısını buna göre çerçevelemek dürüst olur: "Anahtarlamalı güç kaynağı · muhtemelen laptop". Jüri monitör takarsa model "laptop" demek yerine "elektronik adaptör, muhtemelen laptop" der ve doğru söylemiş olur.
+  3. **Birleşik skor iki yöntemin ortalaması gibi davranıyor, ikisinin birleşimi gibi değil.** Mahalanobis'in tek başına çok iyi yakaladığı bazı tipleri (ağ anahtarı 0.97, meyve sıkacağı 0.97, projeksiyon 1.00) birleşik skor kaçırıyor; olasılık skoru onları "normal" bulduğu için toplam eşiği aşmıyor. **"İkisinden biri alarm verirse" (VEYA kapısı)** denenmedi; todo'ya eklendi.
+- **Karar:**
+  - **Demo:** `OpenSetClassifier` (RF + Gauss kapısı + birleşik skor, bilinen doğrulukta ≤ 5 puan kayıp, `heater_p` = 0.67).
+  - **Çıktı biçimi (öneri, kendi verimizle kesinleşecek):** "Yük tipi · muhtemelen cihaz (%p)". Rezistif ısıtıcı hiyerarşisi bu genel kuralın özel bir hali. Ekranda/uygulamada tek satır.
+  - **Kendi verimizde tekrar:** Kendi ölçtüğümüz cihazlarla eşik yeniden seçilecek. Kalibrasyonlu donanımımızın gürültüsü ve faz hatası farklı olduğu için bulutların şekli değişecek; açık veri setlerinden seçilen eşik doğrudan taşınmamalı.
+- **Kısıtlar:**
+  - Havuz WHITED ağırlıklı (60 tipin 40'ı). WHITED'ın her tipte az cihazı var; tip bazında oranların çoğu 1–3 cihaza dayanıyor.
+  - Gauss kapısı her sınıfı tek bir bulut sayıyor; saç kurutmanın iki kademesi gibi çok tepeli sınıflarda bulut gereğinden geniş çıkıyor.
+  - Açılış öznitelikleri D-09'da kırılgan bulunmuştu. Kapı onları da kullanıyor; açılışı farklı ölçülmüş bir cihaz "yabancı" görünebilir.
+- **Dosyalar:** `src/openset.py` → `GaussianGate`, `decide()`, `OpenSetClassifier`; `scripts/08_tanimadim.py`; `results/08_bilinmeyen_havuz.csv`, `08_havuz_log.txt`, `08_calisma_noktasi.csv`, `08_tip_bazinda.csv`, `08_sinif_disarida.csv`, `08_hiyerarsik.csv`, `08_demo_paketi.csv`, `08_esik_egrisi.png`, `08_tip_bazinda.png`, `08_hiyerarsik.png`, `08_log.txt`
+
+---
+
 ## Kaynakça
 
 1. Hart, G. W. (1992). Nonintrusive appliance load monitoring. *Proceedings of the IEEE*, 80(12), 1870–1891.
@@ -1058,5 +1152,9 @@ Denediğimiz her şey, olumsuz sonuç verse bile buraya yazılıyor. Amaç, rapo
 13. IEC 61000-4-7: Harmonik ve ara harmonik ölçüm yöntemleri.
 14. IEC 61000-3-2: Harmonik akım emisyon sınırları.
 15. IEEE Std 1459: Sinüzoidal, sinüzoidal olmayan, dengeli ve dengesiz koşullarda güç büyüklüklerinin tanımları.
+16. Hendrycks, D., & Gimpel, K. (2017). A baseline for detecting misclassified and out-of-distribution examples in neural networks. *ICLR*. (olasılık eşiği; D-11)
+17. Lee, K., Lee, K., Lee, H., & Shin, J. (2018). A simple unified framework for detecting out-of-distribution samples and adversarial attacks. *NeurIPS*. (sınıf başına Gauss + Mahalanobis; D-11)
+18. Ledoit, O., & Wolf, M. (2004). A well-conditioned estimator for large-dimensional covariance matrices. *Journal of Multivariate Analysis*, 88(2). (kovaryans büzme; D-11)
+19. Fawcett, T. (2006). An introduction to ROC analysis. *Pattern Recognition Letters*, 27(8). (ROC/AUROC; D-11)
 16. Kahl, M., Haq, A. U., Kriechbaumer, T., & Jacobsen, H.-A. (2016). WHITED – A Worldwide Household and Industry Transient Energy Data Set. *3rd International Workshop on Non-Intrusive Load Monitoring*.
 17. Picon, T. vd. (2016). COOLL: Controlled On/Off Loads Library, a public dataset of high-sampled electrical signals for appliance identification. arXiv:1611.05803.

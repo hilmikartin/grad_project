@@ -1,0 +1,88 @@
+Bilinmeyen havuz: 1964 kayıt, 60 tip
+dataset           COOLL  PLAID  WHITED
+tur                                   
+elektronik           40    314     430
+motor               480    130     230
+rezistif benzeri     20      0     320
+
+Çalışma noktası (bilinen doğrulukta ≤ 5 puan kayıp), 10 seed ortalaması ± std:
+          auroc        yakalama        bilinen_dogru        taban_dogruluk          esik       
+           mean    std     mean    std          mean    std           mean    std   mean    std
+yontem                                                                                         
+birlesik  0.778  0.008    0.398  0.036         0.867  0.014          0.915  0.014  2.366  0.209
+mesafe    0.804  0.006    0.277  0.024         0.866  0.014          0.915  0.014  4.772  0.081
+olasilik  0.661  0.010    0.338  0.040         0.868  0.013          0.915  0.014 -0.595  0.032
+
+Tür bazında "tanımadım" oranı:
+                  olasilik  mesafe  birlesik  kayit
+tur                                                
+elektronik           0.317   0.427     0.449    784
+motor                0.312   0.194     0.373    840
+rezistif benzeri     0.451   0.139     0.343    340
+
+Yakalanamayan (birleşik < %30) bilinmeyenler ve neye benzetildikleri:
+dataset               orig_label              tur  yakalama   mesafe  olasilik     sanilan
+  COOLL                  Grinder            motor  0.000000 0.292500  0.000000     supurge
+  COOLL            PaintStripper rezistif benzeri  0.000000 0.000000  0.000000 sac_kurutma
+  COOLL                   Router            motor  0.000000 0.000000  0.000000     supurge
+  COOLL                   Planer            motor  0.000000 0.610000  0.000000     supurge
+  PLAID Compact Fluorescent Lamp       elektronik  0.000000 0.021714  0.000000      laptop
+ WHITED            CoffeeMachine rezistif benzeri  0.000000 0.000000  0.000000    rezistif
+ WHITED            CableReceiver       elektronik  0.000000 0.000000  0.000000      laptop
+ WHITED               CableModem       elektronik  0.000000 0.000000  0.000000      laptop
+ WHITED                FanHeater rezistif benzeri  0.000000 0.000000  0.200000    rezistif
+ WHITED                DeepFryer rezistif benzeri  0.000000 0.000000  0.010000    rezistif
+ WHITED            NetworkSwitch       elektronik  0.000000 0.970000  0.000000      laptop
+ WHITED                    Stove rezistif benzeri  0.000000 0.000000  0.000000    rezistif
+ WHITED                  Monitor       elektronik  0.000000 0.000000  0.000000      laptop
+ WHITED                  Massage            motor  0.000000 0.223333  0.000000      laptop
+ WHITED                     HIFI       elektronik  0.000000 0.770000  0.000000      laptop
+ WHITED              GameConsole       elektronik  0.000000 0.025000  0.000000      laptop
+  COOLL             HedgeTrimmer            motor  0.001667 0.001667  0.000000     supurge
+ WHITED                   JigSaw            motor  0.010000 0.000000  0.000000     supurge
+ WHITED                  Halogen rezistif benzeri  0.010000 0.000000  0.010000 akkor_ampul
+ WHITED            SandwichMaker rezistif benzeri  0.040000 0.000000  0.620000 sac_kurutma
+ WHITED                     Iron rezistif benzeri  0.040000 0.000000  0.364000    rezistif
+ WHITED               JuiceMaker            motor  0.090000 0.970000  0.000000     supurge
+ WHITED              Desoldering rezistif benzeri  0.100000 0.000000  0.100000  vantilator
+  COOLL                     Lamp       elektronik  0.107500 0.525000  0.047500      laptop
+  COOLL                      Saw            motor  0.125000 0.001250  0.113125     supurge
+ WHITED                  Charger       elektronik  0.145714 0.404286  0.002857      laptop
+ WHITED          DrillingMachine            motor  0.200000 0.000000  0.155000     supurge
+ WHITED                  Toaster rezistif benzeri  0.200000 0.000000  0.582000    rezistif
+ WHITED                Projector       elektronik  0.230000 1.000000  0.000000      laptop
+
+Sınıf dışarıda bırakma (3 seed): yakalama oranı ve en çok neye benzetildiği
+                      yakalama  auroc      sanilan  sanilma
+disarida    yontem                                         
+akkor_ampul birlesik     0.192  0.746   vantilator    1.000
+            mesafe       0.076  0.826   vantilator    1.000
+            olasilik     0.085  0.605   vantilator    1.000
+laptop      birlesik     0.977  0.994   vantilator    0.875
+            mesafe       0.931  0.988   vantilator    0.875
+            olasilik     0.972  0.976   vantilator    0.875
+rezistif    birlesik     0.035  0.646  sac_kurutma    0.976
+            mesafe       0.210  0.775  sac_kurutma    0.976
+            olasilik     0.024  0.451  sac_kurutma    0.976
+sac_kurutma birlesik     0.429  0.761     rezistif    0.842
+            mesafe       0.174  0.684     rezistif    0.842
+            olasilik     0.500  0.780     rezistif    0.842
+supurge     birlesik     1.000  0.994  sac_kurutma    0.708
+            mesafe       0.925  0.984  sac_kurutma    0.708
+            olasilik     0.922  0.983  sac_kurutma    0.708
+vantilator  birlesik     0.555  0.922  akkor_ampul    0.784
+            mesafe       0.442  0.889  akkor_ampul    0.784
+            olasilik     0.386  0.877  akkor_ampul    0.784
+
+Hiyerarşik çıktı: emin-ama-yanlış-isim ≤ %5 olan en küçük heater_p = 0.67
+ kesin_dogru  kesin_yanlis_isim  hiyerarsik  grup_disi_yanlis  esik
+       0.820              0.146       0.027             0.007  0.50
+       0.675              0.050       0.268             0.007  0.67
+       0.000              0.000       0.993             0.007  1.00
+
+Demo paketi (OpenSetClassifier, eşiği kendisi seçiyor, seed 0, 5 kat):
+  tam_dogru                0.859
+  hiyerarsik_dogru_grup    0.052
+  tanimadim_bilinen        0.052
+  yanlis                   0.036
+  tanimadim_bilinmeyen     0.346

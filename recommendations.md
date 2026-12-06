@@ -83,6 +83,7 @@ Notebook'ları keşif için, `src/` altındaki modülleri asıl kod için kullan
 ### 13. Bilinmeyen cihaz tespiti
 Eğitimde olmayan bir cihaz takılınca model yanlış bir sınıf söylemek yerine "tanımadım" demeli. Sınıflandırıcı olasılığına eşik koymak ya da öznitelik uzayında mesafe tabanlı bir yöntem kullanmak mümkün.
 - **Kanıt (D-09):** 3 sınıflı model COOLL'daki elektronik lambaları (PF 0.35–0.56) %100 "laptop", akkor lambaları "rezistif" ya da "saç kurutma" diye etiketledi. Demoda jüri listede olmayan bir cihaz takarsa aynısı olur. Sunumdan önce en azından basit bir olasılık eşiği (ör. en yüksek sınıf olasılığı < 0.6 ise "emin değilim") eklemek ucuz bir önlem.
+- **Sonuç (D-11, 6 Aralık):** 31 Aralık'tan önce yapıldı. Olasılık ve Mahalanobis mesafesini birleştiren kapı, bilinen doğrulukta ≤ 5 puan kayıpla yabancıların ~%40'ını yakalıyor. Elektronik lamba (D-09'un örneği) bu kez: LED lamba %88, CFL %0–50 (ikincisi laptop sanılıyor). Asıl ders: aynı fiziğe sahip yükler (her SMPS, her fırçalı motor) bu özniteliklerle ayrılamıyor; çıktı "yük tipi · muhtemelen cihaz" olmalı. Kod: `src/openset.py` → `OpenSetClassifier`.
 
 ### 14. Sınıflandırıcıyı MCU'ya taşımak
 RF ve XGBoost modelleri emlearn, m2cgen ya da STM32Cube.AI ile C koduna çevrilebilir. Öznitelik hesabı zaten CMSIS-DSP ile MCU'da yapılabilir (`arm_rfft_fast_f32`, `arm_rms_f32`).
