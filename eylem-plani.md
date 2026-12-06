@@ -277,6 +277,8 @@ Güzde zorunlu değil. Yapılırsa basit, açıklanabilir kurallar yeter:
 ### 4.5 Düşük güç alt sınırı
 Telefon şarjı ~5 W ≈ 0.02 A, LED lamba ~9 W ≈ 0.04 A. Tasarımın alt sınırı 0.1 A. 2 tur ve ×8 ile 0.02 A → ~16 mV rms ≈ 20 LSB rms: güç ölçülebilir ama harmonik şekli gürültülü.
 - [ ] Donanım gelince sıfır yükte gürültü tabanını ölç, gerçek alt sınırı sayıyla raporla.
+
+**Benzetim sonucu (D-13, 6 Aralık):** Kartın sayısal modeliyle (12 bit, ×8, veri sayfası düzeyinde gürültü) ≥ 100 mA'de sınıflandırmada kayıp yok; 50 mA'de −2, 20 mA'de −3, 5 mA'de −8 puan (makro F1). Gerçek gürültü 5 LSB ise 20 mA'de −14 puan. Kanıt: `results/10_seviye.png`. Yani telefon şarjı "ölçülebilir ama güvenilmez"; asıl sayıyı sıfır yük ölçümü verecek.
 - [ ] Bu cihazlar kapsam dışı ve "bilinmeyen" testinde kullanılır. Öneri sunumunun risk slaytında (R1) telefon şarjı zaten "en zor durum" diye geçiyordu; ölçülmüş bir sayıyla bu riske cevap vermiş oluruz.
 
 ### 4.6 Ölçüm doğrulama ve güvenlik sözleri

@@ -85,6 +85,8 @@ Kod, kartının yaptığı işi bilgisayarda taklit ediyor:
                               + 05'in jobs()/process_one()'ı (havuzu aynı ön işlemeyle çıkarmak için)
  src/events.py            ──▶ (yalnızca numpy; src içinden kimseyi kullanmaz)
  scripts/09_olay_tespiti   ──▶ loader (üçü, ham), events
+ src/hardware.py          ──▶ config, preprocess (RC filtre)
+ scripts/10_donanim        ──▶ hardware, preprocess, features, train + 05'in jobs()'ı
 
  src/preprocess.py        ──▶ config
  src/features.py          ──▶ config
@@ -112,6 +114,7 @@ Hiçbir alıştırma `data/` klasörünü okumaz.
 | `07_rezistif_artik.py` | | | | `resistive_residual` | `train` |
 | `08_tanimadim.py` | | üçü (05 üzerinden) | ✓ | ✓ | `train`, `openset`, 05'in fonksiyonları |
 | `09_olay_tespiti.py` | | üçü (ham) | | | `events` |
+| `10_donanim_benzetimi.py` | | üçü (05 üzerinden) | ✓ | ✓ | `hardware`, `train` |
 | `ex03`, `ex04` | | | ✓ | | |
 | `ex05`–`ex07` | | | ✓ | ✓ | |
 | `ex08` | | | | | scikit-learn |
@@ -156,6 +159,10 @@ Hiçbir alıştırma `data/` klasörünü okumaz.
  09_olay_tespiti ──▶ "cihaz ne zaman takıldı/çıkarıldı?     (ham kayıtlar; diğer deneylerden bağımsız)
                      canlı hatta ne zaman sınıflandırılır?" → D-12
                      ↳ results/09_rms.npz  ◀── önbellek
+      ▼
+ 10_donanim_benzetimi ──▶ "bizim 12 bitlik kartımız sonucu bozar mı? (05'in periyotları + ham kayıtlar)
+                          en küçük ölçülebilir akım?" → D-13
+                          ↳ results/10_oznitelikler_kart.csv  ◀── önbellek
 ```
 
 **Kural:** 04'ü 03'ten önce çalıştırırsan son bölümü (saç kurutma aktarım testi) atlanır.
@@ -174,6 +181,7 @@ Hiçbir alıştırma `data/` klasörünü okumaz.
 | `features.py` | Temsilci periyodu ~30 sayıya çevirir. | `feature_vector`, `harmonic_spectrum`, `power_quantities`, `transient_features`, `resistive_residual` | FFT, harmonik, THD, PF, crest, açılış, rezistif artık (en küçük kareler) |
 | `train.py` | Sınıflandırıcıyı ölçer: cihaz bazlı 5 kat, 10 seed, makro F1 ortalama ± std. Tabloyu ve temsilci periyotları da okur. Diğer deneyler `import` eder; `python -m src.train` temel çizgiyi üretir. | `evaluate`, `summarize`, `load_table`, `add_fine_labels` | grup bazlı çapraz doğrulama, seed, standart hata, makro F1, temel çizgi, ince etiket |
 | `openset.py` | Eğitilmiş modelin yanına "tanımadım" kapısı ve "rezistif ısıtıcı (muhtemelen …)" çıktısı ekler. `OpenSetClassifier` demo için hazır paket: eşiğini kendisi seçer. | `GaussianGate`, `decide`, `OpenSetClassifier` | açık küme, Mahalanobis, Ledoit–Wolf, eşik, çalışma noktası, hiyerarşik çıktı |
+| `hardware.py` | Kartımızın sayısal benzetimi: SCT-013 (2 tur), ×1/×8 kanal ve seçimi, ZMPT, 12 bit ADC ve gürültüsü. Açık veri kaydını "bizim kart ölçseydi" haline getirir. | `Board` (`record`, `measure_current`, `measure_voltage`) | kuantalama, LSB, ENOB, kazanç, kanal seçimi, taşma |
 | `events.py` | Canlı akışta "cihaz takıldı / çıkarıldı / kademe değişti" anını ve akımın oturduğu anı bulur. Demoda `ThresholdDetector(h=0.8)`. | `CusumDetector`, `ThresholdDetector`, `cycle_rms_blocks`, `oracle_events` | olay tespiti, CUSUM, değişim noktası, oturma, yanlış alarm |
 | `__init__.py` | Boş. `src`'yi Python paketi yapar, `import` için gerekli. | — | paket |
 
@@ -189,6 +197,7 @@ Hiçbir alıştırma `data/` klasörünü okumaz.
 | `07_rezistif_artik.py` | Kettle ile saç kurutma, akımın gerilimle açıklanamayan kısmından ayrılır mı? (D-10) | 05'in tablosu ve periyotları | `07_sonuclar.csv`, `07_artik_dagilim.png`, `07_ikili_f1.png` |
 | `08_tanimadim.py` | Model hiç görmediği cihazı fark eder mi? Kettle/saç kurutmada yanlış isim yerine "ısıtıcı, muhtemelen …" (D-11) | 05'in tablosu + 60 tiplik yabancılar havuzu | `08_esik_egrisi.png`, `08_tip_bazinda.png`, `08_hiyerarsik.png`, `08_demo_paketi.csv` |
 | `09_olay_tespiti.py` | Cihazın takıldığı/çıkarıldığı an ne kadar hızlı, kaç yanlış alarmla yakalanır? CUSUM basit eşikten iyi mi? (D-12) | Üç veri setinin ham kayıtları | `09_takas.png`, `09_ornekler.png`, `09_seviye.csv` |
+| `10_donanim_benzetimi.py` | Kartımızın 12 bitlik ölçümü sınıflandırmayı bozar mı? Ne kadar küçük akım ölçülebilir? (D-13) | 05'in periyotları + ham kayıtlar | `10_seviye.png`, `10_kart_ozet.csv`, `10_kanal.csv` |
 
 ### `exercises/` — alıştırmalar (çalıştırılır, gerçek veri gerekmez)
 
@@ -224,6 +233,7 @@ Rehber: `exercises/README.md`, cevaplar: `exercises/CEVAPLAR.md`.
 | `preprocess.py` | 01–04, ex03–ex07 | Aynı şekilde önbellekleri sil |
 | `features.py` | 01–04, ex05–ex07 | Aynı şekilde önbellekleri sil |
 | `loader.py` | Veri okuyan scriptler (01–05) | Önbelleğe gerek yok, ama PLAID okuma değiştiyse `data/6170897_*.npz`'yi, sınıf eşlemesi değiştiyse `results/05_oznitelikler_6sinif.csv`'yi sil |
+| `hardware.py` | 10'un sonuçları | `python scripts/10_donanim_benzetimi.py --yeniden` |
 | `events.py` | 09'un sonuçları | `python scripts/09_olay_tespiti.py` (RMS önbelleğine dokunma) |
 | `openset.py` | 08'in sonuçları | `python scripts/08_tanimadim.py` (havuz önbelleğine dokunma) |
 | `train.py` | Sonuç tabloları (06_*) | `python -m src.train` ile yeniden üret; öznitelik önbelleklerine dokunma |
@@ -233,6 +243,7 @@ Rehber: `exercises/README.md`, cevaplar: `exercises/CEVAPLAR.md`.
 - `results/03_oznitelikler.csv`: 03 oluşturur, 04 ve ex09 okur.
 - `results/04_cooll_oznitelikler.csv`: 04 oluşturur.
 - `results/05_oznitelikler_6sinif.csv` ve `results/05_periyotlar.npz`: 05 birlikte oluşturur, `train.py` okur. npz git'e girmez; `05_veri_tablosu.py --yeniden` ile üretilir.
+- `results/10_oznitelikler_kart.csv`: 10 oluşturur (karttan geçmiş 6 sınıflı tablo).
 - `results/09_rms.npz`: 09 oluşturur (3253 kaydın periyot RMS'i). git'e girmez; `--yeniden` ile üretilir.
 - `results/08_bilinmeyen_havuz.csv`: 08 oluşturur (60 tip, 1964 kayıt). `preprocess`/`features` değişirse `--yeniden` ile baştan çıkar.
 - `data/6170897_<sınıflar>.npz`: `loader.load_plaid` oluşturur.

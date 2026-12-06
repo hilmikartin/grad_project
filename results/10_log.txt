@@ -1,0 +1,47 @@
+Kart: 1 LSB = 0.806 mV; ×1: 8.06 mA/LSB, tepe 16.5 A; ×8: 1.01 mA/LSB, tepe 2.06 A
+Sıfır yükte akım gürültüsü (×8): 0.66 mA rms/örnek; 10 periyot ortalamasından sonra 0.20 mA rms
+
+Bölüm A: seviye taraması (öznitelik seti: ölçeksiz + açılış, açılış temiz)
+ seviye_mA  x8_orani  hata_thd  hata_pf  hata_h3_oran  hata_h5_oran  hata_crest  hata_cos_phi1  hata_thd_laptop  hata_thd_rezistif  hata_thd_vantilator  makro_f1  makro_f1_std  temizle_ayni_tahmin  makro_f1_temiz
+         5    1.0000    0.0029   0.0009        0.0019        0.0019      0.0665         0.0002           0.0046             0.0046               0.0025    0.8212        0.0127               0.9210          0.9008
+        10    1.0000    0.0011   0.0002        0.0010        0.0009      0.0294         0.0001           0.0020             0.0011               0.0010    0.8529        0.0134               0.9437          0.9008
+        20    1.0000    0.0005   0.0001        0.0005        0.0005      0.0126         0.0001           0.0011             0.0005               0.0004    0.8702        0.0076               0.9596          0.9008
+        50    1.0000    0.0002   0.0000        0.0002        0.0002      0.0042         0.0000           0.0004             0.0002               0.0002    0.8779        0.0049               0.9685          0.9008
+       100    1.0000    0.0001   0.0000        0.0001        0.0001      0.0016         0.0000           0.0002             0.0001               0.0001    0.8914        0.0072               0.9846          0.9008
+       200    1.0000    0.0000   0.0000        0.0000        0.0000      0.0007         0.0000           0.0001             0.0000               0.0000    0.8965        0.0023               0.9930          0.9008
+       500    0.9655    0.0000   0.0000        0.0000        0.0000      0.0003         0.0000           0.0000             0.0000               0.0000    0.9008        0.0005               0.9953          0.9008
+      2000    0.0000    0.0000   0.0000        0.0000        0.0000      0.0005         0.0000           0.0001             0.0000               0.0000    0.8985        0.0034               0.9917          0.9008
+      8000    0.0000    0.0000   0.0000        0.0000        0.0000      0.0002         0.0000           0.0862             0.0000               0.0000    0.9000        0.0007               0.9990          0.9008
+
++2.0 LSB ek gürültü: makro F1 {5: 0.725, 10: 0.794, 20: 0.85, 50: 0.88, 100: 0.883, 200: 0.882, 500: 0.897, 2000: 0.882, 8000: 0.902}
+
++5.0 LSB ek gürültü: makro F1 {5: 0.484, 10: 0.712, 20: 0.756, 50: 0.849, 100: 0.877, 200: 0.877, 500: 0.885, 2000: 0.877, 8000: 0.899}
+
+Bölüm B: ham kayıtlar karttan geçerek
+  200 kayıt
+  400 kayıt
+  600 kayıt
+  800 kayıt
+  1000 kayıt
+  1200 kayıt
+Ortak kayıt: 1279
+
+Kanal kullanımı (×8'de geçen periyot oranı, kayıt başına kanal değişimi):
+             x8_orani  kanal_degisimi
+label                                
+akkor_ampul     0.996           1.250
+laptop          0.792           3.307
+rezistif        0.050           1.000
+sac_kurutma     0.097           2.840
+supurge         0.150           1.046
+vantilator      0.954           0.177
+
+Makro F1 (cihaz bazlı, 5 seed):
+                veri oznitelik  makro_f1   std  f1_akkor_ampul  f1_laptop  f1_rezistif  f1_sac_kurutma  f1_supurge  f1_vantilator
+temiz (T-01 tablosu)  olceksiz     0.792 0.010           0.855      0.915        0.529           0.795       0.936          0.723
+temiz (T-01 tablosu)     hepsi     0.886 0.012           0.963      0.961        0.649           0.879       0.948          0.917
+      kart benzetimi  olceksiz     0.789 0.018           0.852      0.913        0.522           0.788       0.936          0.722
+      kart benzetimi     hepsi     0.894 0.013           0.966      0.961        0.677           0.887       0.950          0.924
+
+THD farkı kart ↔ temiz (medyan, sınıf): {'akkor_ampul': 0.0, 'laptop': 0.0007, 'rezistif': 0.0, 'sac_kurutma': 0.0, 'supurge': 0.0, 'vantilator': 0.0}
+PF farkı (medyan): {'akkor_ampul': 0.0, 'laptop': 0.0002, 'rezistif': 0.0, 'sac_kurutma': 0.0, 'supurge': 0.0, 'vantilator': 0.0}

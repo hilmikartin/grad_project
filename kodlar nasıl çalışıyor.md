@@ -597,6 +597,35 @@ Canlı akışta "cihaz şimdi takıldı / çıkarıldı / kademesi değişti" di
 
 **Çıktılar:** `09_rms.npz` (önbellek), `09_kayitlar.csv`, `09_tarama.csv`, `09_calisma_noktasi.csv`, `09_sinif_bazinda.csv`, `09_seviye.csv`, `09_takas.png`, `09_ornekler.png`, `09_log.txt`.
 
+## 13f. `src/hardware.py` — kartımızın benzetimi (D-13)
+
+**`Board`** bir veri sınıfı: kartın bütün sayıları alan olarak duruyor (vref, bits, vbias, sens_per_turn, turns, gain_hi, v_center, v_scale, noise_lsb, extra_noise_lsb, margin, gain_err). Bir sayıyı değiştirip aynı deneyi yeniden çalıştırmak için `Board(turns=1)` gibi yazmak yeterli.
+
+- `lsb`, `amps_per_lsb`, `full_scale_peak(gain)`: kağıt üstü hesaplar (bir basamak kaç mA, kanal kaç amperde taşar).
+- `_adc(volts)`: gerilime gürültü ekle (LSB cinsinden), en yakın tam sayıya yuvarla (kuantalama), 0–4095'e kırp (taşma).
+- `measure_current(i, n_per_cycle)`:
+  1. Akımı iki kanalda koda çevir: ×1 = Vbias + i·s, ×8 = Vbias + i·s·8·(1 + gain_err).
+  2. Kodları geri ampere çevir. ×8 için yazılım 8'e bölüyor; gerçek kazanç farklıysa (`gain_err`) hata buradan giriyor.
+  3. Her periyot için: ×8'in kodları aralığın %95'inin içindeyse ×8, değilse ×1. MCU'nun yapacağı seçim bu.
+- `measure_voltage(v)`: ZMPT + bölücü ölçeği, aynı ADC.
+- `record(v, i, fs, f_grid)`: açık veri kaydını uçtan uca karttan geçirir: RC filtre (ADC'den önce, kaydın kendi hızında) → `resample_poly` ile periyot başına 256 örnek → ADC ve kanal seçimi. Dönen veri `process_record(..., apply_hw_filter=False)` ile işlenir (filtre zaten uygulandı).
+
+---
+
+## 13g. `scripts/10_donanim_benzetimi.py` — D-13
+
+**Soru:** Kartımızın 12 bitlik ölçümü sınıflandırmayı bozar mı? Ne kadar küçük akımı ölçebiliriz?
+
+**Çalıştırma:** `python scripts/10_donanim_benzetimi.py` (~7 dk; Bölüm B'nin tablosu önbellekten okunursa ~4 dk). `--yeniden` Bölüm B'yi baştan işler.
+
+**Adımlar:**
+1. Kartın sayıları ve sıfır yükte gürültü tabanı yazdırılır.
+2. **Bölüm A** (`part_a`, `quantized_features`): 05'in temsilci periyotları 9 akım seviyesine ölçeklenir, 10 periyot tekrarlanıp karttan geçirilir, ortalanır, öznitelikler yeniden hesaplanır. Öznitelik hataları ve "temizle eğit, karttan geçmişle test et" makro F1'i (3 seed). Ek gürültüyle (+2, +5 LSB) tekrar.
+3. `plot_levels`: hata ve F1'in akım seviyesine göre grafiği (`10_seviye.png`).
+4. **Bölüm B** (`part_b`, `process_board`): 05'in `jobs()`'ı ile bütün ham kayıtlar `Board.record` üzerinden işlenir → `10_oznitelikler_kart.csv`. Sonra `train.evaluate` ile temiz ve kart tablosu karşılaştırılır (5 seed), kanal kullanımı yazılır.
+
+**Çıktılar:** `10_seviye.csv`, `10_gurultu.csv`, `10_seviye.png`, `10_kanal.csv`, `10_kart_ozet.csv`, `10_oznitelikler_kart.csv` (önbellek), `10_log.txt`.
+
 ---
 
 ## 14. Çalıştırma sırası ve bağımlılıklar
@@ -614,6 +643,7 @@ python -m src.train                                               # 05'ten sonra
 python scripts/07_rezistif_artik.py                               # 05'ten sonra; D-10
 python scripts/08_tanimadim.py                                    # 05'ten sonra; D-11 (tanımadım + hiyerarşik çıktı)
 python scripts/09_olay_tespiti.py                                 # bağımsız (ham veriyi kendisi okur); D-12 olay tespiti
+python scripts/10_donanim_benzetimi.py                            # 05'ten sonra; D-13 kart benzetimi
 ```
 
 Komutlar `sinyal işleme` klasörünün içinden çalıştırılmalı. Scriptler `src`'yi bulmak için kendi konumlarından bir üst klasörü Python yoluna ekliyor.
@@ -627,6 +657,7 @@ Komutlar `sinyal işleme` klasörünün içinden çalıştırılmalı. Scriptler
 | `results/04_cooll_oznitelikler.csv` | 04 | Aynı şekilde |
 | `results/05_oznitelikler_6sinif.csv` | 05 | Aynı şekilde; ayrıca `loader.py`'deki sınıf eşlemesi değişirse |
 | `results/05_periyotlar.npz` | 05 | Tabloyla birlikte; ikisi hep birlikte üretilir (`--yeniden`) |
+| `results/10_oznitelikler_kart.csv` | 10 | `hardware.py`, `preprocess.py` ya da `features.py` değişirse (`--yeniden`) |
 | `results/09_rms.npz` | 09 | `loader.py` değişirse ya da veri eklenirse (`--yeniden`); git'e girmez |
 | `results/08_bilinmeyen_havuz.csv` | 08 | `preprocess.py`/`features.py` değişirse ya da havuzdaki etiket listesi değişirse (`--yeniden`) |
 
@@ -644,6 +675,7 @@ Komutlar `sinyal işleme` klasörünün içinden çalıştırılmalı. Scriptler
 | 07 | | | | `resistive_residual` (+ 05'in CSV ve npz'si, `train`) |
 | 08 | | PLAID + WHITED + COOLL (05'in `jobs`/`process_one`'ı ile) | ✓ | ✓ (+ `train`, `openset`) |
 | 09 | | PLAID + WHITED + COOLL (ham) | | (yalnız `events`) |
+| 10 | | 05 üzerinden | ✓ | ✓ (+ `hardware`, `train`) |
 
 ---
 
@@ -684,3 +716,7 @@ Komutlar `sinyal işleme` klasörünün içinden çalıştırılmalı. Scriptler
 | Değişim noktası | Değişimin başladığı an. CUSUM'da kumbaranın en son boş olduğu periyot |
 | Oturma | Olaydan sonra akımın sabitlendiği an. Olay ile oturma arası açılış, sonrası kararlı durum |
 | Yanlış alarm / saat | Olay yokken verilen alarm sayısının kayıt süresine oranı |
+| LSB | ADC'nin bir basamağı: 3.3 V / 4096 = 0.806 mV. Bizim kartta ×1'de 8 mA, ×8'de 1 mA |
+| Kuantalama | Sürekli bir değeri en yakın basamağa yuvarlamak. Hatası en fazla ±½ LSB, rms'i 1/√12 ≈ 0.29 LSB |
+| ENOB | Etkin bit sayısı: gürültü ve bozulma hesaba katılınca ADC'nin "gerçekte" kaç bitlik olduğu |
+| PGA | Programlanabilir kazançlı yükselteç; bizde STM32'nin dahili OPAMP'ı, ×8 |

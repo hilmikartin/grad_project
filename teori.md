@@ -1208,6 +1208,82 @@ Denediğimiz her şey, olumsuz sonuç verse bile buraya yazılıyor. Amaç, rapo
 
 ---
 
+### D-13 · Kendi kartımızın benzetimi: 12 bit, ×1/×8 ve ölçülebilir en küçük akım
+
+- **Basitçe:** Açık veri setleri pahalı, çok sessiz ölçüm cihazlarıyla kaydedildi. Bizim kartımızda 12 bitlik bir ADC, iki kazançlı (×1, ×8) bir akım kanalı ve gürültü var. Kartı bilgisayarda birebir taklit eden bir model yazdık (`src/hardware.py`) ve iki soru sorduk. (1) **Bütün açık veriyi kartımızdan geçirince model aynı başarıyı veriyor mu?** Evet: makro F1 0.886 → 0.894, fark yok. Kart, proje cihazları için darboğaz değil. (2) **Ne kadar küçük bir akımı ölçebiliriz?** Varsayılan (veri sayfası düzeyinde) gürültüyle **100 mA ve üstünde hiçbir kayıp yok**. 50 mA'de 2 puan, 20 mA'de (telefon şarjı) 3 puan, 5 mA'de 8 puan kayıp var. İlk bozulan öznitelikler küçük harmoniklerin **fazları**: küçük bir oku gürültü içinde ölçmeye çalışmak gibi. Ama gerçek gürültü bunun birkaç katıysa sınır 100 mA'e çıkıyor. Bu yüzden kart gelince ilk ölçülecek şey sıfır yükteki gürültü.
+- **Tarih:** 6 Aralık 2026
+- **Soru:** (1) Açık veri setleriyle elde ettiğimiz sonuçlar kendi kartımızın sinyaline taşınabilir mi? (2) Risk R1 (telefon şarjı ~20 mA, LED ~40 mA): kart hangi akımın altında güvenilmez olur?
+
+> **Sezgi: LSB ve kazanç.** 12 bit ADC, 0–3.3 V aralığını 4096 basamağa böler: bir basamak (LSB) 0.806 mV. Akım trafosu 2 turda amper başına 100 mV veriyor, yani ×1 kanalda bir basamak 8 mA. Laptopun 0.3 A'i bu kanalda yalnızca ~37 basamak tutar. ×8 kanal aynı sinyali 8 ile çarpar: bir basamak 1 mA olur, laptop ~300 basamak. Bedeli: ×8 kanal 2 A tepenin üstünde taşar. MCU her periyotta ×8 taşmıyorsa onu, taşıyorsa ×1'i seçiyor. Cetvelin ince ve kalın yüzü gibi: küçük şeyi ince yüzle, büyük şeyi kalın yüzle ölçüyorsun.
+
+> **Sezgi: Gürültüdeki küçük okun yönü.** Bir harmoniği bir ok gibi düşün: uzunluğu genliği, yönü fazı. Gürültü okun ucuna rastgele küçük bir ok ekliyor. Ok uzunsa (büyük harmonik) bu küçük ek yönü pek değiştirmez. Ok kısaysa (kettle'ın 7. harmoniği, temelin binde biri) yönü neredeyse rastgele döner. Faz hatası ≈ gürültü / genlik. Akım 10 kat azalınca küçük harmoniklerin faz hatası da ~10 kat artıyor. Ölçülen: 200 → 20 mA'de 0.003 → 0.04.
+
+- **Yöntem:**
+  - **Kart modeli** (`Board`):
+    - SCT-013-020, 2 tur, 100 mV/A, Vbias 1.65 V; ×8 kanal.
+    - ZMPT + bölücü: 325 V tepe → ±0.6 V, merkez 1.67 V.
+    - 12 bit, 0–3.3 V ADC.
+    - Gürültü: STM32G4'ün tipik ENOB'unun ~10.8 bit olduğu varsayıldı (veri sayfasındaki değer kart gelmeden doğrulanmalı; 12 bit SAR ADC'lerde 10.5–11 bit olağan). Bu, kuantalamayla birlikte ~0.66 LSB rms; kuantalamanın dışında kalan 0.59 LSB rms Gauss gürültüsü olarak eklendi. **Varsayım**, kart gelince ölçülecek.
+    - Kanal seçimi: periyot başına, ×8 kanal aralığın %95'ini aşarsa ×1.
+  - **Bölüm A (seviye taraması):** 1279 temsilci periyodun her biri 5 mA – 8 A arası 9 seviyeye ölçeklendi, 10 kez tekrarlanıp karttan geçirildi, ortalanıp öznitelikler yeniden hesaplandı.
+    - Sınıflandırma: aynı cihaz bazlı katlarda **temiz** veriyle eğitilen RF, test cihazlarının **karttan geçmiş** öznitelikleriyle sınandı (3 seed, ölçeksiz + açılış seti; açılış öznitelikleri temiz bırakıldı).
+    - Ek gürültü duyarlılığı: +2 ve +5 LSB.
+  - **Bölüm B (uçtan uca):** 6 sınıflı tablonun 1279 ham kaydı karttan geçirildi: RC filtre → periyot başına 256 örnek (50 Hz'de 12.8 kHz) → ADC ve kanal seçimi → aynı ön işleme ve öznitelikler. Sonra T-01'deki gibi eğitim ve test (5 seed).
+
+- **Sonuç 0 · Kartın sayıları:**
+
+| | 1 LSB | Taşmadan en büyük tepe | Sıfır yükte gürültü |
+| --- | --- | --- | --- |
+| ×1 | 8.06 mA | 16.5 A | — |
+| ×8 | 1.01 mA | 2.06 A | 0.66 mA rms/örnek, 10 periyot ortalamasında 0.20 mA |
+
+- **Sonuç 1 · Akım seviyesine göre** (varsayılan gürültü; temiz veride makro F1 0.901):
+
+| Cihazın akımı | THD hatası (medyan) | Crest hatası | Makro F1 | +2 LSB ek gürültü | +5 LSB |
+| --- | --- | --- | --- | --- | --- |
+| 5 mA | 0.003 | 0.067 | 0.821 | 0.725 | 0.484 |
+| 10 mA | 0.001 | 0.029 | 0.853 | 0.794 | 0.712 |
+| 20 mA (telefon şarjı) | 0.0005 | 0.013 | 0.870 | 0.850 | 0.756 |
+| 50 mA (LED) | 0.0002 | 0.004 | 0.878 | 0.880 | 0.849 |
+| 100 mA (tasarım alt sınırı) | 0.0001 | 0.002 | 0.891 | 0.883 | 0.877 |
+| ≥ 200 mA | < 0.0001 | < 0.001 | 0.897–0.901 | 0.88–0.90 | 0.88–0.90 |
+
+  ![Seviye taraması](results/10_seviye.png)
+
+  - THD ve PF hataları her seviyede küçük (5 mA'de bile THD'de 0.003).
+  - Sınıflandırmayı bozan, en çok **küçük harmoniklerin fazları**. 20 mA'de rezistif yüklerde 7. harmonik fazının hatası 0.04, 200 mA'de 0.003.
+  - 8 A'de laptop dalgası (crest ~3, tepe ~25 A) ×1 kanalı da taşırıyor: THD hatası 0.09. Gerçekte 8 A çeken bir laptop yok; ama 2 turda yüksek crest'li büyük yüklerin taşacağını gösteriyor.
+
+- **Sonuç 2 · Uçtan uca** (cihaz bazlı, 5 seed):
+
+| Veri | Ölçeksiz | Hepsi | Rezistif F1 (hepsi) |
+| --- | --- | --- | --- |
+| Temiz (açık veri) | 0.792 ± 0.010 | 0.886 ± 0.012 | 0.65 |
+| Kartımızdan geçmiş | 0.789 ± 0.018 | 0.894 ± 0.013 | 0.68 |
+
+  Fark yok (T-01 kuralı: eşik ~0.02).
+
+  **Kanal kullanımı:**
+  - Laptop, vantilatör ve ampul periyotlarının %80–100'ü ×8'de; kettle, saç kurutma ve süpürge çoğunlukla ×1'de.
+  - Kayıt başına ortalama kanal değişimi laptop ve saç kurutmada ~3: açılış tepesi ×8'i taşırıyor, sonra geri dönülüyor.
+  - Kanal değişimi **açılış penceresinin içinde** oluyor. Bu yüzden ×8'in gerçek kazancı (OPAMP'ın kazanç hatası) kalibre edilmezse açılış öznitelikleri o kadar bozulur. Kalibrasyonda (iş H) ×1/×8 oranı ölçülmeli.
+
+- **Yorum:**
+  1. **Kart darboğaz değil.** Proje cihazlarının hepsi ≥ 100 mA. Benzetimde kartımızın 12 bitlik ölçümü, açık veri setlerinin 16–24 bitlik kayıtları kadar iyi sonuç veriyor. Bunda ×8 kanalın ve 10 periyot ortalamasının (gürültüyü √10 ≈ 3 kat azaltıyor; 0.66 → 0.20 mA) payı büyük.
+  2. **Telefon şarjı (20 mA) ölçülebilir ama sınırda.** Varsayılan gürültüyle 3 puan, 2 LSB fazla gürültüyle 5 puan kayıp. Ölçüm tabanına yakın; D-12'de de olay tespiti bu bölgede zorlanıyordu. Telefon şarjı kapsam dışı ve "bilinmeyen" testinde kalıyor (eylem-plani 4.5).
+  3. **Gerçek gürültüyü bilmeden kesin sınır yok.** Veri sayfasındaki 0.6 LSB iyi bir laboratuvar değeri. Delikli pertinakste, şebekenin yanında 2–5 LSB görmek şaşırtıcı olmaz; o zaman sınır ~100 mA'e çıkar. Kart gelince ilk iş sıfır yükte 10 s kayıt alıp `np.std` hesaplamak. Bu tek sayı bu tablonun hangi sütununda olduğumuzu söyler.
+- **Karar:**
+  - Tasarım alt sınırı 0.1 A geçerli; ölçülmüş gürültüyle kesinleştirilecek.
+  - Model kendi verimizle eğitilene kadar, açık veriyle eğitilmiş model kartımızın sinyaline güvenle uygulanabilir (Sonuç 2).
+  - Kalibrasyon (iş H): Vbias ofseti ve ×1/×8 kazanç oranı ölçülmeli, çünkü kanal değişimi açılışta oluyor. Ayrıca harmonik başına faz (D-10).
+- **Kısıtlar:**
+  - Gürültü beyaz ve Gauss varsayıldı. 50 Hz'e kilitli parazit (şebekeden kapasitif kuplaj) gerçekte daha zararlı olabilir: periyot ortalamasıyla azalmaz.
+  - ×8 kazancı tam 8, Vbias tam biliniyor varsayıldı. Kalibrasyonsuz durum iş H'de.
+  - Bölüm A'da açılış öznitelikleri temiz bırakıldı. Bölüm B'de onlar da karttan geçti.
+- **Dosyalar:** `src/hardware.py` → `Board` (`measure_current`, `measure_voltage`, `record`); `scripts/10_donanim_benzetimi.py`; `results/10_seviye.csv`, `10_gurultu.csv`, `10_seviye.png`, `10_kanal.csv`, `10_kart_ozet.csv`, `10_oznitelikler_kart.csv` (önbellek), `10_log.txt`
+
+---
+
 ## Kaynakça
 
 1. Hart, G. W. (1992). Nonintrusive appliance load monitoring. *Proceedings of the IEEE*, 80(12), 1870–1891.
@@ -1233,3 +1309,5 @@ Denediğimiz her şey, olumsuz sonuç verse bile buraya yazılıyor. Amaç, rapo
 21. Fawcett, T. (2006). An introduction to ROC analysis. *Pattern Recognition Letters*, 27(8). (ROC/AUROC; D-11)
 22. Page, E. S. (1954). Continuous inspection schemes. *Biometrika*, 41(1/2), 100–115. (CUSUM; D-12)
 23. Basseville, M., & Nikiforov, I. V. (1993). *Detection of Abrupt Changes: Theory and Application*. Prentice Hall. (CUSUM, değişim noktası kestirimi; D-12)
+24. STMicroelectronics. *STM32G474xB/xC/xE Datasheet* (DS12288), ADC ve OPAMP elektriksel karakteristikleri. (ENOB, PGA; D-13)
+25. Kester, W. (ed.) (2005). *The Data Conversion Handbook*. Analog Devices / Newnes. (kuantalama gürültüsü, SINAD ↔ ENOB; D-13)

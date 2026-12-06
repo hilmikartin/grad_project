@@ -79,6 +79,15 @@
 - [ ] Kendi uzun kaydımızla (≥ 1 saat; laptop, buzdolabı) saatte yanlış alarmı doğrula. Açık veri kayıtları 2–6 s.
 - [ ] İş C ile birlikte: < 50 mA bandında, ölçülmüş donanım gürültüsüyle CUSUM ↔ eşik yeniden.
 
+**Durak 8 (donanıma hazırlık) başladı, 6 Aralık:**
+- [x] C: kart benzetimi (`src/hardware.py`, teori.md D-13). Açık veri karttan geçince F1 aynı (0.886 → 0.894). Varsayılan gürültüyle ≥ 100 mA kayıpsız, 20 mA'de −3 puan; gerçek gürültü 2–5 LSB ise sınır ~100 mA.
+- [ ] H: kalibrasyon yazılımı (Vbias ofseti, ×1/×8 kazanç oranı, harmonik başına faz; kettle ile). Sentetik "kalibre edilmemiş kart" üzerinde sına.
+- [ ] D: V-I öznitelikleri.
+
+**D-13'ten çıkan görevler:**
+- [ ] Kart gelince ilk ölçüm: sıfır yükte 10 s kayıt, ×1 ve ×8'de gürültü (LSB rms). D-13 tablosunun hangi sütununda olduğumuzu bu söyler.
+- [ ] STM32G474 veri sayfasından ADC ENOB'unu ve OPAMP PGA kazanç hatasını doğrula (benzetimde 10.8 bit ve hatasız ×8 varsayıldı).
+
 Sıra: A önce, çünkü B, C, D, E'nin sonucunu ölçen araç o. 21–27 Aralık donanım haftası (Hafta 4): teori ilk kez gerçek veriyle sınanıyor.
 
 Aşağıdaki haftalık liste (Bölüm 3) ayrıntı ve geçmiş için duruyor. Çakışırsa bu bölüm geçerli.
@@ -264,3 +273,4 @@ Hafta 3'teki simülatörlü canlı demo ve veri setleri üzerindeki sonuçlar su
 | 6 Ara 2026 | Durak 5 tamam (D-10): kademe etiketi etkisiz, rezistif artık ikilide 0.84 (hiyerarşik çıktı bandı). PLAID/WHITED'da ~4° ölçüm faz hatası bulundu. Sıradaki durak 6: E ("tanımadım"). |
 | 6 Ara 2026 | Durak 6 tamam (D-11): "tanımadım" kapısı yabancıların ~%40'ını yakalıyor (≤ 5 puan kayıpla), hiyerarşik çıktı yanlış ismi %14.6'dan %5'e indiriyor. Ana bulgu: öznitelikler yük fiziğini tanımlıyor; demo çıktısı "yük tipi · muhtemelen cihaz" olacak. Demo paketi `OpenSetClassifier`. Sıradaki durak 7: F (CUSUM olay tespiti). |
 | 6 Ara 2026 | Durak 7 tamam (D-12): olay tespiti. Proje sınıflarında takma anı %99, aynı periyotta; oturma çoğunlukla < 1 s. CUSUM basit eşikten iyi çıkmadı (olaylar çok büyük); demo basit eşikle. Sıradaki durak 8: donanıma hazırlık (C kuantalama, H kalibrasyon, D V-I). Canlı hat (uçtan uca) görevi eklendi. |
+| 6 Ara 2026 | Durak 8'in ilk işi (C) tamam (D-13): kartımızın benzetimi. Kart darboğaz değil (F1 aynı); ölçülebilir alt sınır gürültüye bağlı, varsayılanla ~50–100 mA. Sıradaki: H (kalibrasyon). |

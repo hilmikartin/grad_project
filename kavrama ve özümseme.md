@@ -249,6 +249,40 @@ print([(e.kind, e.onset, e.alarm, e.settled) for e in E.ThresholdDetector(h=0.8)
 
 </details>
 
+### 3.9 Kartın benzetimi — `src/hardware.py` (teori.md D-13)
+
+Bu bölüm 8. durağın ilk işinin (C) boz-gör'ü. Başlangıç kodu (saniyeler):
+
+```python
+import numpy as np
+from src.hardware import Board
+from src import features as ft
+b = Board()
+t = np.arange(256 * 10) / 12800
+def olc(I_rms, b=b):
+    i = I_rms * np.sqrt(2) * np.sin(2 * np.pi * 50 * t); v = 325 * np.sin(2 * np.pi * 50 * t)
+    im, g = b.measure_current(i, 256); vm = b.measure_voltage(v)
+    return ft.feature_vector(vm.reshape(10, 256).mean(0), im.reshape(10, 256).mean(0)), g
+```
+
+| # | Değiştir / dene | Önce tahmin et | Neye bak |
+|---|---|---|---|
+| 1 | `b.lsb`, `b.amps_per_lsb`, `b.full_scale_peak(1)`, `b.full_scale_peak(8)` | Kâğıtta hesapla: 3.3/4096, sonra 2 tur × 50 mV/A ile böl | dört sayı |
+| 2 | `z, _ = b.measure_current(np.zeros(256*50), 256)`; `np.std(z)` ve 10 periyot ortalamasının std'si | Ortalama gürültüyü kaç kat azaltır? | iki std (mA) |
+| 3 | `olc(0.02)` ve `olc(8)`: kullanılan kanal ve THD | Saf sinüsün THD'si 0 olmalı; 20 mA'de ne çıkar? | `g`, `thd` |
+| 4 | `Board(turns=1)` ile `full_scale_peak(8)` ve `1 / amps_per_lsb[8]` (bir amper kaç basamak) | 1 tur ne kaybettirir? | tepe, basamak sayısı |
+| 5 | `results/10_seviye.csv`: 20 ve 200 mA satırlarında makro F1 | THD hatası 0.0005 iken F1 neden 3 puan düşüyor? | `hata_*` sütunları ve D-13 Sezgi 2 |
+
+<details><summary><b>Kontrol</b> (6 Aralık'ta ölçüldü)</summary>
+
+1. **LSB = 0.806 mV. ×1: 8.06 mA/LSB, 16.5 A tepe. ×8: 1.01 mA/LSB, 2.06 A tepe.** 16.5 A tepe, sinüste 11.7 A rms demek: `sistem.md` 4.1'deki "2 turda 2.7 kW" sınırıyla aynı sayı. Kâğıt hesabı ile kodun aynı çıkması, modelin doğru kurulduğunun ilk testi.
+2. **Örnek başına 0.66 mA rms, 10 periyot ortalamasından sonra 0.20 mA rms.** Oran 3.3 ≈ √10. Durak 2'deki √N kuralı, burada ölçüm tabanını 3 kat aşağı çekiyor.
+3. **20 mA: ×8 kanal, THD 0.003. 8 A: ×1 kanal, THD 0.0001.** Saf sinüste THD'nin 0 yerine 0.003 çıkması, kartın bu akımda koyduğu "sahte harmonik" tabanı. Kettle'ın gerçek THD'si (~0.02) bunun 7 katı, yani hâlâ okunabilir. 8 A'de taban 30 kat daha düşük: ×1'in basamağı 8 kat kaba ama akım 400 kat büyük, sinyalin gürültüye oranı yine çok daha iyi.
+4. **1 turda ×8 kanalın taştığı tepe 4.1 A (iki katı), ama bir amper artık ~500 basamak (2 turda ~990).** Laptopun ~1 A'lik akım tepesi ×8'de 2 turda ~990, 1 turda ~500 basamak tutar. 1 tur büyük cihazlarda pay kazandırır, küçüklerde çözünürlük kaybettirir. D-13'e göre 0.3 A'de bu kayıp sınıflandırmada görünmez (≥ 100 mA bandı); 20 mA'lik telefon şarjında görünür.
+5. **20 mA: F1 0.870; 200 mA: 0.897. THD hatası 20 mA'de 0.0005, çok küçük.** Bozulan THD değil, küçük harmoniklerin **fazları**: 20 mA'de rezistif yüklerde 7. harmonik fazının hatası 0.04, 200 mA'de 0.003. Genlik ile faz arasındaki fark burada: küçük bir okun boyunu ölçmek kolay, yönünü ölçmek zor.
+
+</details>
+
 ---
 
 ## 4. Sıfırdan yazma alıştırmaları
@@ -265,6 +299,8 @@ Boz-gör seni 2. seviyeye taşır. 3. seviyeye geçmek için bazı parçaları *
 7. **Mahalanobis kapısı:** İki boyutlu iki sınıf üret: biri yuvarlak (σ = 1, 1), biri uzun ve yatık (σ = 3, 0.3, 30° döndürülmüş). Her sınıfın ortalamasını ve kovaryansını `np.cov` ile hesapla, `np.linalg.inv` ile tersini al, (x−μ)ᵀ Σ⁻¹ (x−μ)'yü yaz. Uzun bulutun ekseni boyunca 3 birim ötedeki nokta ile ona dik 3 birim ötedeki noktanın d²'sini karşılaştır. Öklid mesafesi ikisine aynı der; Mahalanobis neden farklı der? Sonra bir sınıftan yalnızca 5 nokta al: kovaryans ne kadar oynuyor?
 
 8. **CUSUM:** 1000 örneklik beyaz gürültü (σ = 1) üret, 600. örnekten sonra ortalamayı 0.5 artır. Kendi CUSUM'unu yaz (ν = 0.25, h = 5) ve alarm anını bul. Aynı veride "tek örnek > 3" kuralı ne zaman alarm veriyor? Sonra kaymayı 0.5 yerine 5 yap ve tekrarla. Hangi durumda CUSUM açık ara kazanıyor, hangisinde fark kalmıyor? (D-12'nin cevabı bu ikinci durum.)
+
+9. **Kuantalama gürültüsü:** 0–1 arasında düzgün dağılmış 100 000 sayı üret, `np.round` ile yuvarla, hatanın std'sini hesapla. 1/√12 = 0.289 çıkıyor mu? Sonra 12 bitlik bir ADC'ye tam ölçekli bir sinüs ver, SNR'yi hesapla ve 6.02·12 + 1.76 = 74 dB ile karşılaştır. Sinüsün genliğini 10 kat küçült: SNR kaç dB düşer?
 
 Takıldığın yerde koda bakmak serbest. Ama önce en az 10 dakika kendin dene: o 10 dakikada kafanda oluşan soru, cevabı okuduğunda onu kalıcı yapan şey.
 
@@ -414,6 +450,8 @@ Bu soruların her birine kağıda bakmadan, kendi cümlelerinle 1–2 dakikada c
 - [ ] Cihazın takıldığını nasıl anlıyorsunuz? Ne kadar sürede, kaç yanlış alarmla? (D-12)
 - [ ] Neden CUSUM değil de basit eşik? CUSUM hangi durumda daha iyi olurdu? (D-12 Yorum 1–2, Bölüm 3.8 Kontrol 2)
 - [ ] Takmadan kaç saniye sonra cevap veriyorsunuz, neden o kadar? (D-12 Sonuç 3: oturma süresi)
+- [ ] 12 bitlik bir ADC yeterli mi? Ölçebildiğiniz en küçük akım ne, nasıl buldunuz? (D-13)
+- [ ] ×8 kanal neden var, ne zaman ×1'e geçiyorsunuz? Kalibrasyonsuz bir ×8 kazancı neyi bozar? (D-13 Sonuç 2)
 - [ ] Sisteminizin en zayıf yanı ne? Daha fazla zamanınız olsa neyi değiştirirdiniz?
 
 Son soru hemen her jüride gelir. Bu soruya dürüst ve somut bir cevap vermek ("cihaz bazlı doğruluğumuz %59, sebebi şu, şunu denerdik") projeyi gerçekten anladığını en iyi gösteren şeydir.

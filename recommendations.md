@@ -39,6 +39,7 @@ Ucuz, priz tipi bir enerji ölçerle aynı cihazın gücünü yan yana ölçün.
 ### 5. Veri setlerine donanımınızı simüle ederek uygulayın
 PLAID ve WHITED'a yalnızca RC filtrenin sayısal karşılığını değil, 12 bit kuantalamayı ve ×1/×8 kanal geçişini de uygulayın.
 - **Neden:** Model, kendi donanımınızın göreceği sinyale benzeyen veriyle eğitilmiş olur ve kendi verinize geçişte doğruluk daha az düşer.
+- **Sonuç (D-13, 6 Aralık):** Yapıldı (`src/hardware.py`: RC → 12.8 kHz → 12 bit, ×1/×8 kanal seçimi, ADC gürültüsü). 1279 kaydın hepsi karttan geçirilip eğitilince makro F1 değişmedi (0.886 → 0.894). Yani karttan geçirmek doğruluğu artırmıyor ama kartın sonucu bozmadığını gösteriyor. Asıl değeri alt sınırı bulmak: ~50–100 mA, gerçek gürültüye bağlı.
 
 ### 6. Değerlendirmede cihaz bazlı ayrımdan taviz vermeyin
 Aynı fiziksel cihazın kayıtları hem eğitimde hem testte olursa model cihazı değil o tek örneği ezberler. Sonuç yapay olarak %99'a çıkar.
