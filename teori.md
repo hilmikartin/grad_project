@@ -1,0 +1,880 @@
+# Akıllı Priz – Sinyal İşlemenin Teorik Altyapısı
+
+**Son güncelleme:** 5 Aralık 2026
+
+Bu dosya, şimdiye kadar yazdığımız kodun arkasındaki teoriyi anlatır. Her bölüm önce bir **sezgi** kutusuyla başlıyor: formül yok, benzetme ve somut sayı var. Formüller ve ayrıntılar onun altında. Bir kavramı ilk kez okuyorsan önce Bölüm 0.5'teki sözlüğe bak. Denediğimiz her şeyin sonucu ve verdiğimiz kararlar Bölüm 11'deki **deney ve karar günlüğünde**. Her bölümde şu sıra var: **ne yaptık → teori → hesap → kodda nerede → kaynak**. Sayılar ya kendi hesaplarımızdan ya da PLAID üzerinde çalıştırdığımız kodun çıktısından geliyor.
+
+---
+
+## 0. Büyük resim
+
+```
+ şebeke ─► akım trafosu (SCT-013) ─┐
+        └► ZMPT101B gerilim modülü ─┤
+                                    ▼
+                    RC anti-aliasing filtresi (fc ≈ 2.3 kHz)
+                                    ▼
+                    STM32G474 ADC, 12.8 kHz, 12 bit
+                                    ▼ USB
+ ┌──────────────────────── PC (Python) ─────────────────────────┐
+ │ sıfır geçiş bul → periyotları 256 örneğe getir →             │
+ │ kararlı durumdaki 10 periyodu ortala → temsilci periyot →    │
+ │ öznitelikler (harmonikler, THD, P, Q, PF, crest, V-I) →       │
+ │ sınıflandırıcı (RF / XGBoost) → "bu bir saç kurutma makinesi"│
+ └──────────────────────────────────────────────────────────────┘
+```
+
+Geliştirmeyi PLAID veri setiyle yapıyoruz. Kod, PLAID'i bizim donanımımızın göreceği hâle getirecek şekilde tasarlandı. Prototip gelince yalnızca veri kaynağı değişecek.
+
+---
+
+## 0.5 Temel kavramlar sözlüğü (formülsüz)
+
+Projedeki her şey bu kavramların üzerine kuruluyor. Formüllere geçmeden önce her birinin ne anlama geldiğini kendi cümlenle söyleyebilmen yeterli.
+
+**Sinüs ve frekans.** Prizdeki gerilim saniyede 50 kez artıp azalan düzgün bir dalga. Bu dalganın bir turuna **periyot** denir: 1/50 = 20 ms. Saniyedeki tur sayısı da **frekans** (50 Hz).
+
+**Örnekleme.** Bilgisayar sürekli bir dalgayı göremez, ancak belli aralıklarla "fotoğrafını" çekebilir. Biz saniyede 12.800 fotoğraf çekiyoruz, bu da bir periyotta 256 nokta demek. Bir periyot = 256 sayı.
+
+**Doğrusal yük (ayna gibi).** Rezistansta akım her an gerilimle orantılı: i = v / R. Gerilim hangi şekildeyse akım da o şekilde, sadece boyutu farklı. Kettle, ısıtıcı ve akkor ampul böyle davranır.
+
+**Doğrusal olmayan yük (kapı gibi).** Laptop adaptörünün içinde bir doğrultucu ve kondansatör var. Kapı yalnızca gerilim tepeye yaklaşınca açılıyor, akım da yalnızca o kısa anda akıyor. Akımın şekli artık gerilimin kopyası değil, kesik kesik darbeler.
+
+**Harmonik.** Tekrar eden her şekil, 50, 100, 150, 200 Hz... sinüslerinin toplamı olarak yazılabilir. 50 Hz'lik parçaya **temel bileşen** (1. harmonik), katlarına **harmonik** denir. Ayna gibi bir yükte yalnızca temel bileşen var, kapı gibi bir yükte 150, 250, 350 Hz de var. Harmonikler, şeklin bir **tarifi**: "1 ölçü 50 Hz, 0.8 ölçü 150 Hz, 0.6 ölçü 250 Hz...".
+
+**FFT.** Bu tarifi çıkaran hesap. Akımı sırayla her frekanstaki sinüsle çarpıp toplar. Sonuç büyükse "şeklin içinde bu sinüsten çok var" demektir. Bir tür benzerlik ölçüsü.
+
+**RMS.** Değişen bir akımın "ortalama büyüklüğü". Her noktanın karesini al, ortala, karekökünü al. Kare alıyoruz çünkü akım pozitif ve negatif gidip geliyor, düz ortalama sıfır çıkar.
+
+**Gerçek güç (P), görünür güç (S), güç faktörü (PF).**
+- **P:** Her anda gerilim × akım çarpılır, ortalaması alınır. Cihazın gerçekten harcadığı güç (W).
+- **S = V_rms × I_rms:** Bu kadar akım akarken alınabilecek en fazla güç.
+- **PF = P / S:** Akımın ne kadarı gerçekten iş yapıyor?
+
+Kettle'da PF = 1, akımın tamamı iş yapıyor. Laptopta PF ≈ 0.5, hattan akan akım işin gerektirdiğinin yaklaşık iki katı.
+
+**Faz kayması.** Akım düzgün bir sinüs olabilir ama gerilimden zamanca geride kalabilir. Bunu motorlar ve bobinler yapar: manyetik alan her periyotta enerji depolayıp geri verir. Kaymış akımda bazı anlarda v × i negatif çıkar ve ortalamayı (P'yi) düşürür.
+
+**Düşük PF'nin iki farklı sebebi.**
+- **Şekil bozukluğu** (laptop): harmonikler hatta gidip gelir, RMS'i büyütür ama P'ye katkı vermez.
+- **Faz kayması** (fan motoru): şekil düzgün ama kaymış.
+
+İki cihaz aynı PF'yi verebilir. Onları ayıran şey harmonikler: laptopta THD yüksek, motorda sıfıra yakın.
+
+**Crest factor.** Tepe değer / RMS. Akım ne kadar sivri? Düzgün sinüste 1.41. Laptopta akım çoğu zaman sıfır, kısa anlarda büyük olduğu için 3'ün üstünde. Benzetme: sınıftaki en uzun kişinin boyunu sınıfın ortalama boyuna bölmek. Herkes aynı boydaysa oran düşük, bir dev varsa yüksek.
+
+**THD.** Temel bileşen dışındaki bütün harmoniklerin toplam büyüklüğü, temel bileşene oranla. "Şekil düzgün sinüsten ne kadar sapıyor?" sorusunun tek sayılık cevabı. Kettle'da ~0, laptopta 1'in üstünde (%100'den fazla).
+
+**Öznitelik (feature).** 256 sayılık bir periyodu modelin kullanabileceği birkaç anlamlı sayıya indirmek. RMS, PF, crest, THD ve harmonik oranları birer öznitelik. Her biri dalga şekli hakkında tek bir soruyu cevaplıyor.
+
+**Sınıflandırıcı.** Özniteliklere bakıp "bu laptop" diyen model. Önce etiketli örneklerle eğitiliyor, sonra hiç görmediği cihazlarda test ediliyor.
+
+---
+
+## 1. Örnekleme
+
+> **Sezgi:** Dalgayı bilgisayara almak için saniyede 12.800 kez ölçüm alıyoruz. Bu sayıyı rastgele seçmedik: 50 Hz'lik bir periyoda tam 256 ölçüm düşüyor ve 256, bilgisayarın en sevdiği sayılardan biri (2⁸). Her periyot aynı sayıda noktayla temsil edildiği için periyotları birbiriyle karşılaştırmak ve FFT'ye vermek kolay. Nyquist kuralı da şunu söylüyor: bir dalgayı yakalayabilmek için onu her turda en az iki kez ölçmen gerekir. 12.8 kHz'de 6.4 kHz'e kadar olan her şeyi yakalayabiliyoruz. Bu, 128. harmoniğe kadar demek, bizim ihtiyacımız ise ilk 15–40 harmonik.
+
+### 1.1 Nyquist kriteri
+Bir sinyali örneklerinden hatasız geri elde edebilmek için örnekleme frekansı, sinyaldeki en yüksek frekansın iki katından büyük olmalı:
+
+$$f_s > 2 f_{max} \quad\Longleftrightarrow\quad f_{max} < \frac{f_s}{2} = f_{Nyquist}$$
+
+Bizde $f_s = 12.8$ kHz, dolayısıyla $f_{Nyquist} = 6.4$ kHz.
+
+### 1.2 Neden tam olarak 12.8 kHz? → 256 örnek/periyot
+Bir şebeke periyoduna düşen örnek sayısı:
+
+$$N_{periyot} = \frac{f_s}{f_0} = \frac{12800}{50} = 256 = 2^8$$
+
+Bu seçimin üç faydası var:
+
+1. **Tam sayı örnek/periyot (koherent örnekleme):** Şebeke tam 50 Hz iken her periyot tam 256 örneğe denk gelir. Bir periyotluk FFT'de frekans çözünürlüğü $\Delta f = f_s/N = 12800/256 = 50$ Hz olur. Yani FFT'nin **k. kutusu tam olarak k. harmoniktir**. Bölüm 3'te bunun neden önemli olduğunu göreceğiz.
+2. **2'nin kuvveti:** Radix-2 FFT algoritması N = 2^m için en verimli hâlini alır. STM32'deki CMSIS-DSP kütüphanesinin `arm_rfft_fast_f32` fonksiyonu 256 noktayı doğrudan destekler.
+3. **Yeterli harmonik kapsamı:** Teorik olarak görülebilecek en yüksek harmonik $f_{Nyquist}/f_0 = 6400/50 = 128$. Pratikte sınırı anti-aliasing filtresi koyuyor (Bölüm 2).
+
+### 1.3 Veri hızı
+MCU'da ×1/×8 kazanç seçimi yapılıp yalnızca **2 kanal** (seçilen akım kanalı ve gerilim) gönderiliyor: 2 × 12800 örnek/s × 2 bayt = **51.2 kB/s**. UART'ta her bayt 10 bit (başlangıç + 8 veri + bitiş) taşıdığı için bu en az ~512 kbaud demek. Hedef **1 Mbaud** (~100 kB/s), yani yaklaşık 2 kat pay var. Veri yolu: STM32 USART → CP2102 → ADuM3160 USB izolatörü → PC (`sistem.md` Bölüm 6).
+
+> İlk tasarımda 3 kanal (76.8 kB/s) ve USB CDC düşünülmüştü. ST-LINK V3'ün yalnızca High-Speed USB'de çalışması ve izolatörün Full-Speed olması yüzünden bu yol bırakıldı, kazanç seçimi MCU'ya alındı.
+
+**Kodda:** `src/config.py` → `FS_HW`, `SAMPLES_PER_CYCLE`
+
+---
+
+## 2. Anti-aliasing filtresi
+
+> **Sezgi:** Filmlerde araba hızlanırken tekerleklerin yavaşlıyor, hatta geri dönüyormuş gibi görünmesini hatırla. Kamera saniyede belli sayıda kare çektiği için çok hızlı dönen tekerlek kareler arasında neredeyse tam bir tur atıyor ve göz onu yavaş dönüyormuş gibi algılıyor. Örneklemede de aynısı oluyor: 6.4 kHz'den hızlı bir titreşim, örneklerde yavaş bir dalga gibi görünür. Buna **örtüşme (aliasing)** denir. Sorun şu ki bu "sahte" dalga gerçek bir harmonikle ayırt edilemez ve örneklemeden sonra düzeltilemez. Tek çare, hızlı titreşimleri **ölçmeden önce** bir filtreyle bastırmak. RC filtre de bu işi yapıyor: yavaş değişimleri geçiriyor, hızlıları zayıflatıyor.
+
+### 2.1 Örtüşme (aliasing) nedir?
+Nyquist frekansının üstündeki bir bileşen örneklemeden sonra kaybolmaz, **daha düşük bir frekansa katlanır**:
+
+$$f_{görünen} = |f - k \cdot f_s|, \quad k \text{ en yakın tam sayı}$$
+
+**Örnek:** Bir laptop adaptörünün anahtarlama frekansı 65 kHz olsun. Filtre yoksa:
+
+$$|65000 - 5 \times 12800| = |65000 - 64000| = 1000 \text{ Hz}$$
+
+Bu gürültü 1000 Hz'de, yani **20. harmonik gibi** görünür ve cihaz tanımada kullandığımız harmonik özniteliklerini doğrudan bozar. Bu yüzden ADC'den önce analog bir alçak geçiren filtre şart. Örneklemeden sonra bu hatayı düzeltmenin yolu yok.
+
+### 2.2 Birinci dereceden RC filtre
+$$H(f) = \frac{1}{1 + j\,f/f_c}, \qquad f_c = \frac{1}{2\pi RC} \approx 2.3 \text{ kHz}$$
+
+$$|H(f)| = \frac{1}{\sqrt{1 + (f/f_c)^2}}, \qquad \angle H(f) = -\arctan(f/f_c)$$
+
+Bizim $f_c$ için hesaplanmış değerler:
+
+| Frekans | Ne? | Kazanç | dB | Faz |
+| --- | --- | --- | --- | --- |
+| 50 Hz | temel | 0.9998 | 0.0 | −1.2° |
+| 250 Hz | 5. harmonik | 0.9941 | −0.1 | −6.2° |
+| 750 Hz | 15. harmonik | 0.9507 | −0.4 | −18.1° |
+| 2000 Hz | 40. harmonik | 0.7546 | −2.4 | −41.0° |
+| 2300 Hz | kesim | 0.7071 | −3.0 | −45.0° |
+| 6400 Hz | Nyquist | 0.3382 | −9.4 | −70.2° |
+| 65 kHz | SMPS anahtarlama | 0.0354 | −29.0 | −88.0° |
+
+**Yorum:**
+- Kullandığımız ilk 15 harmonik neredeyse hiç zayıflamıyor (en fazla %5).
+- 65 kHz'lik anahtarlama gürültüsü ~30 kat bastırılıyor.
+- Birinci dereceden filtre Nyquist'te yalnızca −9.4 dB bastırıyor, yani ideal bir filtre değil. Kesimi Nyquist'in epey altına (2.3 kHz) koymamızın sebebi bu: Nyquist'e yakın bileşenlere karşı biraz daha pay bırakıyor.
+
+### 2.3 İki kanalda aynı filtre neden şart?
+Filtre her frekansta bir faz kayması ekler (tablodaki son sütun). Akım ve gerilim kanalında **aynı** filtre varsa iki kanal aynı miktarda kayar, aralarındaki faz farkı korunur. Farklı olursa gerilim ile akım arasına yapay bir faz farkı $\delta$ girer ve gerçek güç bozulur:
+
+$$P = V_{rms} I_{rms} \cos(\varphi + \delta)$$
+
+ZMPT101B modülünün kendi op-amp katı olduğu için bu eşleşme kalibrasyonla (kettle testi) doğrulanacak.
+
+### 2.4 Filtreyi PLAID'e uygulamak (sayısal benzetim)
+PLAID 30 kHz'de, bizim filtremiz olmadan kaydedildi. Modeli bizim donanımın göreceği bant genişliğiyle eğitmek için aynı RC filtrenin sayısal karşılığını veriye uyguluyoruz.
+
+Analog filtre **bilineer dönüşümle** ayrık zamana çevriliyor:
+
+$$s \;\rightarrow\; 2 f_s \frac{1 - z^{-1}}{1 + z^{-1}}$$
+
+Bu dönüşüm frekans eksenini büker. Kesim frekansının doğru yerde kalması için $f_c$ önceden "prewarp" ediliyor (`scipy.signal.bilinear_zpk` bunu `fs` parametresiyle yapıyor). Filtre 30 kHz'de uygulanıyor, çünkü gerçekte de analog filtre ADC'den önce çalışır.
+
+**Şebeke frekansına göre ölçekleme (D-06):** Öznitelikler harmonik cinsinden, filtre ise Hz cinsinden çalışıyor. 60 Hz'lik PLAID'de 15. harmonik 900 Hz'de, bizim şebekede 750 Hz'de, dolayısıyla aynı 2.3 kHz'lik filtre ikisini farklı zayıflatır (0.931'e karşı 0.951). Bu yüzden PLAID'e filtre uygulanırken kesim aynı oranla ölçekleniyor:
+
+$$f_c' = f_c \cdot \frac{f_{şebeke}}{50} = 2300 \cdot \frac{60}{50} = 2760 \text{ Hz}$$
+
+O zaman $H(60h;\, 2760) = \dfrac{1}{1 + j\,60h/2760} = \dfrac{1}{1 + j\,50h/2300} = H(50h;\, 2300)$ olur. Yani her harmonik, bizim donanımda göreceği zayıflamayı **ve** faz kaymasını birebir görür. 50 Hz'lik veri setlerinde (WHITED, COOLL) ölçek 1 olduğu için kesim 2.3 kHz kalır.
+
+**Kodda:** `src/preprocess.py` → `hw_cutoff_for()`
+
+**Doğrulama:** Sentetik 60 Hz sinyalde filtre 3. ve 5. harmoniği 0.9972 ve 0.9923 oranında zayıflattı. Teorik değerler 0.9969 ve 0.9916. Uyum %0.1'in içinde.
+
+**Kodda:** `src/preprocess.py` → `simulate_rc_filter()`
+**Kaynak:** Oppenheim & Schafer, *Discrete-Time Signal Processing*, bilineer dönüşüm bölümü.
+
+### 2.5 Kesim frekansı neden Nyquist'te (6.4 kHz) değil de 2.3 kHz?
+
+> **Sezgi:** Filtre bir kapı bekçisi gibi değil, yavaş yavaş kısılan bir musluk gibi çalışıyor. Kesim frekansı "kısmaya başladığı yer". Musluğu tam 6.4 kHz'de kısmaya başlarsan 6.4 kHz'in hemen üstündekiler hâlâ neredeyse tam akar ve katlanır. Daha erken (2.3 kHz) kısmaya başlayınca 6.4 kHz'e gelene kadar akış epey azalmış oluyor. Bedeli, istediğimiz harmoniklerin de biraz kısılması. Ama bu kısılmanın miktarını tam olarak bildiğimiz için yazılımda geri düzeltebiliyoruz. Katlanmayı ise geri düzeltmenin yolu yok.
+Nyquist şartı **ADC'ye ulaşan** sinyal için geçerli: 6.4 kHz'in üstünde hiçbir şey kalmamalı. Filtrenin kesim frekansı ise filtrenin sinyali zayıflatmaya **başladığı** yer. Kesimi Nyquist'e koyarsak, tam Nyquist'te bile sinyal yalnızca −3 dB zayıflar ve üstündeki her şey neredeyse olduğu gibi banda katlanır.
+
+Birinci dereceden RC, kesimin üstünde yalnızca **20 dB/dekad** düşer. İki kesim değerinin karşılaştırması:
+
+| Bileşen | Katlandığı yer | fc = 6.4 kHz | fc = 2.3 kHz |
+| --- | --- | --- | --- |
+| 8 kHz | 4.8 kHz | −4.1 dB | −11.2 dB |
+| 10 kHz | 2.8 kHz | −5.4 dB | −13.0 dB |
+| 20 kHz | 5.6 kHz | −10.3 dB | −18.8 dB |
+| 65 kHz | 1.0 kHz | −20.2 dB | −29.0 dB |
+| *İstenen: 750 Hz (15. harmonik)* | | −0.1 dB | −0.4 dB |
+| *İstenen: 2 kHz (40. harmonik)* | | −0.4 dB | −2.4 dB |
+
+**Bant içi kayıp ile katlanma arasındaki denge:**
+- Bant içindeki kayıp **biliniyor ve geri alınabiliyor**. $H(f)$ belli olduğu için her harmonik yazılımda $1/|H(f)|$ ile çarpılarak düzeltilebilir.
+- Katlanma **geri alınamaz**. Örneklemeden sonra 2.8 kHz'deki gerçek bir bileşenle 10 kHz'den katlanmış bir bileşeni ayırmanın yolu yok.
+
+Bu yüzden kural: analog filtrede biraz bant içi kayıp, katlanmaya her zaman tercih edilir.
+
+**Sınır:** 2.3 kHz bile ideal değil. 12 bitlik ADC'nin dinamik aralığı ~72 dB, filtre Nyquist'te yalnızca 9.4 dB bastırıyor. Birinci dereceden filtreyle Nyquist'te 40 dB bastırma için kesimi ~64 Hz'e indirmek gerekir, bu da harmonikleri yok eder. Bu açığın pratikte önemli olup olmadığını Deney D-05'te ölçtük.
+
+### 2.6 Alternatifler
+| Seçenek | Nyquist'te bastırma | 15. harmonikte faz | Ek donanım | Firmware |
+| --- | --- | --- | --- | --- |
+| RC, 2.3 kHz (mevcut) | −9.4 dB | −18° | yok | 12.8 kHz örnekleme |
+| 2. derece Butterworth, 3 kHz (Sallen-Key) | −13.4 dB | −21° | kanal başına op-amp ve R-C | aynı |
+| Aşırı örnekleme (51.2 kHz) ve sayısal FIR ile 12.8 kHz'e indirme | 60–80 dB (sayısal filtreye bağlı) | lineer faz, iki kanalda eşit gecikme | yok | timer frekansı ve FIR (PC'de ya da `arm_fir_decimate_f32`) |
+
+- **2. derece filtre:** Nyquist'te yalnızca 4 dB kazanç sağlıyor. Faz kayması daha büyük olduğu için eleman toleransları akım ve gerilim kanalları arasında daha fazla faz farkı yaratır. Değeri düşük, maliyeti yüksek.
+- **Aşırı örnekleme:** ADC 51.2 kHz'de örneklenir, böylece RC'nin bastırması gereken yer 25.6 kHz'in üstü olur (−21 dB). 6.4 kHz'in üstünü keskin bir sayısal filtre temizler. 65 kHz'lik SMPS anahtarlaması 51.2 kHz'de 13.8 kHz'e katlanır, bu da bandın dışında kalır ve sayısal filtre onu siler. Modern güç analizörleri bu yöntemi kullanır. **Veri yolu sınırı:** 2 kanal × 51.2 kHz × 2 bayt ≈ 205 kB/s, bu da 1 Mbaud UART'ın (~100 kB/s, Bölüm 1.3) iki katı. Yani bu seçenekte ham veri CP2102 üzerinden gönderilemez: sayısal filtre ve 12.8 kHz'e indirme MCU'da yapılmalı (`arm_fir_decimate_f32`), PC'ye yine 51.2 kB/s gider. D-05 takibindeki 51.2 kHz'lik laptop karşılaştırması için ham veri gerekiyorsa kısa bir kayıt MCU belleğinde tutulup sonra yavaşça gönderilir: STM32G474'ün 128 KB RAM'i ~0.5 s'lik (25 periyot) 2 kanallı kayda yeter, kararlı durum karşılaştırması için bu kadarı yeterli.
+
+Karar için bkz. D-05.
+
+---
+
+### 2.7 Prototipteki filtre devresi
+
+> **Sezgi:** RC filtre iki parçadan ibaret: sinyal yoluna seri bir direnç, ondan sonra toprağa bir kondansatör. ADC pini kondansatörün üstüne bağlanıyor. Kondansatör hızlı değişimleri toprağa "kısa devre ediyor", yavaşları geçiriyor. İnce nokta şu: filtrenin R'si yalnızca koyduğumuz direnç değil, **sinyalin geldiği kaynağın direnci de** R'nin parçası. İki kanalın zaman sabiti (R·C) eşit olmalı, yoksa akım ile gerilim arasına yapay bir faz farkı girer ve PF bozulur.
+
+**Akım kanalı (SCT-013-020, gerilim çıkışlı akım trafosu):**
+
+SCT-013-020'nin yük direnci içinde, sensör doğrudan gerilim veriyor (20 A'de 1 V rms, 50 mV/A). Harici yük direnci konmuyor. Sensörün iç direnci (~100 Ω, tam değeri bilinmiyor) filtrenin R'sine ekleniyor. Tur sayısı kararı ve sinyal seviyeleri: `sistem.md` Bölüm 4.1.
+
+```
+ SCT-013-020 ──────── [910 Ω] ──┬──── ADC (×1)
+ (3.5 mm jak)                   │└─── OPAMP PGA (×8) → ADC
+ SCT-013-020 ── Vbias           ═ 68 nF
+               (1.65 V)         │
+                               GND
+```
+
+- R ≈ 910 Ω + ~100 Ω (sensörün iç direnci) ≈ 1010 Ω, C = 68 nF → τ ≈ 68.7 µs, $f_c$ ≈ 2.32 kHz.
+- ×1 ve ×8 kanalları filtreden **sonra** ayrılıyor, ikisi de aynı filtreyi görüyor.
+
+**Gerilim kanalı (ZMPT101B modülü, 5 V besleme):**
+
+```
+ ZMPT OUT (2.5 V ± ~0.9 V) ── [10 kΩ] ──┬──────── ADC
+                                        │
+                                     [20 kΩ]  ═ 10 nF
+                                        │      │
+                                       GND    GND
+```
+
+- Modüldeki LM358'in çıkışı beslemenin ~1.5 V altına kadar çıkabildiği için modül 5 V ile besleniyor. 10k/20k bölücü çıkışı 2/3'e indiriyor: merkez 2.5 V → 1.67 V.
+- Bölücünün Thevenin direnci 10k ∥ 20k = 6.67 kΩ filtrenin R'si gibi davranıyor. C = 10 nF → τ = 66.7 µs, $f_c$ ≈ 2.39 kHz.
+- 20 kΩ, iki 10 kΩ'un seri bağlanmasıyla elde ediliyor (direnc.net'te %1'lik 20 kΩ yok). Oran (2/3) ve Thevenin direnci (6.67 kΩ) aynı kalıyor. İki %1'lik direncin serisinin toleransı yine ~%1.
+
+**İki kanalın eşleşmesi:** Sensörün iç direnci ~100 Ω ise τ'lar arasındaki fark ~%3. Kanallar arası faz farkı 50 Hz'de 0.04°, 250 Hz'de 0.2°, 1 kHz'de 0.6°. İç direnç bilinmediği için kesin değer kalibrasyonla belirlenecek. ZMPT modülünün kendi op-amp katının faz kayması bu hesaba dahil değil, kettle kalibrasyonuyla ölçülüp düzeltilecek (`recommendations.md` madde 3).
+
+**Uygulama notları:**
+- %1'lik dirençler, C0G/NP0 ya da film kondansatörler. X7R seramiklerin değeri gerilim ve sıcaklıkla %10–20 değişir.
+- **Koruma diyotları yalnız akım kanalında:** Akım girişine iki Schottky kenetleme diyotu (biri 3.3 V'a, biri GND'ye), bacaklı **1N5819**. SCT-013, laptop açılışı gibi ani akımlarda ADC aralığının dışına çıkabiliyor: 2 turda 50 A'lik bir tepe, Vbias'ın ~5 V üstü demek. Diyot ~0.3 V'ta iletmeye başlayıp fazlalığı besleme hatlarına boşaltıyor, STM32'nin kendi iç diyotlarından önce devreye giriyor. Seri direnç diyottan geçen akımı birkaç mA'de tutuyor. 1N5819 bir güç diyotu (~100 pF kapasite, yüksek sızıntı), ama akım kanalında bu önemsiz: iki diyotun ~0.2 nF'ı 68 nF'ın yanında %0.3, ~1 kΩ'luk kaynak direncinde sızıntı hatası ölçülemeyecek kadar küçük. (İlk sürümde SMD BAT54S, sonra BAT85 yazıyordu. BAT85 tükendi, tarihçeye bak.)
+- **Gerilim kanalında diyot yok:** ZMPT modülündeki LM358 5 V tek besleme ile çalıştığı için çıkışı 0 V'un altına inemiyor, üstte de beslemenin ~1.5 V altında (~3.5 V) kalıyor. 10k/20k bölücü bunu en fazla ~2.3 V'a indiriyor. Op-amp beslemeye kadar çıksa bile 5 × 2/3 = 3.33 V eder. Yani sinyal fiziksel olarak ADC aralığının dışına çıkamıyor, şebeke sıçramalarını da trafo ve op-amp kesiyor. Buraya 1N5819 konsaydı, iki diyotun sinyale göre değişen ~0.2 nF'ı 10 nF'a ~%2 ekleyip kalibrasyonla düzeltilemeyen bir τ farkı yaratacaktı. Sızıntısı da 6.67 kΩ'luk kaynak direncinde mV seviyesinde, sıcaklıkla kayan bir hata yapabilirdi.
+- Gerilim kanalının kaynak direnci 6.67 kΩ olduğu için ADC örnekleme süresi uzun seçilmeli.
+- Kesin parça değerleri belli olunca `src/config.py`'deki `AAF_CUTOFF_HZ` güncellenmeli (şu an 2300 Hz, bu tasarımla ~2380 Hz). Fark küçük: 15. harmonikte (750 Hz) |H| 2300 Hz'de 0.9507, 2380 Hz'de 0.9538, yani %0.3. Bu yüzden şimdilik 2300 Hz'de bırakıldı, çünkü değiştirmek bütün önbellekleri ve D-05…D-09'u yeniden üretmeyi gerektiriyor. Gerçek kesim, parçalar takılınca sinyal jeneratörüyle ölçülüp tek seferde güncellenecek.
+
+**Tarihçe:**
+- **İlk tasarım (Kasım 2026):** Gerilim için AC-AC adaptör ve 120k/10k bölücü + 6.8 nF. Akım için AC1020 + 75 Ω yük direnci + 1 kΩ + 68 nF.
+- **ZMPT101B'ye geçiş:** Gerilim kanalı 10k/20k bölücü + 10 nF olarak yeniden tasarlandı. Akım kanalındaki direnç, yük direnci de hesaba katılıp iki kanal eşleşsin diye 910 Ω'a çekildi.
+- **SCT-013-020'ye geçiş (sipariş listesiyle doğrulandı):** Harici 75 Ω yük direnci kalktı, sensörün iç direnci (~100 Ω) onun yerini aldı. 910 Ω + 68 nF korundu.
+- **Diyot seçimi (29 Kasım, alınacaklar listesi v2):** 1N5819 → BAT85. Gerekçe yukarıdaki uygulama notunda: kapasite ve sızıntı filtrenin kanallar arası eşleşmesini bozuyordu.
+- **Diyot ve 20 kΩ (4 Aralık, sipariş sırasında):** BAT85 direnc.net'te tükendi. Bakınca gerilim kanalının diyota ihtiyacı olmadığı görüldü (LM358 çıkışı ve bölücü sinyali 0–3.33 V'ta tutuyor). Akım kanalına 1N5819 konuyor, kapasitesi 68 nF'ın yanında önemsiz. 20 kΩ da yoktu, 2 × 10 kΩ seri kullanılıyor.
+
+## 3. DFT / FFT
+
+> **Sezgi:** FFT, bir şeklin "tarifini" çıkarır: içinde hangi frekanstan ne kadar olduğunu. Ama tek bir şartı var: verdiğin pencerede dalganın **tam sayı kadar turu** olmalı. Pencerenin sonu ile başı birbirine düzgün bağlanmalı, çünkü FFT pencereyi sonsuza kadar tekrar eden bir dalga gibi görür. Şebeke 50 Hz'den biraz kayarsa (49.8 Hz) son tur yarım kalır ve uç uca eklenince bir "kırık" oluşur. FFT bu kırığı açıklamak için şekle var olmayan frekanslar ekler. Enerji komşu frekanslara "sızar", harmonikler yanlış ölçülür. Buna **spektral sızıntı** denir. Çözüm: pencereyi sabit uzunlukta kesmek yerine her periyodu tam başından sonuna kadar kesmek (Bölüm 5–6).
+
+### 3.1 Tanım ve frekans ekseni
+$N$ örneklik bir sinyalin DFT'si:
+
+$$X[k] = \sum_{n=0}^{N-1} x[n]\, e^{-j 2\pi k n / N}, \qquad k = 0, 1, \dots, N-1$$
+
+$k$. kutunun frekansı $f_k = k \cdot f_s / N$, iki kutu arası mesafe (frekans çözünürlüğü):
+
+$$\Delta f = \frac{f_s}{N}$$
+
+FFT, DFT'yi $O(N^2)$ yerine $O(N \log N)$ işlemle hesaplayan algoritmadır. Sonuç aynıdır.
+
+### 3.2 Genlik ölçeklemesi: neden 2/N?
+$x[n] = A \cos(2\pi f n / f_s)$ ve $f$ tam bir kutuya denk geliyorsa, sinüs pozitif ve negatif frekansa ikiye bölünür:
+
+$$|X[k]| = \frac{A N}{2} \quad\Rightarrow\quad A = \frac{2}{N}|X[k]|$$
+
+DC ($k=0$) ikiye bölünmediği için orada katsayı $1/N$'dir.
+
+**Kodda:** `src/features.py` → `harmonic_spectrum()`; `exercises/ex01_fft_harmonikler.py` → `amplitude_spectrum()`
+
+### 3.3 İki pencere seçeneği
+
+| | Pencere | N | Δf | h. harmonik nerede? |
+| --- | --- | --- | --- | --- |
+| Alıştırma 1 | 10 periyot (IEC 61000-4-7) | 2560 | 5 Hz | 10·h. kutu |
+| Proje (preprocess sonrası) | 1 temsilci periyot | 256 | 50 Hz | h. kutu |
+
+10 periyot ve 200 ms, harmonik ölçen cihazlar için IEC 61000-4-7 standardının 50 Hz şebekede öngördüğü pencere.
+
+### 3.4 Spektral sızıntı
+DFT, penceredeki sinyali sonsuz kez tekrar eden periyodik bir sinyal gibi görür. Pencerede **tam sayı periyot yoksa** pencerenin başı ile sonu birleşmez. Bu süreksizlik enerjiyi komşu kutulara yayar. Buna **spektral sızıntı** denir.
+
+Bir bileşen en yakın kutunun $\delta$ kutu kadar yanına düşerse (dikdörtgen pencerede) ölçülen genlik yaklaşık
+
+$$A_{ölçülen} \approx A \cdot \left|\frac{\sin(\pi\delta)}{\pi\delta}\right| = A \cdot |\text{sinc}(\delta)|$$
+
+kadar küçülür.
+
+**Alıştırma 1'deki örnek:** Şebeke 49.8 Hz, pencere 50 Hz'e göre 2560 örnek. h. harmonik $h \times 49.8$ Hz'de, en yakın kutudan $h \times 0.2$ Hz uzakta. Δf = 5 Hz olduğu için $\delta = h \times 0.04$ kutu:
+
+| h | δ (kutu) | sinc(δ) | Tahmini hata | Ölçülen hata |
+| --- | --- | --- | --- | --- |
+| 1 | 0.04 | 0.9974 | %0.3 | %1.1 |
+| 3 | 0.12 | 0.9765 | %2.4 | %2.8 |
+| 5 | 0.20 | 0.9355 | %6.5 | %5.4 |
+
+Ölçülen değerler tahminden biraz farklı, çünkü sinc formülü tek bileşen varsayıyor. Gerçekte diğer harmoniklerin sızıntısı da kutulara karışıyor. Ana ders aynı: **hata harmonik derecesiyle büyüyor**, çünkü aynı frekans kayması yüksek harmoniklerde kat kat büyüyor.
+
+### 3.5 Pencere fonksiyonları
+Hann penceresi $w[n] = 0.5\,(1 - \cos(2\pi n/N))$ pencerenin kenarlarını sıfıra indirerek süreksizliği yumuşatır. Bedeli genliğin yarıya inmesi ("coherent gain" = ortalama(w) = 0.5), bu yüzden genlik ortalama(w) ile bölünerek düzeltilir.
+
+Alıştırma 1'de Hann, 5. harmonik hatasını %5.4'ten %2.6'ya indirdi ve sızıntının tabanını ~100 kat düşürdü, ama hatayı tamamen gidermedi.
+
+**Asıl çözüm pencerelemek değil, pencereyi sinyale uydurmak**: her periyodu gerilimin sıfır geçişinden kesip tam 256 örneğe getirmek. O zaman δ = 0 olur ve sızıntı hiç oluşmaz (Bölüm 5-6).
+
+**Kaynak:** Harris, F. J. (1978). On the use of windows for harmonic analysis with the discrete Fourier transform. *Proc. IEEE*, 66(1).
+
+---
+
+## 4. Harmonikler ve THD
+
+> **Sezgi:** Harmonikler şeklin parmak izi. Kettle'da sadece 50 Hz var, çünkü rezistans ayna gibi davranıyor ve şekle yeni bir şey eklemiyor. Laptopta 150, 250, 350 Hz de güçlü, çünkü adaptör kapı gibi davranıp akımı kesik darbelere dönüştürüyor. Bir de **simetri** meselesi var: çoğu cihaz pozitif ve negatif yarım periyotta aynı şeyi yapıyor, yalnızca işaret ters. Bu simetri varken çift numaralı harmonikler (100, 200 Hz) otomatik olarak sıfırlanıyor. Saç kurutma makinesinin düşük kademesinde bir diyot akımı yalnızca bir yarım periyotta geçiriyor. Simetri bozuluyor ve 2. harmonik ortaya çıkıyor. PLAID'de düşük kademeyi bu sayede tanıdık.
+
+### 4.1 Periyodik akımın Fourier serisi
+Kararlı durumdaki bir cihazın akımı periyodiktir ve harmoniklerin toplamı olarak yazılabilir:
+
+$$i(t) = \sum_{h=1}^{\infty} I_h \cos(2\pi h f_0 t + \theta_h)$$
+
+### 4.2 Neden çoğunlukla tek harmonikler?
+Çoğu cihazın akımı **yarım dalga simetrisine** sahiptir: pozitif yarım periyot, negatifin ters işaretlisidir:
+
+$$i(t + T/2) = -i(t)$$
+
+$\cos(2\pi h f_0 (t + T/2)) = \cos(2\pi h f_0 t + h\pi)$ olduğundan bu koşul yalnızca tek $h$ için sağlanır. Yani **simetrik bir akımda çift harmonikler sıfırdır.**
+
+### 4.3 Cihazlara göre (PLAID'den, 10 periyot ortalaması)
+
+![Harmonikler](results/01_harmonikler.png)
+
+| Sınıf | Kayıt / ev | I_rms [A] | P [W] | PF | THD | Crest |
+| --- | --- | --- | --- | --- | --- | --- |
+| Heater | 35 / 7 | 9.85 | 1152 | 0.990 | 0.056 | 1.415 |
+| Hairdryer | 156 / 32 | 5.46 | 643 | 0.973 | 0.138 | 1.490 |
+| Laptop | 172 / 34 | 0.39 | 28 | 0.588 | 1.276 | 3.245 |
+
+- **Laptop (SMPS):** Adaptörün girişinde köprü doğrultucu ve büyük bir kondansatör var. Kondansatör yalnızca gerilim tepe değerine yaklaşınca dolar, akım da yalnızca o kısa anda akar. Sonuç, gerilimin tepesinde dar akım darbeleri: ortalama 3. harmonik %81, 5. %63, 7. %48. THD %100'ün üstünde.
+- **Heater (rezistif):** $i = v/R$, yani akım gerilimin kopyası. THD'nin sıfır yerine 0.056 çıkması, ABD şebeke geriliminin kendisinin biraz bozuk olmasından (tepesi basık) geliyor. Rezistif yük bu bozulmayı aynen akıma taşıyor. Isıtıcı kayıtlarından birinde akım periyodun ortasında aniden başlıyor. Bu, güç ayarı için faz açısı kontrolü (triyak) kullanan bir ısıtıcı olabilir.
+- **Hairdryer:** Bölüm 4.4.
+
+### 4.4 Saç kurutma makinesinin iki modu: simetri bozulursa ne olur?
+
+![Saç kurutma modları](results/01_sac_kurutma_modlari.png)
+
+PLAID'deki 156 saç kurutma kaydının **34'ünde** 2. harmonik temel harmoniğin %30'undan büyük. Çoğu model düşük kademede ısıtıcıya seri bir **diyot** bağlar ve akım yalnızca bir yarım periyotta akar. Bu durumda $i(t+T/2) \neq -i(t)$ olur, yarım dalga simetrisi bozulur ve çift harmonikler (2., 4.) ortaya çıkar. Ölçülen ortalama: 2. harmonik %45, 4. harmonik %10. Yüksek kademede ise 2. harmonik ~%2.
+
+Grafikte düşük kademe akımı temiz bir yarım dalga yerine eğimli çizgilerle görünüyor. Bu, DC bileşeni geçiremeyen bir ölçüm zincirinin (akım trafosu gibi) yarım dalga akıma verdiği tepkiye benziyor. Bizim SCT-013 de bir akım trafosu olduğu için kendi verimizde de benzer bir şekil beklemeliyiz.
+
+**Sonuç (projeye etkisi):** İki modu ayrı sınıf olarak etiketlemek gerekiyor (`recommendations.md`, madde 7). Tek sınıf yaparsak model iki çok farklı imzayı tek şeymiş gibi öğrenmeye çalışır.
+
+### 4.5 THD
+$$THD = \frac{\sqrt{I_2^2 + I_3^2 + I_4^2 + \dots}}{I_1}$$
+
+Temel bileşene göre ne kadar "fazladan" harmonik enerji olduğunu tek bir sayıyla özetler.
+
+**Kodda:** `src/features.py` → `harmonic_spectrum()`, `thd()`
+**Kaynak:** Srinivasan, Ng, Liew (2006), IEEE Trans. Power Delivery (harmonik imzalarıyla cihaz sınıflandırma); IEC 61000-3-2 (SMPS'li cihazlar için ayrı harmonik sınıfı, Class D).
+
+---
+
+## 5. Sıfır geçiş tespiti
+
+> **Sezgi:** Her periyodu tam başından kesmek için bir "başlangıç işaretine" ihtiyacımız var. Bu işaret gerilimin aşağıdan yukarı sıfırı geçtiği an. Gerilimi kullanıyoruz çünkü o her cihazda aynı ve düzgün bir sinüs, akım ise cihaza göre çok değişiyor. Bu anı iki ölçüm noktasının arasında bile bulabiliyoruz: bir nokta −3 V, sonraki +1 V ise sıfır, aradaki mesafenin dörtte üçünde. İki noktayı düz bir çizgiyle birleştirip sıfırı kestiği yeri hesaplıyoruz. Gürültü sıfır civarında sahte geçişler yaratabileceği için önce gerilimi 50 Hz çevresini geçiren bir filtreden geçiriyoruz. Filtreyi ileri ve geri iki kez uyguluyoruz (filtfilt), böylece filtrenin yarattığı gecikmeler birbirini götürüyor ve geçiş anı kaymıyor.
+
+### 5.1 Neden gerilim?
+Gerilim neredeyse sinüs ve yükten bağımsız. Akım ise cihaza göre çok değişiyor (laptopta periyodun çoğunda sıfır). Periyot sınırlarını **gerilimin yükselen sıfır geçişleri** belirliyor. Bu aynı zamanda akımın gerilime göre fazını korumamızı sağlıyor: her periyodun ilk örneği gerilim sıfır geçişine denk geliyor.
+
+### 5.2 Alt-örnek hassasiyeti: doğrusal interpolasyon
+Gerilim $n$. örnekte negatif, $(n+1)$. örnekte pozitifse geçiş arada bir yerdedir. İki noktadan geçen doğrunun sıfır kestiği yer:
+
+$$n_{zc} = n + \frac{-v[n]}{v[n+1] - v[n]}$$
+
+Böylece geçiş anı örnekleme aralığından çok daha hassas bulunur. Bizim donanımda örnekleme aralığı 1/12800 = 78 µs. Bu hassasiyet olmasa her periyodun başlangıcı ±78 µs titrer, 5. harmonikte bu ±7° faz hatası demek.
+
+### 5.3 Önce bant geçiren filtre (ve neden filtfilt)
+Gürültü ve harmonikler sıfır civarında birden fazla geçiş yaratabilir. Bu yüzden geçişleri 25–75 Hz (60 Hz için 30–90 Hz) bant geçiren filtreden geçmiş gerilimde arıyoruz.
+
+Ama filtre faz kaydırır ve geçişleri kaydırırsa periyotlar yanlış yerden kesilir. Bu yüzden `filtfilt` kullanıyoruz: sinyal filtreden önce ileri, sonra geri geçirilir. Toplam cevap $|H(f)|^2$ olur ve **faz tamamen sıfırlanır.**
+
+### 5.4 Kenar etkisi (ilk sürümdeki hata)
+Dar bantlı bir filtre her başlangıçta oturmak için birkaç periyot ister. `filtfilt` ileri-geri çalıştığı için bu bozulma **hem başta hem sonda** oluşur. İlk sürümde kararlı durumu kaydın sonundan seçtiğimiz için tam bu bozuk bölgeye denk geldik ve 5. harmonikte %0.5 hata oluştu. Çözüm: filtreye uzun bir uzatma (`padlen` = 10 periyot) vermek ve ilk/son 3 periyottaki geçişleri atmak. Hata %0.1'in altına indi.
+
+### 5.5 Şebeke frekansı kestirimi
+$$\hat f_0 = \frac{f_s}{\text{ortalama}(n_{zc}[k+1] - n_{zc}[k])}$$
+
+PLAID'deki 363 kayıtta kestirilen frekans **59.83 – 60.03 Hz** arasında. Şebeke frekansının nominalden kaydığının gerçek veriden gösterimi.
+
+**Kodda:** `src/preprocess.py` → `rising_zero_crossings()`
+**Kaynak:** Gustafsson, F. (1996). Determining the initial states in forward-backward filtering. *IEEE Trans. Signal Processing* (filtfilt'in kenar davranışı).
+
+---
+
+## 6. Periyotları 256 örneğe yeniden örnekleme
+
+> **Sezgi:** Sıfır geçişlerden kestiğimiz periyotlar her zaman tam 256 nokta uzunluğunda değil. Şebeke 49.9 Hz'e kayarsa bir periyot 256.5 noktaya, PLAID'de (60 Hz, 30 kHz) ise ~500 noktaya denk geliyor. Her periyodu esnek bir cetvel gibi gerip tam 256 eşit parçaya bölüyoruz. Ara noktalardaki değerleri komşu noktalardan tahmin ediyoruz (interpolasyon). Sonuçta her periyot tam 256 nokta ve ilk noktası tam gerilimin sıfır geçişi. Bu, FFT'nin şartını kusursuz sağlıyor. Bir de bonusu var: 60 Hz'lik ABD verisi ile 50 Hz'lik bizim verimiz aynı forma giriyor. Model şebeke frekansını değil, sadece şekli görüyor.
+
+### 6.1 Neden gerekli?
+- PLAID'de bir periyot $30000/59.99 \approx 500.1$ örnek, tam sayı değil.
+- Bizim donanımda şebeke 49.9 Hz'e kayarsa bir periyot $12800/49.9 \approx 256.5$ örnek olur.
+
+İki durumda da sabit uzunluklu FFT penceresi sızıntı yapar (Bölüm 3.4).
+
+### 6.2 Nasıl?
+İki sıfır geçişi arasını ($n_a$'dan $n_b$'ye) 256 eşit parçaya bölüp sinyali bu kesirli noktalarda hesaplıyoruz:
+
+$$t_m = n_a + (n_b - n_a)\frac{m}{256}, \qquad m = 0, \dots, 255$$
+
+Kesirli noktalardaki değerleri **kübik spline interpolasyonu** ile buluyoruz. Spline, noktaları birinci ve ikinci türevleri sürekli olacak şekilde üçüncü dereceden polinom parçalarıyla birleştirir. Teoride doğrusal interpolasyona göre yüksek harmonikleri daha az bastırır. Bizim testimizde ise ölçülebilir bir fark çıkmadı (D-02).
+
+### 6.3 Sonuç
+- Her periyot tam 256 örnek ve ilk örnek gerilim sıfır geçişinde.
+- FFT'nin h. kutusu tam olarak h. harmonik, pencere fonksiyonuna gerek yok.
+- **60 Hz PLAID ve 50 Hz kendi verimiz aynı formda:** ikisinde de "bir periyot = 256 örnek". Model şebeke frekansını değil, dalga şeklini öğrenir.
+
+**Kodda:** `src/preprocess.py` → `extract_cycles()`
+**Kaynak:** Periyotları gerilimin sıfır geçişine göre hizalayıp sabit örnek sayısına getirmek, PLAID üzerindeki V-I çalışmalarında standart ön işleme adımı: Hassan vd. (2014); De Baets vd. (2018); Gao vd. (2015).
+
+---
+
+## 7. Kararlı durum ve periyot ortalaması
+
+> **Sezgi:** Cihaz prize takıldığı anda akım bir süre dalgalanır: bir sıçrama yapar, sonra oturur. Cihazın "gerçek kimliği" oturduktan sonraki şeklinde. Bu yüzden kaydın sonundan geriye doğru akımın sakinleştiği 10 periyotluk bir bölüm arıyoruz. Sonra bu 10 periyodun ortalamasını alıyoruz. Her periyotta şekil aynı ama gürültü rastgele: bazen yukarı, bazen aşağı. Ortalamada rastgele kısımlar birbirini götürüyor, şekil kalıyor. Aynı fotoğrafın 10 bulanık kopyasını üst üste koyup netleştirmek gibi. 10 periyotla gürültü yaklaşık üçte birine iniyor.
+
+### 7.1 Kararlı durumu bulmak
+PLAID kayıtları cihazın **açılışını** içerir (`off-on`). Başta ani akım (inrush) ve oturma süreci, sonda kararlı çalışma var. Algoritma kaydın sonundan geriye doğru, akım RMS'i medyanına göre %3'ten az değişen **10 periyotluk** bir blok arar.
+
+**PLAID'de sonuç:**
+
+| Sınıf | Kararlı blok bulunan |
+| --- | --- |
+| Heater | 35 / 35 |
+| Hairdryer | 156 / 156 |
+| Laptop | **93 / 172** |
+
+Laptop adaptörlerinde akım periyottan periyoda dalgalanıyor (`results/01_ham_kayit.png`, kayıt #28). Bunun sebebi, adaptörün kondansatörünün her periyotta farklı miktarda dolması ve yükün (laptopun çektiği güç) sürekli değişmesi olabilir. Blok bulunamayınca algoritma son 10 periyodu alıyor, ortalama yine anlamlı. Ama bu, laptop için %3 eşiğinin fazla sıkı olduğunu gösteriyor. İleride sınıfa göre eşik ya da başka bir kararlılık ölçütü denenebilir.
+
+### 7.2 Neden ortalama?
+
+> **Sezgi:** Bir masanın boyunu cetvelle 10 kez ölçüp ortalamasını almak gibi. Her ölçümde biraz farklı hata yaparsın, ama hatalar rastgele olduğu için bazen fazla, bazen eksik çıkar ve ortalamada birbirini götürür. 10 ölçümle hata yaklaşık üçte birine (1/√10) iner.
+Her periyot = (aynı) gerçek dalga şekli + bağımsız gürültü. $N$ periyodun ortalamasında dalga şekli aynı kalır, gürültünün varyansı $N$ kat azalır:
+
+$$\sigma_{ortalama}^2 = \frac{\sigma^2}{N} \quad\Rightarrow\quad \sigma_{ortalama} = \frac{\sigma}{\sqrt N}$$
+
+10 periyotla gürültü genliği $1/\sqrt{10} \approx 0.32$'ye iner, yaklaşık **10 dB SNR kazancı**. Bu, akımın düşük olduğu cihazlarda (laptop ~0.4 A) özellikle önemli.
+
+Bu yöntem, Kayabol'un istatistiksel sinyal işleme dersindeki "bilinmeyen sabit sinyalin gürültülü gözlemlerden kestirimi" probleminin doğrudan uygulaması: beyaz Gauss gürültüsü altında örnek ortalaması, en küçük varyanslı yansız kestiricidir.
+
+**Kodda:** `src/preprocess.py` → `steady_state_slice()`, `process_record()`
+**Kaynak:** Kay, S. M. *Fundamentals of Statistical Signal Processing, Vol. I: Estimation Theory* (örnek ortalamasının optimalliği); IEC 61000-4-7 (10 periyot penceresi).
+
+---
+
+## 8. Güç büyüklükleri
+
+> **Sezgi:** Bu bölümdeki sayıların her biri tek bir soruyu cevaplıyor. RMS: ne kadar akım akıyor? Gerçek güç (P): cihaz gerçekte ne kadar enerji harcıyor? PF: akımın ne kadarı iş yapıyor? Crest: akım ne kadar sivri? Ayrıntılı ve formülsüz anlatım Bölüm 0.5'te. En önemli fikir şu: **düşük PF'nin iki farklı sebebi olabilir.** Laptopta akım şekli bozuk, harmonikler hatta gidip geliyor ama iş yapmıyor. Fan motorunda şekil düzgün ama akım gerilimden geride kalıyor. İkisini ayıran şey THD.
+
+Hepsi temsilci periyot (256 örnek) üzerinden hesaplanıyor.
+
+### 8.1 Tanımlar
+$$V_{rms} = \sqrt{\frac{1}{N}\sum v[n]^2}, \qquad I_{rms} = \sqrt{\frac{1}{N}\sum i[n]^2}$$
+
+$$P = \frac{1}{N}\sum v[n]\, i[n] \quad \text{(gerçek güç, ortalama anlık güç)}$$
+
+$$S = V_{rms} I_{rms} \quad \text{(görünür güç)}, \qquad PF = \frac{P}{S}$$
+
+**Kontrol:** PLAID'deki kayıtlarda $V_{rms}$ medyanı 119.9 V, ABD şebekesinin nominal 120 V'una uyuyor.
+
+### 8.2 Güç faktörünün iki parçası
+Gerilim neredeyse sinüs olduğunda yalnızca temel akım bileşeni gerçek güç taşır:
+
+$$PF = \underbrace{\frac{I_1}{I_{rms}}}_{\text{bozulma faktörü}} \cdot \underbrace{\cos\varphi_1}_{\text{yer değiştirme faktörü}}, \qquad \frac{I_1}{I_{rms}} = \frac{1}{\sqrt{1 + THD^2}}$$
+
+**PLAID'deki laptop ortalamalarıyla kaba bir kontrol:** THD = 1.276 → bozulma faktörü $1/\sqrt{1+1.276^2} = 0.617$. Ölçülen PF = 0.588 → $\cos\varphi_1 \approx 0.588/0.617 = 0.95$.
+
+Yani laptopun düşük PF'si **faz kaymasından değil, harmonik bozulmadan** geliyor. Bu ayrım cihaz tanımada önemli: motorlu bir cihazda (fan gibi) düşük PF faz kaymasından gelir, adaptörde ise harmoniklerden. İkisi aynı PF'yi verebilir ama farklı öznitelik imzası bırakır.
+
+### 8.3 Temel bileşen reaktif gücü (IEEE 1459)
+Sinüs olmayan durumda "reaktif güç"ün tek bir kabul görmüş tanımı yok. IEEE Std 1459, temel bileşen için:
+
+$$Q_1 = V_{1,rms}\, I_{1,rms} \sin\varphi_1 = \frac{V_1 I_1}{2}\sin\varphi_1$$
+
+($V_1, I_1$ tepe genlikler, $\varphi_1$ gerilim ile akımın temel bileşenleri arasındaki faz farkı.)
+
+### 8.4 Crest factor
+$$CF = \frac{I_{tepe}}{I_{rms}}$$
+
+Saf sinüste $\sqrt 2 = 1.414$. PLAID'de heater **1.415** (neredeyse saf sinüs), laptop **3.25** (dar ve sivri darbeler).
+
+**Kodda:** `src/features.py` → `power_quantities()`
+**Kaynak:** Hart, G. W. (1992). Nonintrusive appliance load monitoring. *Proc. IEEE*, 80(12) (cihazları P-Q düzleminde ayırma); IEEE Std 1459 (sinüs olmayan durumda güç tanımları).
+
+---
+
+## 9. V-I yörüngesi
+
+> **Sezgi:** Bir periyot boyunca yatay eksene gerilimi, dikey eksene akımı koyup nokta nokta çizersen bir şekil çıkar. Rezistansta akım gerilimle birlikte hareket ettiği için bu şekil düz bir çizgi. Motorda akım geride kaldığı için çizgi açılıp bir elipse dönüşüyor. Laptopta akım yalnızca gerilim tepedeyken aktığı için uçlarında dikey sıçramalar olan yatay bir çizgi çıkıyor. Bu çizim, akımın hem şeklini hem de gerilime göre zamanlamasını tek bakışta gösteriyor. Literatürde en başarılı özniteliklerin bu şekilden çıkması bu yüzden.
+
+![Temsilci periyotlar ve V-I yörüngeleri](results/01_temsilci_periyot.png)
+
+Bir periyot boyunca akımı gerilime karşı çizince elde edilen eğri. Hem genliği hem de **akımın gerilime göre zamanlamasını** tek bir şekilde gösterir. Bu, genlik spektrumunun kaybettiği bilgi (Alıştırma 1, "kendin dene" 1).
+
+| Yük | V-I şekli | Neden |
+| --- | --- | --- |
+| Rezistif (heater) | düz çizgi | $i = v/R$, aynı fazda |
+| Endüktif/kapasitif | elips | faz farkı, elipsin açıklığı $\sin\varphi$ ile orantılı |
+| SMPS (laptop) | yatay çizgi + uçlarda dikey sıçrama | akım yalnızca gerilim tepedeyken akıyor |
+| Diyotlu (düşük kademe saç kurutma) | kırık, asimetrik | yarım periyot iletim |
+
+Hafta 2'de bu eğriden sayısal öznitelikler çıkaracağız: kapalı alan, asimetri, orta bölüm eğimi, tepeden tepeye akım.
+
+**Kaynak:** Lam, Fung, Lee (2007), IEEE Trans. Consumer Electronics (8 şekil özniteliği); Hassan, Javed, Arshad (2014), IEEE Trans. Smart Grid; Gao vd. (2015): PLAID'de RF ile V-I görüntüsü %81.8, P/Q %51.6, harmonikler %49.6, hepsi birlikte %86.0 doğruluk.
+
+---
+
+## 10. Veri seti ve değerlendirme
+
+> **Sezgi:** Kendi verimiz henüz yok, bu yüzden yöntemi başkalarının topladığı veriyle geliştiriyoruz. PLAID ABD'de toplandı (120 V, 60 Hz), WHITED çoğunlukla Avrupa'da (230 V, 50 Hz). Önemli kural şu: modeli test ederken **hiç görmediği** cihazlarla test etmek gerekiyor. Aynı laptopun 5 kaydından bazıları eğitimde, bazıları testte olursa model "laptopları" değil "o laptopu" ezberler ve sınav kâğıdını önceden görmüş öğrenci gibi yüksek not alır. Gerçek hayatta ise karşısına hep yeni cihazlar çıkacak.
+
+### 10.1 PLAID 2014
+- 1074 kayıt, 11 cihaz tipi, 55 ev (Pittsburgh, ABD).
+- 30 kHz örnekleme, 120 V / 60 Hz, kayıt başına ~2 s, cihazın açılışını içerir.
+- Dosya yapısı: `6170897.zip` → `meta_2014.json` + `2014.zip` → `2014/<id>.csv` (sütunlar: akım, gerilim).
+
+Bizim sınıflar: Heater 35 kayıt / 7 ev, Hairdryer 156 / 32, Laptop 172 / 34.
+
+**Dikkat:** Heater az ve yalnızca 7 evden. İlk fikir, rezistif sınıfı PLAID'deki **akkor ampulle** (114 kayıt) güçlendirmekti: kararlı durumda o da saf rezistif. **D-09'dan sonra vazgeçildi.** Soğuk tungsten tel açılışta kararlı akımın ~3 katını çekiyor, kettle ise hiç tepe yapmıyor. İkisi aynı sınıfa konursa açılış özniteliği anlamını yitirir. Rezistif sınıf WHITED kettle'larıyla ve kendi kettle kayıtlarımızla güçlendirilecek.
+
+### 10.2 60 Hz'lik PLAID'den 50 Hz'lik Türkiye şebekesine
+PLAID ABD'de, 120 V / 60 Hz şebekede kaydedildi. Bizim şebeke 230 V / 50 Hz. Farkları üç gruba ayırıyoruz:
+
+**1. Sinyal işlemeyle çözülen: frekansın kendisi.** Her periyot gerilimin sıfır geçişinden kesilip 256 örneğe getiriliyor (Bölüm 6). PLAID'de bir periyot ~500 örnek, bizde 256. İkisi de aynı forma giriyor ve h. harmonik her iki durumda da FFT'nin h. kutusunda. Model şebeke frekansını değil, bir periyodun şeklini görüyor. Donanım filtresinin benzetimi de şebeke frekansına göre ölçekleniyor (Bölüm 2.4, D-06).
+
+**2. Öznitelik seçimiyle hafifletilen: gerilim seviyesi.** Aynı güçteki bir cihaz 230 V'ta 120 V'a göre yaklaşık yarı akım çeker ve cihazların güç dağılımları ülkeye göre farklı. Bu yüzden:
+- **Ölçekten bağımsız öznitelikler** büyük ölçüde aktarılır: harmonik oranları ($I_h/I_1$), THD, PF, crest factor, normalize V-I şekli.
+- **Mutlak öznitelikler** ($I_{rms}$, P) aktarılmaz. Bunlar ancak 50 Hz / 230 V verisiyle eğitilen modelde kullanılmalı.
+
+**3. Ancak 50 Hz verisiyle kapanan: fizik ve cihaz farkları.**
+- Endüktif reaktans $X = 2\pi f L$ frekansla değiştiği için motorlu cihazların faz açısı farklıdır.
+- Adaptörlerde kondansatör 50 Hz'de iki dolum arasında daha uzun boşalır. Bu, akım darbesinin genişliğini ve harmonik içeriğini değiştirir.
+- Şebeke geriliminin kendi harmonik bozulması ülkeden ülkeye değişir, rezistif yüklerin akımı bu bozulmayı aynen taşır (Bölüm 4.3).
+- Cihaz tasarımları farklı.
+
+**Strateji:**
+1. Yöntem PLAID'de geliştiriliyor: kayıt sayısı fazla ve literatürde karşılaştırma noktası çok.
+2. 50 Hz veri setleri ekleniyor:
+   - **WHITED** (Kahl vd., 2016): 44.1 kHz, farklı ülkelerden, v1.1'de 1259 ölçüm. Ana klasörde 1339 kayıt ve 56 sınıf var. Bölgeler Almanya, Avusturya ve Endonezya (230/220 V, 50 Hz) ile **Kanada (r8: 120 V, 60 Hz)**. Yani WHITED'ın tamamı 50 Hz değil: iki laptoptan biri (Lenovo) Kanada'da ölçülmüş.
+   - **COOLL** (Picon vd., 2016): Fransa, 50 Hz, 100 kHz, 42 cihaz / 12 tip.
+3. Aktarım deneylerle ölçüldü: PLAID ↔ WHITED (D-07, D-08), PLAID + WHITED → COOLL (D-09).
+4. Son model kendi 50 Hz / 230 V kayıtlarımızla eğitilecek. Açık veri setleri ön eğitim ve destek için kullanılacak.
+
+### 10.3 Neden ev bazlı ayrım (GroupKFold / LOHO)?
+Aynı evdeki aynı laptopun 5 kaydı birbirine neredeyse özdeştir. Rastgele bölmede bunların bir kısmı eğitimde, bir kısmı testte olur ve model **cihaz tipini değil o tek cihazı** ezberleyerek yüksek doğruluk alır. Gerçek kullanımda ise model hiç görmediği bir laptopla karşılaşacak. Bu yüzden testteki evler eğitimde hiç bulunmamalı. Gao vd. (2015) bunun için leave-one-house-out (LOHO) kullanıyor.
+
+**Kodda:** `src/loader.py` → `Record.location`
+**Kaynak:** Medico vd. (2020), *Scientific Data* 7:49 (PLAID); Gao vd. (2014), BuildSys (ilk PLAID sürümü).
+
+### 10.4 WHITED'ı okumak
+- **Format:** FLAC ses dosyası, 44.1 kHz, iki kanal: kanal 0 gerilim, kanal 1 akım. Değerler [−1, 1] aralığında normalize.
+- **Ölçek:** Gerçek değer = örnek × ölçüm kitinin katsayısı (`_readme.txt`). MK1: gerilim × 1033.64, akım × 61.4835. MK2: gerilim × 861.15, akım × 60.200.
+  - **Doğrulama:** 1800 W'lık kettle (MK2) için 0.2586 × 861.15 = 223 V ve 0.1225 × 60.2 = 7.4 A. 230 V şebekede 1800 W ile uyumlu.
+- **Dosya adı:** `<Sınıf>_<Model>_<bölge>_<kit>_<zaman>.flac`. Grup olarak cihaz (Sınıf/Model) kullanılıyor, her cihazın ~10 kaydı var.
+- **Şebeke frekansı:** Kanada kayıtları yüzünden her kayıtta gerilim spektrumundan tespit ediliyor.
+- **Hazırlık:** Orijinal `WhiteD.zip` 2 GB. Ana kayıtlar ve `_readme.txt`, `whited_ana_kayitlar.zip` (322 MB) olarak ayrıldı. Deney klasörleri (mp3, sıkıştırma testleri) alınmadı. Orijinal zip kodda kullanılmadığı için 6 Aralık'ta proje klasöründen çıkarıldı (`_arsiv/disari_tasinacak/` → harici disk); gerekirse WHITED sitesinden yeniden indirilir.
+
+**Kodda:** `src/loader.py` → `iter_whited()`, `parse_whited_name()`, `estimate_grid_freq()`
+
+### 10.5 COOLL'u okumak
+- **Ne?** Fransa'da (Orléans, 230 V / 50 Hz) ölçülmüş 42 cihaz, 12 tip: matkap, testere, taşlama, zımpara, planya, freze, çit budama, süpürge, fan, saç kurutma, sıcak hava tabancası (Paint_stripper) ve lamba. Çoğu **üniversal motorlu el aleti**. Kettle ve laptop yok.
+- **Asıl özelliği:** Her cihaz **20 kez** açılmış ve her seferinde açılış anı 1 ms kaydırılmış (0, 1, …, 19 ms). 50 Hz'de bir periyot 20 ms olduğu için, aynı cihaz gerilim dalgasının bütün noktalarında açılmış oluyor. Başka hiçbir veri setinde bu kontrol yok.
+- **Format:** 100 kHz, 6 s, 16 bit tek kanallı FLAC. Akım `scenarioC1_<id>.flac`, gerilim `scenarioV1_<id>.flac`. Değerler [−1, 1] aralığında; gerçek değer = örnek × `scaleFactors.txt` (satır = id; 1. sütun akım [A], 2. sütun gerilim [V]). Doğrulama: gerilim 225–230 V rms, frekans 49.94–50.05 Hz.
+- **Zaman yapısı:** Cihaz ~0.5. saniyede açılıyor, ~5. saniyede kapanıyor (bazı kayıtlarda 1. saniyede açılıyor).
+- **İki tuzak:**
+  1. **Okuma:** `soundfile` (libsndfile) bu dosyalarda ilk 100.000 örnekten sonra "flac decoder lost sync" hatası veriyor. `ffmpeg` dosyanın tamamını hatasız çözüyor; ilk 100.000 örnek iki okuyucuda birebir aynı. Yükleyici bu yüzden ffmpeg kullanıyor.
+  2. **Kapanış:** Kararlı blok kaydın sonundan geriye doğru aranıyor (Bölüm 7). COOLL'da son saniyede cihaz kapalı ve akım ~0, bu "sıfır akım" da sabit göründüğü için yanlışlıkla kararlı blok sayılabilir. Yükleyici kaydı kapanıştan 2 periyot önce kesiyor (`trim_after_off`).
+- **Grup:** Aynı cihazın 20 kaydı neredeyse özdeş. Değerlendirmede grup = cihaz (leave-one-appliance-out).
+- **Şifre:** Veri seti şifreli zip olarak dağıtılıyor, şifre yazarlardan isteniyor. Klasörde `Configs.zip` ve `Headers.zip` (cihazların güç, model bilgisi) yok, yalnızca veri ve üç metin dosyası var.
+
+**Kodda:** `src/loader.py` → `iter_cooll()`, `cooll_metadata()`, `read_flac_ffmpeg()`, `trim_after_off()`
+
+---
+
+## 11. Deney ve karar günlüğü
+
+Denediğimiz her şey, olumsuz sonuç verse bile buraya yazılıyor. Amaç, raporda "neden böyle yaptık" sorusuna veriyle cevap verebilmek. Her kayıtta şunlar var: **soru → yöntem → sonuç → karar**. Kod ve çıktı dosyaları belirtiliyor, böylece her sonuç yeniden üretilebilir.
+
+### D-01 · Senkron olmayan pencere ve spektral sızıntı
+
+- **Basitçe:** Şebeke 50 Hz'den biraz kayınca FFT harmonikleri yanlış ölçüyor. Pencere fonksiyonu yardımcı oluyor ama yetmiyor. Çözüm: her periyodu tam başından kesmek.
+- **Tarih:** 29 Kasım 2026
+- **Soru:** Şebeke frekansı 50 Hz'den kayınca sabit uzunluklu FFT penceresi harmonikleri ne kadar yanlış ölçer? Pencere fonksiyonu yeterli mi?
+- **Yöntem:** Sentetik akım (temel + 3. + 5. harmonik). 12.8 kHz, 2560 örnek (50 Hz için 10 periyot). Şebeke 50.0 Hz ve 49.8 Hz. Dikdörtgen ve Hann penceresi.
+- **Sonuç:**
+
+| h | Dikdörtgen, hata | Hann, hata |
+| --- | --- | --- |
+| 1 | %1.1 | %0.1 |
+| 3 | %2.8 | %0.9 |
+| 5 | %5.4 | %2.6 |
+
+  Hata harmonik derecesiyle büyüyor. Hann iyileştiriyor ama hatayı gidermiyor.
+- **Karar:** Pencere fonksiyonu yerine **sıfır geçiş senkronizasyonu** kullanılacak: periyotlar gerilimin sıfır geçişinden kesilip tam 256 örneğe getirilecek (Bölüm 5–6).
+- **Dosyalar:** `exercises/ex01_fft_harmonikler.py`, `results/ex01_sizinti.png`
+
+### D-02 · Periyot yeniden örneklemede doğrusal ve kübik spline interpolasyon
+
+- **Basitçe:** Küçük bir hatanın sebebini interpolasyon yöntemi sandık. Değiştirdik, hiçbir şey değişmedi. Hipotez yanlış çıktı, gerçek sebep D-03'te.
+- **Tarih:** 29 Kasım 2026
+- **Soru:** Ön işlemenin ilk sürümünde 5. harmonik %0.5 eksik çıktı (0.2985 / 0.3). Sebep doğrusal interpolasyon mu?
+- **Yöntem:** Sentetik 60 Hz kayıt, 30 kHz. Aynı boru hattı önce doğrusal, sonra kübik spline interpolasyonla çalıştırıldı.
+- **Sonuç:** 5. harmonik doğrusal ile 0.2985, spline ile 0.2983. **Fark yok.** Hipotez yanlış çıktı, hatanın kaynağı başka bir yerdeydi (D-03).
+- **Karar:** Kübik spline tutuldu. Zararsız, ve bant sınırlı sinyalde teorik olarak daha doğru. Ancak bunu bir iyileştirme olarak raporlamıyoruz.
+- **Dosyalar:** `src/preprocess.py` → `extract_cycles()`
+
+### D-03 · Sıfır geçiş filtresinin kenar etkisi
+
+- **Basitçe:** Filtre kaydın başında ve sonunda bozulma yapıyordu, biz de kararlı durumu tam sondan alıyorduk. Kenarları atınca hata kayboldu.
+- **Tarih:** 29 Kasım 2026
+- **Soru:** D-02'deki %0.5 hata nereden geliyor?
+- **Yöntem:** Gürültüsüz sentetik kayıtta sıfır geçişleri arasındaki mesafeler incelendi.
+- **Sonuç:** Kaydın ortasında periyot uzunluğu 499.750 örnek (doğru), son periyotlarda 497.4–505.5 arasında. Bant geçiren filtrenin `filtfilt` ile ileri-geri uygulanması kaydın iki ucunda da bozulma yaratıyor. Kararlı durum kaydın sonundan seçildiği için tam bu bölgeye denk geliyordu. Düzeltmeden sonra periyot uzunluklarının standart sapması 0.47'den 0.04 örneğe, 5. harmonik hatası %0.5'ten %0.1'e indi.
+- **Karar:** `filtfilt`'e 10 periyotluk uzatma (`padlen`) verildi ve ilk/son 3 periyottaki geçişler atıldı.
+- **Dosyalar:** `src/preprocess.py` → `rising_zero_crossings()`
+
+### D-04 · RC filtre benzetiminin doğrulanması
+
+- **Basitçe:** Bilgisayarda taklit ettiğimiz filtrenin, gerçek filtrenin teorik davranışıyla birebir uyuştuğunu kontrol ettik.
+- **Tarih:** 29 Kasım 2026
+- **Soru:** PLAID'e uyguladığımız sayısal RC filtre, analog filtrenin teorik cevabını doğru veriyor mu?
+- **Yöntem:** Sentetik 60 Hz kayıt, filtreli ve filtresiz boru hattı. Harmoniklerdeki zayıflama, $|H(f)| = 1/\sqrt{1+(f/f_c)^2}$ ile karşılaştırıldı.
+- **Sonuç:** 3. harmonik 0.9972 (teorik 0.9969), 5. harmonik 0.9923 (teorik 0.9916). Uyum %0.1'in içinde.
+- **Karar:** Benzetim kabul edildi. PLAID'e eğitimden önce uygulanacak.
+- **Güncelleme:** D-06'da kesim frekansının şebeke frekansına göre ölçeklenmesi gerektiği anlaşıldı. Bu test filtrenin Hz cinsinden doğruluğunu gösteriyor ve geçerliliğini koruyor.
+- **Dosyalar:** `src/preprocess.py` → `simulate_rc_filter()`
+
+### D-05 · Örtüşme (aliasing): mevcut RC filtre yeterli mi?
+
+- **Basitçe:** Basit RC filtre, hızlı titreşimlerin harmonik gibi görünmesini yeterince engelliyor mu? Gerçek veriyle ölçtük: evet, hata ihmal edilebilir düzeyde.
+- **Tarih:** 29 Kasım 2026
+- **Soru:** 12.8 kHz'de örnekleyen ADC'nin önünde yalnızca birinci dereceden RC (2.3 kHz) var ve bu filtre Nyquist'te sadece −9.4 dB bastırıyor. Katlanan bileşenler öznitelikleri ne kadar bozuyor? 2. derece filtreye ya da aşırı örneklemeye (Bölüm 2.6) geçmek gerekli mi?
+- **Yöntem:** PLAID'in 363 kaydı (Heater 35, Hairdryer 156, Laptop 172). 30 kHz veriye dört ölçüm zinciri uygulandı, hepsi aynı boru hattından geçti:
+  - **B (mevcut):** RC → doğrudan 12.8 kHz örnekleme
+  - **A (B'nin referansı):** RC → keskin sayısal filtre (5.8 kHz, >80 dB) → 12.8 kHz. Katlanma yok, aşırı örnekleme seçeneğinin karşılığı.
+  - **D (filtresiz):** doğrudan 12.8 kHz örnekleme
+  - **A0 (D'nin referansı):** keskin sayısal filtre → 12.8 kHz, RC yok
+
+  Karşılaştırmalar B↔A ve D↔A0. Her çiftte tek fark katlanmanın engellenip engellenmemesi. Ölçüt: 2.–15. harmoniklerde, temel genliğe göre en büyük mutlak fark (yüzde puan). Hem 10 periyot ortalaması hem de tek periyot için hesaplandı.
+- **Referansın doğrulanması:** A zinciri, 30 kHz'deki orijinal veriden hesaplanan özniteliklerden en fazla 0.002 yüzde puan sapıyor.
+- **Sonuç (ilk sürüm, ölçeksiz: 60 Hz veri 12.8 kHz'de, yani periyot başına 213 örnek; RC 2.3 kHz):** Akımın Nyquist üstündeki gücü, temel bileşene göre (medyan): Laptop −31.9 dB, Hairdryer −55.4 dB, Heater −58.6 dB. Katlanmanın yol açtığı en büyük harmonik hatası (temel genliğin yüzde puanı):
+
+| Sınıf | Zincir | Tek periyot, medyan | 10 periyot, medyan | 10 periyot, %95 | 10 periyot, en kötü |
+| --- | --- | --- | --- | --- | --- |
+| Laptop | filtresiz | 0.30 | 0.087 | 0.27 | 2.41 |
+| Laptop | **RC 2.3 kHz** | 0.020 | **0.005** | **0.016** | **0.13** |
+| Hairdryer | filtresiz | 0.018 | 0.005 | 0.016 | 0.042 |
+| Hairdryer | **RC 2.3 kHz** | 0.001 | **<0.001** | **0.001** | **0.002** |
+| Heater | filtresiz | 0.022 | 0.003 | 0.029 | 0.034 |
+| Heater | **RC 2.3 kHz** | 0.001 | **<0.001** | **0.001** | **0.004** |
+
+  Mevcut tasarımda en kötü laptop kaydında bile THD hatası %0.26, gerçek güç hatası %0.11, PF hatası 0.001. Crest factor'de en kötü hata %1.1.
+
+  ![Örtüşme hatası, ölçeksiz](results/02_ortusme_hata_olceksiz.png)
+
+- **Sonuç (eşdeğer mod, D-06'dan sonra tekrar):** İlk sürüm 60 Hz veriyi periyot başına 213 örnekle örnekliyordu. Bizim donanım ise periyot başına 256 örnek alacak, yani ilk sürüm donanımımızdan **daha zor** bir testti. Deney, donanımı periyot cinsinden birebir taklit edecek şekilde tekrarlandı: ADC 12.8 × 60/50 = 15.36 kHz (256 örnek/periyot), RC kesimi 2.76 kHz.
+
+| Sınıf | Zincir | Tek periyot, medyan | 10 periyot, medyan | 10 periyot, %95 | 10 periyot, en kötü |
+| --- | --- | --- | --- | --- | --- |
+| Laptop | filtresiz | 0.18 | 0.063 | 0.18 | 1.53 |
+| Laptop | **RC (eşdeğer)** | 0.003 | **0.001** | **0.003** | **0.038** |
+| Hairdryer | filtresiz | 0.010 | 0.003 | 0.011 | 0.022 |
+| Hairdryer | **RC (eşdeğer)** | <0.001 | **<0.001** | **<0.001** | **<0.001** |
+| Heater | filtresiz | 0.011 | 0.002 | 0.007 | 0.019 |
+| Heater | **RC (eşdeğer)** | <0.001 | **<0.001** | **<0.001** | **<0.001** |
+
+  En kötü laptop kaydında THD hatası %0.08, gerçek güç hatası %0.02, crest factor hatası %0.96. Ölçeksiz modun sonuçları bu tekrarda birebir yeniden üretildi.
+
+  ![Örtüşme hatası, eşdeğer](results/02_ortusme_hata.png)
+
+- **Yorum:**
+  1. **RC filtre katlanmayı ~15–20 kat azaltıyor.** Laptop medyanı 0.087 → 0.005 yüzde puan.
+  2. **10 periyot ortalaması katlanmayı ayrıca ~3–7 kat azaltıyor.** Katlanan bileşenler şebekeyle tam senkron olmadığı için fazları periyottan periyoda değişiyor ve ortalamada sönümleniyor (Bölüm 7.2).
+  3. **Kalan hata, sınıf içi değişkenliğin yanında ihmal edilebilir.** Laptopun 3. harmonik oranı kayıttan kayda ±30 yüzde puan değişiyor (`results/01_harmonikler.png`), katlanma hatası ise en kötü durumda 0.13 yüzde puan (eşdeğer modda 0.04).
+- **Karar:** Prototip için **mevcut tasarım (RC 2.3 kHz ve doğrudan 12.8 kHz örnekleme) korunuyor.** 2. derece filtre eklenmiyor.
+- **Kısıt ve açık risk:** PLAID 30 kHz'de kaydedildiği için 15 kHz'in üstünde bilgi içermiyor. Gerçek adaptörlerin onlarca kHz'deki anahtarlama gürültüsü bu deneyde **temsil edilmiyor**. Yani sonuç "katlanma en az bu kadar" diye okunmalı, gerçek donanımda daha kötü olabilir.
+- **Takip:**
+  - Firmware'de örnekleme hızı tek bir parametre olacak (12.8 / 51.2 kHz).
+  - Prototip gelince laptop adaptörü 12.8 ve 51.2 kHz'de kaydedilecek ve aynı karşılaştırma gerçek veriyle tekrarlanacak.
+  - Fark anlamlı çıkarsa donanım değişikliği gerektirmeyen aşırı örnekleme seçeneğine geçilecek.
+- **Yöntem hataları ve düzeltmeleri** (raporda "doğrulama" başlığında anlatılabilir):
+  1. İlk sürümde filtresiz zincir (D), RC'li referansla (A) karşılaştırılmıştı. Bu durumda RC'nin harmonikleri normal olarak zayıflatması da "katlanma hatası" gibi görünüyordu: laptop medyanı 1.4 yüzde puan, gerçek değer 0.087. A0 referansı eklenerek düzeltildi.
+  2. İkinci sürümde zincirler kararlı durum bloğunu bağımsız seçiyordu. Laptop kaydı #180'de mevcut zincir 113–122. periyotları, referans 108–117. periyotları seçti. Akım periyottan periyoda değiştiği için fark katlanma gibi göründü (0.27 yüzde puan, filtresizden bile büyük). Test zinciri referansın periyotlarıyla değerlendirilecek şekilde düzeltildi. Düzeltmeden sonra RC'li zincir hiçbir kayıtta filtresizden kötü çıkmadı.
+- **Dosyalar:** `scripts/02_ortusme_deneyi.py` (eşdeğer mod varsayılan, `--olceksiz` ile ilk sürüm), `results/02_ortusme_ozet.csv`, `results/02_ortusme_hata.png`, `results/02_ortusme_spektrum.png` ve aynılarının `_olceksiz` ekli sürümleri
+
+### D-06 · RC filtre benzetiminin şebeke frekansına göre ölçeklenmesi
+
+- **Basitçe:** 60 Hz verinin harmonikleri 50 Hz'dekinden farklı frekanslara düşüyor. Filtreyi de aynı oranla kaydırınca her harmonik bizim donanımdaki davranışı birebir görüyor.
+- **Tarih:** 29 Kasım 2026
+- **Soru:** PLAID 60 Hz, bizim şebeke 50 Hz. Filtre benzetimi PLAID'e 2.3 kHz kesimle uygulanınca harmonikler, bizim donanımda göreceği zayıflamayı görüyor mu?
+- **Teori:** Öznitelikler harmonik cinsinden, filtre Hz cinsinden. PLAID'in h. harmoniği $60h$ Hz'de, bizimki $50h$ Hz'de. Kesim $2300 \times 60/50 = 2760$ Hz alınırsa $H(60h; 2760) = H(50h; 2300)$ olur (Bölüm 2.4).
+- **Yöntem:** Sentetik 60 Hz kayıt (1., 3., 5., 9., 15. harmonik), 30 kHz. Filtre 2.3 kHz ve 2.76 kHz ile uygulandı. Temel bileşene göre harmonik zayıflaması, 50 Hz donanımın teorik cevabıyla karşılaştırıldı.
+- **Sonuç:**
+
+| h | Ölçeksiz (2.3 kHz) | Ölçekli (2.76 kHz) | Hedef: 50 Hz donanım |
+| --- | --- | --- | --- |
+| 3 | 0.9973 | 0.9981 | 0.9981 |
+| 5 | 0.9919 | 0.9944 | 0.9944 |
+| 9 | 0.9738 | 0.9816 | 0.9816 |
+| 15 | 0.9312 | 0.9507 | 0.9510 |
+
+  Ölçeksiz filtre 15. harmonikte %2 fazla zayıflatıyordu. Ölçekli filtre hedefi birebir veriyor.
+- **PLAID'e etkisi:** Kayıt başına değişim küçük: THD'de medyan 0.0002, en fazla 0.019; PF'de en fazla 0.003. Laptop ortalamaları THD 1.271 → 1.276, crest 3.229 → 3.245.
+- **Karar:** `process_record`, filtreyi kaydın şebeke frekansına göre ölçeklenmiş kesimle uyguluyor (`hw_cutoff_for()`). D-05 bu eşdeğer koşullarla tekrarlandı.
+- **Dosyalar:** `src/preprocess.py` → `hw_cutoff_for()`, `process_record()`; `results/01_*` (yeniden üretildi)
+
+### D-07 · PLAID ↔ WHITED aktarımı (60 Hz → 50 Hz)
+
+- **Basitçe:** ABD verisiyle eğitilen model Avrupa verisinde çalışıyor mu? Laptop için evet. Asıl sorun ülke farkı değil, kettle ile saç kurutma makinesinin tek periyotta birbirine çok benzemesi.
+- **Tarih:** 29 Kasım 2026
+- **Soru:** PLAID'de (ABD, 60 Hz) eğitilen model WHITED'da (çoğunlukla Avrupa, 50 Hz) çalışıyor mu? Ölçekten bağımsız öznitelikler daha iyi mi aktarılıyor? PLAID'i eğitime eklemek 50 Hz'de faydalı mı?
+- **Yöntem:** Ortak 3 sınıf. **rezistif:** PLAID Heater (35 kayıt / 7 ev) ve WHITED Kettle (89 / 9 cihaz). **saç kurutma:** PLAID 156 / 32 ev ve WHITED 70 / 7 cihaz. **laptop:** PLAID 172 / 34 ev ve WHITED 20 / 2 cihaz. RF ve XGBoost, dengeli sınıf ağırlıkları, seed 0. Beş senaryo:
+  - **S1 PLAID içi:** GroupKFold(5), grup = ev
+  - **S2 WHITED içi:** leave-one-device-out
+  - **S3 PLAID → WHITED** ve **S4 WHITED → PLAID**
+  - **S5 PLAID + WHITED → WHITED:** leave-one-device-out, PLAID'in tamamı eğitimde
+
+  Öznitelik setleri: `olceksiz` (harmonik oranları, THD, PF, cos φ1, crest, form, göreli harmonik fazları) ve `olceksiz+mutlak` (+ I_rms, P, Q1).
+- **Sonuç (makro F1):**
+
+| Senaryo | RF, ölçeksiz | XGB, ölçeksiz | RF, +mutlak | XGB, +mutlak |
+| --- | --- | --- | --- | --- |
+| S1 PLAID içi | 0.63 | 0.71 | 0.62 | 0.82 |
+| S2 WHITED içi | 0.67 | 0.64 | 0.72 | 0.69 |
+| S3 PLAID → WHITED | 0.80 | 0.70 | 0.77 | 0.78 |
+| S4 WHITED → PLAID | 0.67 | 0.66 | 0.69 | 0.67 |
+| S5 PLAID+WHITED → WHITED | 0.64 | 0.70 | 0.75 | 0.79 |
+
+- **Yorum:**
+  1. **Laptop neredeyse her senaryoda %100 tanınıyor** (yalnızca S2'de XGB ile %90). SMPS ile rezistif yük ayrımı 60 → 50 Hz'e sorunsuz aktarılıyor.
+  2. **Asıl sorun aktarım değil, kettle ile saç kurutma makinesinin ayrılamaması.** Bu, veri seti içinde bile geçerli: S1'de PLAID ısıtıcılarının duyarlılığı %0–37. İkisi de rezistif ısıtıcı ve kararlı durumdaki tek periyotları neredeyse özdeş: PF ≈ 0.994–0.997, THD 0.02–0.04 (`results/03_oznitelik_uzayi.png`).
+  3. **PLAID → WHITED (S3), WHITED içinden (S2) bile iyi.** WHITED'da sınıf başına az cihaz var (laptopta 2). Leave-one-device-out bu yüzden zor ve sonuçlar oynak.
+  4. **Mutlak özniteliklerin ve PLAID eklemenin etkisi tutarsız.** Bu veriyle net bir sonuç çıkarılamıyor.
+  5. **Domain farkının kanıtları da görüldü:**
+     - Rezistif yükün THD'si PLAID'de 0.027, WHITED'da 0.016. ABD şebeke gerilimi daha bozuk (Bölüm 4.3).
+     - PLAID'deki saç kurutma makinelerinin bir kısmı diyotlu düşük kademeye sahip, WHITED'dakiler değil.
+     - WHITED laptopları daha düşük THD'ye sahip (0.47'ye karşı 1.46).
+- **Karar:** 60 → 50 Hz aktarımı bu sınıflar için kabul edilebilir. Asıl iyileştirme kettle ile saç kurutma ayrımında gerekiyor. Bu, D-08'e götürdü.
+- **Dosyalar:** `scripts/03_aktarim_deneyi.py`, `results/03_oznitelikler.csv`, `results/03_aktarim_sonuclar.csv`, `results/03_aktarim_f1.png`, `results/03_aktarim_karisiklik.png`, `results/03_oznitelik_uzayi.png`
+
+### D-08 · Açılış (geçici durum) öznitelikleri
+
+- **Basitçe:** Kettle ile saç kurutma makinesi kararlı durumda aynı, ama açılışta farklı davranıyor: kettle anında oturuyor, saç kurutma küçük bir sıçrama yapıyor. Bunu modele ekleyince ayrım belirgin iyileşti.
+- **Tarih:** 29 Kasım 2026
+- **Soru:** Kararlı durumda ayırt edilemeyen kettle ve saç kurutma makinesi, açılış davranışından ayrılabilir mi?
+- **Ön inceleme:** Periyot RMS'i, kararlı RMS'e bölünerek izlendi.
+
+| | WHITED kettle | WHITED saç kurutma | PLAID ısıtıcı | PLAID saç kurutma |
+| --- | --- | --- | --- | --- |
+| Açılış tepesi / kararlı (medyan, %25–75) | 1.01 (1.00–1.01) | 1.03 (1.02–1.05) | 1.00 (0.65–1.01) | 1.05 (1.03–1.13) |
+| Oturma süresi, periyot (medyan, %75) | 1, 1 | 2, 6 | 1, 48 | 2, 3 |
+
+  Kettle anında oturuyor. Saç kurutma makinesi %3–5'lik bir tepe yapıp birkaç periyotta oturuyor. PLAID ısıtıcılarının bir kısmı ise yavaşça yükseliyor (0.65), muhtemelen fanlı ya da termostatlı ısıtıcılar.
+- **Fiziksel hipotez (doğrulanmadı):** Kettle'ın rezistansı suyun içinde olduğu için soğuk kalıyor ve direnci sabit. Saç kurutma makinesinin teli havada hızla ısınıyor, direnci artıyor ve akım düşüyor. Fan motorunun kalkışı da tepeye katkı veriyor.
+- **Yöntem:** Üç öznitelik eklendi, hepsi ölçekten ve şebeke frekansından bağımsız: `acilis_tepe` (ilk 10 periyottaki en büyük RMS / kararlı RMS), `oturma_s` (kararlı değerin %5'ine girme süresi, saniye), `kayma_25` (25 periyot sonra RMS / kararlı − 1). D-07 senaryoları `olceksiz+acilis` setiyle tekrarlandı.
+- **Sonuç (makro F1, ölçeksiz → ölçeksiz+açılış):**
+
+| Senaryo | RF | XGB |
+| --- | --- | --- |
+| S1 PLAID içi | 0.63 → **0.78** | 0.71 → **0.94** |
+| S2 WHITED içi | 0.67 → 0.66 | 0.64 → 0.72 |
+| S3 PLAID → WHITED | 0.80 → **0.85** | 0.70 → **0.85** |
+| S4 WHITED → PLAID | 0.67 → 0.71 | 0.66 → 0.63 |
+| S5 PLAID+WHITED → WHITED | 0.64 → **0.76** | 0.70 → **0.75** |
+
+  PLAID içinde ısıtıcı duyarlılığı XGB ile %14'ten %77'ye çıktı. Laptop duyarlılığı S2/RF'de %60'a düştü. Bu, yalnızca 2 laptop cihazıyla yapılan leave-one-device-out'un oynaklığı.
+
+  ![Aktarım sonuçları](results/03_aktarim_f1.png)
+- **Karar:** Açılış öznitelikleri öznitelik setine ekleniyor. Eğitim verisinin bol olduğu senaryolarda (S1, S3, S5) tutarlı bir iyileşme var.
+- **Kısıtlar:**
+  - WHITED kayıtları açılışla birlikte başlıyor. Sıfır geçiş tespitinde ilk 3 periyot atıldığı için (D-03) açılışın bir kısmı kayboluyor. Açılış için kenar atmayan ayrı bir bölütleme gerekiyor.
+  - WHITED'da cihaz sayısı az. Tek seed ile çalışıldı, sonuçlar oynak olabilir.
+  - Fiziksel açıklama henüz bir hipotez.
+- **Projeye etkisi:** Kendi veri toplamamızda **kayıt, cihaz prize takılmadan önce başlamalı**. Açılış anı kaydedilmezse bu bilgi kaybolur.
+- **Sonradan (D-09):** Üçüncü bir veri setinde (COOLL) bu iyileşme tutmadı. Ayrım %1–5'lik bir farka dayanıyor ve bazı saç kurutma makinelerinde bu fark yok. Ayrıntı D-09'da.
+- **Dosyalar:** `src/features.py` → `transient_features()`; `scripts/03_aktarim_deneyi.py` (`olceksiz+acilis` seti); `results/03_*`
+
+### D-09 · COOLL: 50 Hz'de doğrulama, açılış fazı ve açılış özniteliğinin kırılganlığı
+
+- **Basitçe:** Fransız veri seti COOLL üç şey gösterdi. (1) Ön işleme hattı gerçek 230 V / 50 Hz verisinde sorunsuz çalışıyor ve ABD + Almanya verisiyle eğitilen model Fransız saç kurutma makinelerini kararlı durumdan %92 doğru tanıyor. (2) Bizim açılış özniteliğimiz (periyot RMS'ine dayalı) cihazın hangi anda açıldığından neredeyse etkilenmiyor; bu iyi. (3) Ama D-08'de kettle ile saç kurutmayı ayıran "küçük açılış tepesi" her saç kurutmada yok. Açılış özniteliği eklenince COOLL'daki saç kurutmaların tanınması %92'den %75'e düştü. Kettle/saç kurutma ayrımının cevabı kendi kayıtlarımızdan gelecek.
+- **Tarih:** 29 Kasım 2026
+- **Sorular:**
+  - A) Hat Fransa şebekesinden gelen 100 kHz veride çalışıyor mu?
+  - B) Hiç görmediği bir cihazı ne kadar tanıyor? Rastgele bölme ile cihaz bazlı bölme arasında ne fark var?
+  - C) Açılış öznitelikleri açılış fazına ne kadar duyarlı? (Kullanıcı fişi rastgele bir anda takacak.)
+  - D) PLAID + WHITED ile eğitilen 3 sınıflı proje modeli COOLL'daki saç kurutma makinelerini tanıyor mu?
+- **Yöntem:** 840 kaydın hepsi `process_record()` ile işlendi (RC filtre benzetimi dahil, 50 Hz için kesim 2.3 kHz). D-08'deki öznitelikler ve ek olarak iki ölçüm hesaplandı:
+  - `acilis_faz_derece`: akımın başladığı an, gerilimin son yükselen sıfır geçişinden kaç derece sonra (0° sıfır geçiş, 90° gerilim tepesi).
+  - `anlik_tepe`: açılıştan sonraki ilk 10 periyottaki en büyük |i| / kararlı tepe akım. `acilis_tepe` periyot RMS'ine, bu ise tek bir örneğe bakıyor.
+
+  B için Random Forest (300 ağaç, dengeli, seed 0) iki bölmeyle: cihaz bazlı (leave-one-appliance-out) ve rastgele 5 katlı. Tek cihazı olan üç tip (sıcak hava tabancası, planya, freze) cihaz bazlı bölmede öğrenilemeyeceği için çıkarıldı: 9 tip, 39 cihaz, 780 kayıt. D için 03 deneyindeki PLAID + WHITED tablosunun tamamıyla eğitilip COOLL'da test edildi.
+- **Sonuç A:** 840 kaydın hepsi işlendi, hepsinde kararlı blok bulundu. Şebeke frekansı 49.94–50.05 Hz ölçüldü. Ölçülen açılış fazları 0–360°'ye eşit dağılmış (45°'lik dilimlerde 77–129 kayıt). "Faz − 18°×gecikme" farkının dairesel yayılımı 28° (~1.5 ms), yani gecikme etiketleri açılış fazını gerçekten kaydırıyor. Bu, açılış anı tespitinin de doğru çalıştığını gösteriyor.
+  - **Ara hata:** İlk sürümde açılış anı "|i| kaydın en büyük değerinin %5'ini ilk aştığı an" diye aranıyordu. Fan gibi küçük akımlı cihazlarda (0.17 A) gürültü sıçramaları eşiği aştığı için anlık tepe 0.2 gibi anlamsız değerler çıktı. Düzeltme: önce periyot RMS'iyle açılış periyodu bulunuyor, sonra yalnızca o periyodun içinde |i|'nin kararlı tepenin %10'unu aştığı örnek aranıyor.
+- **Sonuç B (9 tip):**
+
+| Öznitelik seti | Cihaz bazlı doğruluk | Cihaz bazlı makro F1 | Rastgele doğruluk |
+| --- | --- | --- | --- |
+| ölçeksiz | 0.46 | 0.40 | 0.996 |
+| ölçeksiz + mutlak | 0.58 | 0.49 | 0.996 |
+| ölçeksiz + açılış | 0.48 | 0.41 | 0.995 |
+| hepsi | 0.59 | 0.50 | 0.999 |
+
+  Rastgele bölme %99.9 diyor, gerçek (cihaz bazlı) başarı %59. Aynı cihazın 20 kaydı birbirinin neredeyse kopyası olduğu için rastgele bölmede model **tipi değil cihazı** ezberliyor (Bölüm 10.3). Cihaz bazlı başarının düşük olmasının nedeni de COOLL'un yapısı: 9 tipin 7'si aynı fiziksel yük, yani üniversal motor. Matkap, testere, çit budama, taşlama birbirine karışıyor (`results/04_cooll_karisiklik.png`). Saç kurutma (80/80) ve süpürge (120/140) en iyi tanınanlar. Bizim projedeki sınıflar ise fiziksel olarak farklı (rezistif, motor + ısıtıcı, SMPS), o yüzden bu zorluk bizde daha az.
+- **Sonuç C (açılış fazı):**
+
+  ![Açılış fazı](results/04_acilis_fazi.png)
+
+  - **Akkor lamba (Lamp_3):** Anlık tepe açılış fazına göre **4.5 ile 12.9** arasında değişiyor, en büyük değer gerilim tepesinde (90° ve 270°). `acilis_tepe` ise yalnızca **2.7–3.3** arasında.
+  - **Motorlar:** Matkapta (Drill_1) anlık tepe 8.9–9.9, `acilis_tepe` 8.5–10.4. `acilis_tepe` yükselen sıfır geçişin yakınında (0°/360°) en büyük, 90–250° arasında daha düşük. Nedeni net değil. Endüktif bir yükte sıfır geçişte açmak büyük kalkış akımı verir, ama o zaman 180°'deki (düşen) sıfır geçişte de aynı büyüklük beklenirdi, ölçümde öyle değil. Çekirdekteki kalıcı mıknatıslanma gibi yöne bağlı bir etki olabilir (doğrulanmadı).
+  - **Saç kurutma:** Faz etkisi yok (`acilis_tepe` değişim katsayısı %0.1).
+  - Tiplerin çoğunda `acilis_tepe` cihaz içinde %3–8 oynuyor. Lamba istisna (%30): orada elektronik lambalar ortalamayı bozuyor.
+  - **`oturma_s` güvenilmez:** Aynı cihazın 20 kaydında bile değişim katsayısı tip medyanında %4–65.
+  - **Elektronik kontrollü cihazlar:** 4 cihazda (Lamp_1 dimmerli lamba, Vacuum_cleaner_1 ve _5, Drill_2) akım anahtar ne zaman kapanırsa kapansın **hep aynı fazda** başlıyor (faz yayılımı < 2°). Yumuşak kalkış ya da dimmer devresi akımı kendisi başlatıyor.
+- **Sonuç D (PLAID + WHITED → COOLL):**
+
+| COOLL cihazı | ölçeksiz: tahmin (rezistif / saç kurutma / laptop) | ölçeksiz + açılış |
+| --- | --- | --- |
+| Saç kurutma 1–4 (80 kayıt) | 6 / **74** / 0 → %92.5 doğru | 20 / **60** / 0 → %75 doğru |
+| Akkor/halojen lamba 3–4 (PF 0.999, THD %3) | 26 / 14 / 0 | 0 / 40 / 0 |
+| Elektronik lamba 1–2 (PF 0.35–0.56) | 0 / 0 / 40 | 0 / 0 / 40 |
+| Sıcak hava tabancası (ısıtıcı + fan) | 4 / 16 / 0 | 0 / 20 / 0 |
+
+  Açılış özniteliği eklenince **Hair_drayer_1'in 20 kaydının hepsi kettle sanıldı.** Bu makinenin açılış tepesi 1.015. Bu, kettle'ların aralığında: PLAID ısıtıcılarında %90'lık dilim 1.015, WHITED kettle'larında %75'lik dilim 1.015. Diğer üç makinede tepe 1.03, 1.03 ve 1.10.
+
+  ![Açılış tepesi karşılaştırması](results/04_acilis_tepe_karsilastirma.png)
+
+- **Yorum:**
+  1. Kararlı durumdaki ölçeksiz öznitelikler 60 → 50 Hz aktarımını üçüncü, bağımsız bir veri setinde de geçti. 10.2'deki strateji doğrulandı.
+  2. D-08'deki iyileşme **kırılgan**. Kettle ile saç kurutmayı ayıran fark %1–5'lik bir açılış tepesi ve bu fark makineden makineye değişiyor. Bazı saç kurutmalarda neredeyse hiç yok. PLAID ve WHITED'da işe yaraması, o veri setlerindeki makinelerin özelliği olabilir.
+  3. Akkor lamba "büyük tepe yapan rezistif yük". Açılış özniteliğiyle saç kurutma sanılıyor, çünkü model "tepe yapan rezistif = saç kurutma" diye öğrenmiş. Model akkor lambayı hiç görmedi.
+  4. Elektronik lambalar laptop sanılıyor. Model yalnızca 3 sınıf bildiği için her cihazı birine yerleştirmek zorunda. "Bilinmeyen cihaz" diyebilen bir yapı gerekiyor.
+  5. Periyot RMS'ine dayalı açılış ölçüsü, anlık tepeye göre açılış fazından çok daha az etkileniyor. Öznitelik tanımı doğru seçilmiş.
+- **Karar:**
+  - `acilis_tepe` öznitelik setinde kalıyor ama **kettle/saç kurutma ayrımı bu özniteliğe emanet edilmeyecek**. Karar kendi kayıtlarımızla verilecek: kettle ve saç kurutma makinesi her biri en az 20 kez, rastgele anlarda açılacak (COOLL protokolü).
+  - Anlık tepe öznitelik olarak **kullanılmayacak**: açılış fazına çok duyarlı.
+  - Akkor ampul ilk güvenli test yükü olarak kalıyor, ama rezistif sınıfa eklenmeyecek. Açılışı (3 kat tepe) kettle'dan çok farklı. Ya ayrı bir sınıf olacak ya da yalnızca test yükü olarak kalacak.
+  - "Bilinmeyen cihaz" (open-set) seçeneği öneriler listesine eklendi.
+- **Kısıtlar:** COOLL'da kettle ve laptop yok, yalnızca saç kurutma projeyle ortak. 4 saç kurutmanın güç kademeleri bilinmiyor (`Headers.zip` klasörde yok). Tek seed.
+- **Dosyalar:** `src/loader.py` → `iter_cooll()`; `scripts/04_cooll_deneyi.py`; `results/04_cooll_oznitelikler.csv`, `04_cooll_siniflandirma.csv`, `04_cooll_karisiklik.png`, `04_acilis_fazi.png`, `04_acilis_fazi_cihaz.csv`, `04_acilis_fazi_ozet.csv`, `04_aktarim_cooll.csv`, `04_acilis_tepe_karsilastirma.png`, `04_log.txt`
+
+> **Sezgi: Neden akkor lambanın tepesi açılış anına bu kadar bağlı?** Soğuk tungsten telin direnci sıcakken olduğunun yaklaşık onda biri. Lamba gerilimin tepesinde (90°) açılırsa, tel daha ısınmadan tam 325 V'u görür ve akım bir anda kararlı tepenin ~13 katına fırlar. Sıfır geçişte (0°) açılırsa gerilim sıfırdan yavaş yavaş yükselir. Tel bu çeyrek periyotta (5 ms) ısınmaya başladığı için tepe ~5 katta kalır. Periyot RMS'i ise bir periyodun tamamının ortalaması. Tel birkaç periyot boyunca ısınmaya devam ettiği için ilk periyodun RMS'i, açılış hangi anda olursa olsun benzer çıkıyor (~3 kat). Tek bir örneğe bakmak "şansa" bağlı, periyodun ortalamasına bakmak değil.
+
+---
+
+## Kaynakça
+
+1. Hart, G. W. (1992). Nonintrusive appliance load monitoring. *Proceedings of the IEEE*, 80(12), 1870–1891.
+2. Harris, F. J. (1978). On the use of windows for harmonic analysis with the discrete Fourier transform. *Proceedings of the IEEE*, 66(1), 51–83.
+3. Srinivasan, D., Ng, W. S., & Liew, A. C. (2006). Neural-network-based signature recognition for harmonic source identification. *IEEE Transactions on Power Delivery*, 21(1).
+4. Lam, H. Y., Fung, G. S. K., & Lee, W. K. (2007). A novel method to construct taxonomy of electrical appliances based on load signatures. *IEEE Transactions on Consumer Electronics*, 53(2).
+5. Hassan, T., Javed, F., & Arshad, N. (2014). An empirical investigation of V-I trajectory based load signatures for non-intrusive load monitoring. *IEEE Transactions on Smart Grid*, 5(2).
+6. Gao, J., Kara, E. C., Giri, S., & Bergés, M. (2015). A feasibility study of automated plug-load identification from high-frequency measurements. *IEEE GlobalSIP*.
+7. De Baets, L., Ruyssinck, J., Develder, C., Dhaene, T., & Deschrijver, D. (2018). Appliance classification using VI trajectories and convolutional neural networks. *Energy and Buildings*, 158.
+8. Medico, R. vd. (2020). A voltage and current measurement dataset for plug load appliance identification in households. *Scientific Data*, 7, 49.
+9. Gustafsson, F. (1996). Determining the initial states in forward-backward filtering. *IEEE Transactions on Signal Processing*, 44(4).
+10. Kay, S. M. (1993). *Fundamentals of Statistical Signal Processing, Vol. I: Estimation Theory*. Prentice Hall.
+11. Oppenheim, A. V., & Schafer, R. W. *Discrete-Time Signal Processing*. Prentice Hall.
+12. Downey, A. B. *Think DSP*. Green Tea Press.
+13. IEC 61000-4-7: Harmonik ve ara harmonik ölçüm yöntemleri.
+14. IEC 61000-3-2: Harmonik akım emisyon sınırları.
+15. IEEE Std 1459: Sinüzoidal, sinüzoidal olmayan, dengeli ve dengesiz koşullarda güç büyüklüklerinin tanımları.
+16. Kahl, M., Haq, A. U., Kriechbaumer, T., & Jacobsen, H.-A. (2016). WHITED – A Worldwide Household and Industry Transient Energy Data Set. *3rd International Workshop on Non-Intrusive Load Monitoring*.
+17. Picon, T. vd. (2016). COOLL: Controlled On/Off Loads Library, a public dataset of high-sampled electrical signals for appliance identification. arXiv:1611.05803.

@@ -1,0 +1,477 @@
+# Kodlar nasıl çalışıyor?
+
+Bu belge `sinyal işleme` klasöründeki her kod dosyasının ne işe yaradığını, içinde ne olduğunu ve birbirine nasıl bağlandığını anlatır. Teorinin ayrıntısı `teori.md`'de, sistem kararları `sistem.md`'de. Burada "hangi dosya ne yapıyor, nasıl çalıştırılır, çıktısı ne" sorularına cevap var.
+
+---
+
+## 1. Büyük resim
+
+Bütün kodun yaptığı iş tek cümleyle şu: **bir cihazın prizden çektiği akımı ve gerilimi alıp, onu birkaç düzine sayıya (öznitelik) indirmek ve bu sayılardan cihazın ne olduğunu tahmin etmek.**
+
+Bunu bir parmak izi okuyucusuna benzetebilirsin. Ham kayıt, parmağın yüksek çözünürlüklü fotoğrafı gibi: milyonlarca piksel, çoğu gereksiz. Ön işleme fotoğrafı düzeltip ortalıyor, öznitelik çıkarımı ise "şu noktada çatallanma var, şu noktada çizgi bitiyor" gibi az sayıda ayırt edici özelliği not ediyor. Sınıflandırıcı da bu notlara bakıp "bu kişi kim" diyor.
+
+```
+Veri seti (PLAID / WHITED / COOLL)
+        │
+        ▼
+ src/loader.py        → ham v(t), i(t) + etiket + grup bilgisi  (Record)
+        │
+        ▼
+ src/preprocess.py    → RC filtre benzetimi → sıfır geçişler → periyotları 256 örneğe getir
+                        → kararlı blok seç → 10 periyot ortalaması = TEMSİLCİ PERİYOT
+        │
+        ▼
+ src/features.py      → harmonik oranları, THD, PF, crest, faz, açılış öznitelikleri…
+        │
+        ▼
+ scripts/0X_*.py      → deneyler: görselleştirme, katlanma testi, aktarım testi, COOLL testi
+        │
+        ▼
+ results/             → .png grafikler, .csv tablolar, log
+```
+
+### Klasör yapısı
+
+| Klasör / dosya | Ne var |
+|---|---|
+| `src/` | Ortak kütüphane. Her deney buradaki fonksiyonları kullanır. Kendi başına çalıştırılmaz. |
+| `scripts/` | Numaralı deneyler. Her biri `python scripts/0X_...py <veri yolu>` ile çalışır. |
+| `exercises/` | Öğrenme alıştırmaları. Gerçek veri kullanmaz, sentetik sinyal üretir. |
+| `results/` | Tüm grafik, tablo ve log çıktıları. |
+| `data/` | Veri setleri (PLAID zip, WHITED zip, COOLL klasörü). |
+| `requirements.txt` | Gerekli Python paketleri: numpy, scipy, pandas, matplotlib, scikit-learn, xgboost, soundfile. |
+
+Okuma sırası önerisi: `config.py` → `ex01` → `preprocess.py` → `features.py` → `loader.py` → scriptler 01'den 04'e.
+
+---
+
+## 2. `src/config.py` — projenin sabitleri
+
+Tek bir yerde tutulan sayılar. Donanım değişirse yalnızca burası güncellenir, geri kalan kod bu değerleri okur.
+
+| Sabit | Değer | Anlamı |
+|---|---|---|
+| `FS_HW` | 12 800 Hz | STM32G474RE'deki ADC'nin örnekleme frekansı |
+| `F_GRID` | 50 Hz | Türkiye şebekesi |
+| `SAMPLES_PER_CYCLE` | 256 | 12 800 / 50. Bir periyotta 256 örnek |
+| `AAF_CUTOFF_HZ` | 2 300 Hz | ADC'den önceki RC anti-aliasing filtresinin kesimi |
+| `ADC_BITS` | 12 | ADC çözünürlüğü |
+| `N_STEADY_CYCLES` | 10 | Kararlı durumdan alınan periyot sayısı (IEC 61000-4-7: 10 periyot = 200 ms) |
+| `N_HARMONICS` | 15 | Öznitelik olarak kullanılan harmonik sayısı (50 Hz'de 750 Hz'e kadar) |
+
+**Neden 256?** 256 = 2⁸. FFT ikinin kuvvetlerinde en hızlı çalışır ve bir periyot tam 256 örnek olunca FFT'nin 1. kutusu tam 50 Hz, 3. kutusu tam 150 Hz olur. Yani "k. kutu = k. harmonik". Bu, bütün projenin temel taşı.
+
+---
+
+## 3. `exercises/ex01_fft_harmonikler.py` — FFT alıştırması
+
+**Ne işe yarar:** Gerçek veriye geçmeden önce FFT'nin nasıl çalıştığını ve neden periyot senkronizasyonuna ihtiyaç duyduğumuzu göstermek. Veri dosyası gerekmez.
+
+**Çalıştırma:** `python exercises/ex01_fft_harmonikler.py`
+
+**Adım adım ne yapıyor:**
+
+1. **Sentetik akım üretiyor.** Laptop adaptörüne benzeyen bir akım: temel (1 A) + 3. harmonik (0.6 A) + 5. harmonik (0.3 A). Tüm fazlar 0, yani hepsi aynı anda tepe yapıyor ve gerilimin tepesinde sivri bir darbe çıkıyor. Adaptördeki köprü doğrultucu + kondansatör tam olarak böyle akım çeker.
+2. **10 periyotluk pencere alıyor.** 256 × 10 = 2 560 örnek. Frekans çözünürlüğü = 12 800 / 2 560 = **5 Hz**. Yani 50 Hz 10. kutuya, 150 Hz 30. kutuya düşüyor.
+3. **Genlik spektrumunu doğru ölçekliyor.** `rfft` çıktısının büyüklüğü (N/2)·genlik olduğu için `2/N` ile çarpılıyor, böylece doğrudan amper okunuyor. DC kutusu ikiye bölünüyor çünkü onun "eşi" yok.
+4. **THD hesaplıyor.** THD = √(0.6² + 0.3²) / 1 = **%67**.
+5. **Şebekeyi 49.8 Hz'e kaydırıyor.** Pencere hâlâ 2 560 örnek, ama artık tam 10 periyot değil (9.96 periyot). Pencerenin başı ile sonu birbirine uymuyor, enerji komşu kutulara sızıyor (**spektral sızıntı**). Pencere yokken ve Hann penceresiyle sonuç karşılaştırılıyor. 5. harmonikte ~%5 hata çıkıyor.
+
+**Benzetme:** Sızıntı, bir şarkının bir ölçüsünü kesip döngüye almaya benzer. Tam ölçü başından kesersen döngü pürüzsüz çalar. Yarım vuruş eksik kesersen her döngüde bir "tık" duyarsın; o tık, spektrumda olmayan frekanslar olarak görünür.
+
+**Çıktılar:** `results/ex01_zaman.png` (ilk 2 periyot ve bileşenleri), `ex01_spektrum.png` (senkron spektrum), `ex01_sizinti.png` (log ölçekte sızıntı karşılaştırması).
+
+**Dersi:** Pencereyi gerilimin sıfır geçişinden kesip tam bir periyoda oturtursak sızıntı hiç oluşmaz. `preprocess.py` tam olarak bunu yapıyor.
+
+---
+
+## 4. `src/loader.py` — veri setlerini okumak
+
+**Ne işe yarar:** Üç farklı veri setini, farklı dosya formatlarından okuyup hepsini aynı yapıya (`Record`) çevirmek. Böylece geri kalan kod verinin nereden geldiğini bilmek zorunda kalmıyor.
+
+### `Record` yapısı
+
+Her kayıt şu alanlara sahip:
+
+| Alan | Örnek | Açıklama |
+|---|---|---|
+| `rid` | 137 | Kayıt numarası |
+| `label` | `"Hairdryer"` | Cihaz tipi |
+| `location` | `"house3"` / `"Kettle/Bosch"` / `"Drill_3"` | **Grup**. PLAID'de ev, WHITED ve COOLL'da cihaz kimliği |
+| `fs` | 30 000 | Örnekleme frekansı [Hz] |
+| `f_grid` | 60 | Şebeke frekansı [Hz] |
+| `v`, `i` | dizi | Gerilim [V] ve akım [A] |
+
+**`location` neden bu kadar önemli?** Aynı saç kurutma makinesinin 10 kaydı neredeyse birbirinin kopyası. Bunlardan 8'ini eğitime, 2'sini teste koyarsan model "saç kurutma makinesini" değil "o tek saç kurutma makinesini" ezberler ve %99 başarı gösterir. Gerçekte kullanıcının evindeki cihazı ilk kez görecek. Bu yüzden bölme hep gruba göre yapılıyor: bir evin/cihazın bütün kayıtları ya eğitimde ya testte. (COOLL sonuçlarında bunun etkisi çok net: rastgele bölmede %99.9, cihaz bazlı bölmede %59 doğruluk.)
+
+### PLAID — `load_plaid(zip_path, labels)`
+
+- ABD, 120 V / 60 Hz, 30 kHz örnekleme, kayıt başına ~2 s, açılışı içeriyor.
+- Dosya: `data/6170897.zip`. İç içe zip: dıştaki zip'te `meta_2014.json` ve `2014.zip`, içteki zip'te `2014/<id>.csv`.
+- Zip açılmadan doğrudan içinden okunuyor.
+- **Sütun sırası doğrulaması:** CSV'de başlık yok. Hangi sütunun gerilim olduğu genliğe bakılarak anlaşılıyor: 120 V şebekede gerilimin tepesi ~170 V, cihaz akımı en fazla birkaç on amper. Standart sapması büyük olan gerilimdir.
+- **Önbellek:** İlk okumadan sonra sonuç `.npz` dosyasına yazılıyor (örn. `6170897_Hairdryer_Heater_Laptop.npz`). İkinci çalıştırmada saniyeler içinde yükleniyor.
+- `PROJECT_CLASSES`: projede kullanılan üç PLAID sınıfı → `Heater` (kettle benzeri rezistif yük), `Hairdryer`, `Laptop`.
+
+### WHITED — `iter_whited(zip_path, labels)`
+
+- Ağırlıklı olarak Avrupa (Almanya, Avusturya), bir kısmı Endonezya ve Kanada. 44.1 kHz, kayıt başına ~5 s.
+- Dosyalar **FLAC ses dosyası**: kanal 0 gerilim, kanal 1 akım, [-1, 1] aralığına normalize. Gerçek değer = örnek × ölçüm kitinin katsayısı (`WHITED_FACTORS`: MK1, MK2, MK3).
+- Dosya adından bilgi çıkarılıyor (`parse_whited_name`): `<Sınıf>_<Model>_<bölge>_<kit>_<zaman>.flac`.
+- **Şebeke frekansı tespiti** (`estimate_grid_freq`): Kanada kayıtları 60 Hz. Gerilimin 1 saniyelik spektrumunda 30–80 Hz arasındaki en büyük tepeye bakılıyor; 50'ye mi 60'a mı yakın, ona göre karar veriliyor.
+- **Neden üreteç (generator)?** Bütün WHITED'ı belleğe almak 2 GB'ı aşıyor. `yield` ile kayıtlar tek tek veriliyor; biri işlenip öznitelikleri çıkarıldıktan sonra bellekten atılıyor.
+- Yazım farkı düzeltmesi: `Hairdryer` → `HairDryer`.
+
+### COOLL — `iter_cooll(root, labels, trim)`
+
+- Fransa, 230 V / 50 Hz, 100 kHz, kayıt başına 6 s. 42 cihaz × 20 kayıt = 840 kayıt.
+- Özel olan şu: her cihaz 20 kez açılmış ve açılış anı **0, 1, 2, …, 19 ms** kaydırılmış. 50 Hz'de bir periyot 20 ms olduğu için açılışlar gerilim dalgasının bütün fazlarına eşit yayılıyor. Bu, "fişi rastgele bir anda takınca öznitelikler değişiyor mu" sorusunu test etmeye imkân veriyor.
+- `cooll_metadata`: `appliances_and_action_delays.txt`'den tip, cihaz kimliği ve gecikmeyi; `scaleFactors.txt`'den ölçek katsayılarını okuyor.
+- `read_flac_ffmpeg`: `soundfile` bu dosyalarda ilk 100 000 örnekten sonra "lost sync" hatası veriyor. ffmpeg dosyanın tamamını sorunsuz çözüyor, o yüzden okuma ffmpeg ile (D-09). **ffmpeg'in sistemde kurulu olması gerekiyor.**
+- `trim_after_off`: COOLL kayıtlarında cihaz ~5. saniyede kapanıyor ve son saniye boyunca akım ≈ 0. Bu sıfır bölüm de "sabit" göründüğü için kararlı blok yanlışlıkla oraya düşebilir. Fonksiyon her periyodun RMS'ini hesaplayıp cihazın son açık olduğu periyottan 2 periyot önce kaydı kesiyor.
+- Yazım düzeltmeleri: `Hair_drayer` → `HairDryer` vb.
+- **Klasörleri otomatik bulma (`find_cooll_dirs`):** COOLL'un zip'leri açılırken klasör adları ortama göre değişebiliyor. İlk ortamda düzen `data/cooll/raw/scenarioC1_1.flac` idi; senin bilgisayarında `data/COOLL Data/COOLL Data/scenarioC1_1.flac`. Bu yüzden klasör adları kodda sabit değil. Fonksiyon önce verilen klasörün içinde ya da altındaki klasörlerde `appliances_and_action_delays.txt` dosyasını arıyor (metadata klasörü). Sonra varsa `raw/` klasörünü, yoksa `scenarioC1_1.flac` dosyasını içeren ilk alt klasörü kullanıyor (FLAC klasörü). Böylece `iter_cooll("data")`, `iter_cooll("data/COOLL Data")` ve eski `data/cooll` düzeni aynı şekilde çalışıyor. Hiçbiri bulunamazsa ne eksik olduğunu söyleyen bir `FileNotFoundError` atılıyor.
+
+### `summary(records)`
+Sınıf başına kayıt sayısı ve kaç farklı evden geldiği tablosu.
+
+---
+
+## 5. `src/preprocess.py` — ham kayıttan temsilci periyoda
+
+**Ne işe yarar:** Birkaç saniyelik, 30–100 kHz'lik ham kaydı alıp **tek bir periyotluk, 256 örneklik, gerilime hizalanmış** akım ve gerilim çıkarmak. Bütün öznitelikler bu temsilci periyottan hesaplanıyor.
+
+**Benzetme:** Bir koşu bandında koşan birinin adımını analiz etmek istiyorsun. 2 dakikalık videonun tamamına bakmak yerine: (1) her adımı ayağın yere değdiği andan kesersin, (2) her adımı aynı uzunluğa getirirsin, (3) ısınma bittikten sonraki 10 adımı seçersin, (4) bunların ortalamasını alırsın. Sonuç gürültüsüz, tek bir "tipik adım". Burada adım = şebeke periyodu, ayağın yere değmesi = gerilimin yükselen sıfır geçişi.
+
+Boru hattı `process_record` fonksiyonunda, 5 adım:
+
+### Adım 1 — Donanım filtresinin benzetimi: `simulate_rc_filter`
+
+Bizim donanımda ADC'den önce 1. dereceden RC alçak geçiren filtre var (fc = 2.3 kHz). Veri setleri böyle bir filtreden geçmemiş. Model, kendi donanımımızın göreceği sinyalle eğitilsin diye aynı filtre veriye sayısal olarak uygulanıyor.
+
+- Analog filtre: H(s) = 1 / (1 + s / (2π·fc)).
+- Bilineer dönüşümle sayısala çevriliyor. Bu dönüşüm frekans eksenini biraz büktüğü için kesim frekansı önceden "prewarp" ediliyor (`bilinear_zpk` bunu fs verilince kendisi yapıyor).
+- Filtre, verinin kendi yüksek fs'inde (30 kHz vb.) uygulanıyor. Bu doğru, çünkü gerçek RC filtre de ADC'den **önce**, sürekli zamanda çalışıyor.
+
+**`hw_cutoff_for(f_grid)` — 60 Hz verisi için kesimi ölçeklemek (D-06):** Öznitelikler harmonik numarasıyla (3., 5., …), filtre ise Hz ile çalışıyor. 50 Hz'de 15. harmonik 750 Hz'de, 60 Hz'de 900 Hz'de. Kesimi aynı oranla büyütürsek (2.3 kHz × 60/50 = **2.76 kHz**) her harmonik, bizim donanımda göreceği zayıflamayı ve faz kaymasını birebir görüyor. Yani 60 Hz'lik PLAID verisi "periyot cinsinden" bizim donanımdan geçmiş gibi oluyor.
+
+### Adım 2 — Gerilimin yükselen sıfır geçişleri: `rising_zero_crossings`
+
+Gerilimin negatiften pozitife geçtiği anlar, **kesirli örnek indeksi** olarak (örn. 1234.37). Adımlar:
+
+1. DC'yi çıkar.
+2. Gerilimi temel frekans etrafında dar bantta süz (2. derece Butterworth, 25–75 Hz). Gürültü yüzünden sıfır civarında birden fazla geçiş görülmesin diye. `filtfilt` ileri-geri süzdüğü için **faz kaydırmıyor**; geçişlerin yeri değişmiyor.
+3. İşaret değiştiren her (n, n+1) çiftinde doğrusal interpolasyonla tam geçiş anını bul: kesir = −v[n] / (v[n+1] − v[n]).
+4. Birbirine yarım periyottan yakın geçişleri at.
+5. Kaydın ilk ve son 3 periyodundaki geçişleri at. Dar bant filtrenin kenarlarda geçici bozulması var; ilk testte son periyotlarda ~%0.5 harmonik hatası çıkarmıştı (D-02, D-03).
+
+**Sayıyla:** 30 kHz'de bir örnek 33 µs. Kesirli interpolasyon olmasaydı her periyodun başı 33 µs'ye kadar kayabilirdi; bu 60 Hz'de periyodun %0.2'si, yani 0.7°. Kesirli indeksle bu hata pratikte sıfıra iniyor.
+
+### Adım 3 — Her periyodu 256 örneğe getirme: `extract_cycles`
+
+Ardışık iki sıfır geçişi arası tam 256 eşit parçaya bölünüyor ve sinyalin o anlardaki değeri **kübik spline** ile hesaplanıyor. Çıktı: `V` ve `I`, her biri (periyot sayısı × 256) matris. Her satırın ilk örneği gerilimin yükselen sıfır geçişi.
+
+- Şebeke 49.8 Hz de olsa, 60 Hz de olsa sonuç hep "bir periyot = 256 örnek". Böylece FFT'nin k. kutusu her zaman tam k. harmonik ve sızıntı yok (ex01'in dersi).
+- 60 Hz PLAID ile 50 Hz kendi verimiz aynı forma giriyor.
+- Kübik spline mı doğrusal mı? Teoride spline bant sınırlı sinyalde daha doğru; testte ölçülebilir fark çıkmadı. Zararsız olduğu için tutuldu.
+
+### Adım 4 — Kararlı durumu bulmak: `steady_state_slice`
+
+Kayıtlar açılışı içeriyor: başta ani akım (inrush), sonra oturma, sonda kararlı çalışma. Öznitelikler kararlı durumdan alınmalı.
+
+- Her periyodun akım RMS'i hesaplanıyor (`cycle_rms`).
+- **Kaydın sonundan geriye doğru** 10 periyotluk pencere kaydırılıyor. Penceredeki RMS'ler medyandan en fazla **%3** sapıyorsa o blok seçiliyor.
+- Bulunamazsa son 10 periyot alınıyor ve `steady_ok = False` işaretleniyor.
+
+### Adım 5 — Ortalama: temsilci periyot
+
+Seçilen 10 periyodun örnek örnek ortalaması alınıyor. Rastgele gürültü √10 ≈ **3.2 kat** azalıyor; şebekeyle senkron olan dalga şekli ise aynen kalıyor.
+
+### Çıktı: `Processed`
+
+| Alan | Boyut | Ne |
+|---|---|---|
+| `v_cycle`, `i_cycle` | (256,) | Temsilci gerilim ve akım periyodu |
+| `V`, `I` | (m, 256) | Tüm periyotlar (açılış öznitelikleri için gerekli) |
+| `steady` | slice | Kararlı bloğun periyot indeksleri |
+| `f_est` | sayı | Sıfır geçişlerden kestirilen şebeke frekansı (fs / ortalama periyot uzunluğu) |
+| `zc` | dizi | Sıfır geçiş anları |
+| `steady_ok` | bool | %3 içinde sabit bir blok bulundu mu? |
+
+Yeterli periyot yoksa (11'den az sıfır geçişi) `ValueError` atılıyor; scriptler bu kayıtları atlıyor.
+
+---
+
+## 6. `src/features.py` — öznitelikler
+
+**Ne işe yarar:** 256 örneklik temsilci periyodu ~30 sayıya indirmek.
+
+### Temel fonksiyonlar
+
+- **`harmonic_spectrum(x_cycle)`**: 256 örneklik periyodun FFT'si. Pencere tam bir periyot olduğu için k. kutu = k. harmonik, pencere fonksiyonuna gerek yok. 1.–15. harmoniğin tepe genliği (`2/N` ölçeklemesiyle) ve fazı döner.
+- **`thd(h_amp)`**: THD = √(A₂² + A₃² + … + A₁₅²) / A₁.
+- **`power_quantities(v, i)`**: Tek periyot üzerinden güç büyüklükleri:
+
+| Büyüklük | Formül | PLAID medyanı (`01_ozet.csv`) |
+|---|---|---|
+| P (aktif güç) | ortalama(v·i) | Isıtıcı 1 189 W, saç kurutma 519 W, laptop 23 W |
+| S (görünür güç) | Vrms · Irms | |
+| PF (güç faktörü) | P / S | Isıtıcı 1.00, saç kurutma 0.99, laptop 0.52 |
+| Q₁ (temel reaktif güç) | V₁·I₁·sin(φ₁) / 2 (IEEE 1459) | Motorlarda büyük |
+| crest | Ipeak / Irms | Isıtıcı 1.40 (saf sinüs √2 = 1.41), laptop 3.56 |
+
+THD de aynı tabloda: ısıtıcı %3, saç kurutma %4, laptop **%146** (harmonikler toplamı temel bileşenden büyük).
+
+PF bozulmayı da içeriyor: laptop adaptöründe akım gerilimle aynı fazda olsa bile sivri darbe şeklinde olduğu için PF düşük çıkıyor.
+
+### Öznitelik grupları
+
+**`SCALE_FREE` (ölçekten bağımsız, 26 adet):** Gerilim seviyesinden (120 V / 230 V) ve cihazın gücünden bağımsız, yalnızca dalga şeklini anlatıyorlar. 60 Hz → 50 Hz aktarımında taşınmaları beklenenler bunlar.
+- `h2_oran` … `h15_oran`: harmonik genliği / temel genlik
+- `thd`, `pf`, `cos_phi1` (temel bileşenler arası faz farkının kosinüsü), `crest`, `form` (Irms / ortalama |i|; sinüste 1.11)
+- `h3_faz_cos`, `h3_faz_sin`, `h5_…`, `h7_…`: göreli harmonik fazı
+
+**`ABSOLUTE` (mutlak, 3 adet):** `irms`, `p`, `q1`. Ülkeye ve gerilim seviyesine bağlı. Aynı 2 000 W'lık kettle 120 V'ta 16.7 A, 230 V'ta 8.7 A çeker.
+
+**`TRANSIENT` (açılış, 3 adet):** `acilis_tepe`, `oturma_s`, `kayma_25`.
+
+### Göreli harmonik fazı neden φₕ − h·φ₁?
+
+h. harmoniğin fazı tek başına anlamsız: periyodun nereden başladığına göre değişir. Ama temel bileşene göre göreli faz dalga şeklinin kendisini anlatır. Örnek (ex01'deki "kendin dene"): 3. harmonik temel bileşenle aynı fazdaysa dalganın tepesi **sivri** (adaptör), ters fazdaysa **basık** olur. Genlik oranı aynı (0.6), şekil tamamen farklı. Açı 359° ile 1° birbirine yakın olduğu halde sayı olarak uzak göründüğü için cos ve sin olarak ikiye bölünüyor.
+
+### `transient_features(I, steady, f_grid)` — açılış öznitelikleri (D-08)
+
+Her periyodun RMS'i kararlı RMS'e bölünüyor (yani kararlı durum = 1.0). Açılış anı = RMS'in ilk kez kararlı değerin %10'unu aştığı periyot.
+
+| Öznitelik | Tanım | Örnek |
+|---|---|---|
+| `acilis_tepe` | Açılıştan sonraki ilk 10 periyottaki en büyük RMS / kararlı RMS | Kettle ~1.00, saç kurutma ~1.03, matkap ~9 |
+| `oturma_s` | RMS'in kararlı değerin %5'i içine ilk girdiği an [s] | |
+| `kayma_25` | 25 periyot sonra RMS / kararlı RMS − 1 | |
+
+**Neden gerekli?** Kettle ile saç kurutma makinesi kararlı durumda neredeyse aynı: ikisi de rezistif ısıtıcı, PF ≈ 1, THD ≈ %2–3 (D-07). Fark açılışta: kettle anında oturuyor, saç kurutmanın motoru ve soğuk telin direnci yüzünden birkaç periyotluk küçük bir tepe var. Ama bu fark yalnızca **%1–5** (bkz. `04_acilis_tepe_karsilastirma.png`), yani hassas.
+
+### `feature_vector(v_cycle, i_cycle)`
+Yukarıdakileri tek sözlükte topluyor: SCALE_FREE + ABSOLUTE. Açılış öznitelikleri ayrı fonksiyondan geliyor çünkü temsilci periyot değil tüm periyotlar (`I`) gerekiyor.
+
+---
+
+## 7. `scripts/01_onisleme.py` — ön işlemeyi görmek
+
+**Soru:** Boru hattı PLAID'de doğru çalışıyor mu? Üç hedef sınıf birbirinden görsel olarak ayrılıyor mu?
+
+**Çalıştırma:** `python scripts/01_onisleme.py data/6170897.zip`
+
+**Ne yapıyor:**
+1. PLAID'den Heater, Hairdryer, Laptop kayıtlarını yüklüyor.
+2. Her kaydı `process_record`'dan geçiriyor; harmonikler, P, PF, THD, crest hesaplıyor.
+3. Sınıf ortalamalarını ve kaç kayıtta kararlı blok bulunduğunu yazdırıyor.
+4. Saç kurutmada 2. harmonik / temel > 0.3 olan kayıtları sayıyor (düşük kademe).
+
+**Çıktılar:**
+
+| Dosya | Ne gösteriyor |
+|---|---|
+| `01_ham_kayit.png` | Her sınıftan bir kayıt: ham akım (gri), periyot RMS'i, seçilen 10 periyotluk kararlı blok (gölgeli) |
+| `01_temsilci_periyot.png` | Üst: sınıfların temsilci akım periyotları (normalize). Alt: V-I yörüngeleri. Isıtıcı düz çizgi (akım gerilimle orantılı), laptop sivri darbe |
+| `01_harmonikler.png` | Sınıf başına harmonik oranları, ortalama ± std |
+| `01_sac_kurutma_modlari.png` | Saç kurutmanın iki modu (aşağıda) |
+| `01_ozet.csv` | Kayıt başına tüm sayılar |
+
+**Saç kurutmanın iki modu:** Düşük kademede çoğu model ısıtıcıya seri bir **diyot** bağlıyor; akım yalnızca pozitif yarım periyotta akıyor. Pozitif ve negatif yarılar artık simetrik olmadığı için **çift harmonikler** (özellikle 2.) ortaya çıkıyor. Normal cihazlarda çift harmonik neredeyse hiç yoktur. Yani aynı cihaz iki farklı "parmak izi" bırakabiliyor.
+
+---
+
+## 8. `scripts/02_ortusme_deneyi.py` — örtüşme (aliasing) deneyi
+
+**Soru:** 12.8 kHz ADC'nin önünde yalnızca 1. dereceden RC filtre var. Nyquist'te (6.4 kHz) bu filtre sadece **−9.4 dB** bastırıyor; yani 6.4 kHz'deki bir bileşenin genliğinin üçte biri geçiyor. Nyquist'in üstündeki içerik banda katlanıp harmonikleri bozuyor mu? Aşırı örnekleme + sayısal filtreye (Seçenek 2) geçmeye değer mi?
+
+**Benzetme:** Araba tekerleğinin filmde geriye dönüyormuş gibi görünmesi. Kamera saniyede 24 kare çekiyor; tekerlek bundan hızlı dönünce yavaş, hatta ters dönüyor gibi görünüyor. ADC de aynı: 6.4 kHz'in üstündeki bir frekans, daha düşük bir frekansmış gibi görünüp gerçek harmoniklerin üstüne biniyor.
+
+**Çalıştırma:**
+```
+python scripts/02_ortusme_deneyi.py data/6170897.zip              (eşdeğer mod, varsayılan)
+python scripts/02_ortusme_deneyi.py data/6170897.zip --olceksiz   (ilk sürüm)
+```
+
+**Yöntem — dört ölçüm zinciri:** Her PLAID kaydı (30 kHz) dört farklı yoldan geçiriliyor, sonra hepsi aynı boru hattına giriyor:
+
+| Zincir | Ne yapılıyor | Neyi temsil ediyor |
+|---|---|---|
+| **B** | RC → doğrudan ADC hızında örnekle | Mevcut tasarım |
+| **A** | RC → keskin sayısal filtre (>80 dB) → örnekle | B'nin katlanmasız hali (Seçenek 2) |
+| **D** | Filtresiz → doğrudan örnekle | En kötü durum |
+| **A0** | Keskin sayısal filtre → örnekle (RC yok) | D'nin katlanmasız hali |
+
+Karşılaştırmalar **B ↔ A** ve **D ↔ A0**. Her çiftte tek fark katlanmanın engellenip engellenmediği. (İlk sürümde D, A ile karşılaştırılmıştı; o zaman RC'nin harmonikleri normal olarak zayıflatması da hata gibi görünüyordu. A0 bu yüzden eklendi.)
+
+**Önemli fonksiyonlar:**
+- `ideal_lowpass`: Kaiser pencereli FIR, kesim Nyquist'in %90'ı, 80 dB bastırma, `filtfilt` ile sıfır fazlı.
+- `point_sample`: ADC gibi, sinyalin tam t = n/fs anlarındaki değerini (spline ile) alıyor. Ortalama almıyor; katlanmayı olduğu gibi üretiyor.
+- `feats(..., sl=...)`: Test zinciri, referansın seçtiği **aynı periyotlarla** değerlendiriliyor. Aksi halde laptop gibi periyottan periyoda değişen cihazlarda farklı periyot seçimi katlanma hatası gibi görünüyordu.
+- `hf_fraction`: Akım gücünün Nyquist üstündeki payı, temel bileşene göre dB.
+
+**Eşdeğer mod (D-06):** 60 Hz PLAID'de bizim donanımı periyot cinsinden taklit etmek için ADC 12.8 × 60/50 = **15.36 kHz** (yine 256 örnek/periyot), RC kesimi **2.76 kHz**. `--olceksiz` modunda 12.8 kHz / 2.3 kHz kullanılıyor; bu 60 Hz'de periyot başına 213 örnek demek, yani donanımımızdan daha zor bir test.
+
+**Ölçülen hatalar (kayıt başına):** 2.–15. harmoniklerde en büyük fark (temel genliğin yüzde puanı), hem 10 periyot ortalamasında hem tek periyotta; THD, PF, crest ve P'deki bağıl farklar. Tek periyot ile ortalama karşılaştırması şunu gösteriyor: katlanan bileşenler şebekeyle senkron değilse fazları periyottan periyoda değişiyor ve ortalamada sönümleniyor.
+
+**Kısıt:** PLAID'in kendi ölçüm sistemi ~15 kHz ile sınırlı; gerçek bir adaptörün onlarca kHz'deki anahtarlama gürültüsü veride yok. Sonuç "katlanma **en az** bu kadar" diye okunmalı.
+
+**Çıktılar:** `02_ortusme_ozet[_olceksiz].csv`, `02_ortusme_hata[_olceksiz].png` (sınıf başına hata dağılımı, log ölçek), `02_ortusme_spektrum[_olceksiz].png` (en çok yüksek frekans içeren laptop kaydının spektrumu, RC eğrisi ve Nyquist sınırı).
+
+---
+
+## 9. `scripts/03_aktarim_deneyi.py` — PLAID ↔ WHITED aktarımı (Deney 07)
+
+**Soru:** ABD'de (60 Hz) toplanmış PLAID ile eğitilen model, Avrupa'daki (50 Hz) WHITED cihazlarını tanıyabiliyor mu? Ölçekten bağımsız öznitelikler gerçekten daha iyi taşınıyor mu? PLAID'i eğitime eklemek 50 Hz'de faydalı mı zararlı mı?
+
+**Benzetme:** İngilizce aksanla konuşanlarla eğitilmiş bir ses tanıma sistemini Amerikan aksanıyla test etmek. Kelimeler (dalga şekli) aynı, ama ses tonu (gerilim seviyesi, frekans) farklı. Soru, sistemin tona değil kelimelere bakmayı öğrenip öğrenmediği.
+
+**Çalıştırma:** `python scripts/03_aktarim_deneyi.py data/6170897.zip data/whited_ana_kayitlar.zip`
+
+**Ortak sınıflar:**
+
+| Proje sınıfı | PLAID | WHITED |
+|---|---|---|
+| `rezistif` | Heater | Kettle |
+| `sac_kurutma` | Hairdryer | HairDryer |
+| `laptop` | Laptop | Laptop |
+
+**1. Öznitelik tablosu (`build_table`):** Her kayıt için `feature_vector` + `transient_features`. Sonuç `results/03_oznitelikler.csv`'ye yazılıyor; **bu dosya varsa veri yeniden okunmuyor** (önbellek). Öznitelik kodunu değiştirirsen bu CSV'yi silmen gerekir.
+
+**2. Senaryolar:**
+
+| Senaryo | Eğitim | Test | Bölme |
+|---|---|---|---|
+| S1 PLAID içi | PLAID | PLAID | GroupKFold(5), grup = ev |
+| S2 WHITED içi | WHITED | WHITED | Leave-one-device-out |
+| S3 PLAID → WHITED | Tüm PLAID | Tüm WHITED | — |
+| S4 WHITED → PLAID | Tüm WHITED | Tüm PLAID | — |
+| S5 PLAID + WHITED → WHITED | PLAID + test cihazı hariç WHITED | O WHITED cihazı | Leave-one-device-out |
+
+**Öznitelik setleri:** `olceksiz`, `olceksiz+mutlak`, `olceksiz+acilis`.
+
+**Modeller:** Random Forest (300 ağaç, `class_weight="balanced"`) ve XGBoost (300 ağaç, derinlik 4, dengeli örnek ağırlıkları). `SEED = 0`, sonuçlar tekrarlanabilir. Toplam 3 set × 2 model × 5 senaryo = 30 sonuç.
+
+**Metrikler:** doğruluk, makro F1 (üç sınıfın F1'inin düz ortalaması; az örnekli sınıfı da eşit sayar), sınıf başına duyarlılık.
+
+**Çıktılar:**
+
+| Dosya | Ne |
+|---|---|
+| `03_oznitelikler.csv` | Öznitelik tablosu (önbellek) |
+| `03_aktarim_sonuclar.csv` | 30 satırlık sonuç tablosu |
+| `03_aktarim_f1.png` | Senaryo × model × öznitelik seti makro F1 çubukları |
+| `03_aktarim_karisiklik.png` | Üç karışıklık matrisi: S2 ölçeksiz, S2 ölçeksiz+açılış, S3 ölçeksiz+açılış |
+| `03_oznitelik_uzayi.png` | THD–PF, h3–h5, P–crest düzlemlerinde iki veri seti (daire PLAID, üçgen WHITED). Aktarımın neden zorlaştığını gösteriyor |
+
+---
+
+## 10. `scripts/04_cooll_deneyi.py` — COOLL, gerçek 50 Hz testi (Deney 09)
+
+**Sorular:**
+- **A)** Boru hattı Fransa şebekesinden (230 V / 50 Hz, 100 kHz) gelen veride sorunsuz çalışıyor mu?
+- **B)** Hiç görmediği bir cihazı ne kadar doğru tanıyor? Rastgele bölme ile cihaz bazlı bölme arasındaki fark ne?
+- **C)** Açılış öznitelikleri açılış fazına ne kadar duyarlı? (Kullanıcı fişi rastgele bir anda takacak.)
+- **D)** PLAID + WHITED ile eğitilen 3 sınıflı model, COOLL'daki saç kurutmaları tanıyor mu? (Üçüncü, bağımsız bir veri setinde aktarım testi.)
+
+**Çalıştırma:** `python scripts/04_cooll_deneyi.py` (yol verilmezse `data/` altında COOLL klasörünü kendisi bulur; istersen `"data/COOLL Data"` gibi elle de verebilirsin, bkz. Bölüm 4). Çıktının tamamı `results/04_log.txt`'de.
+
+### Öznitelik tablosu (`build_table`, `process_one`)
+840 kayıt `multiprocessing.Pool(2)` ile iki çekirdekte paralel işleniyor (her 100 kayıtta ilerleme yazıyor). Önbellek: `04_cooll_oznitelikler.csv`. Her kayda normal özniteliklere ek olarak iki ölçüm daha ekleniyor (`turn_on_measures`):
+
+- **`acilis_faz_derece`**: akımın ilk belirdiği an, gerilimin son yükselen sıfır geçişinden kaç derece sonra? 0° = sıfır geçiş, 90° = gerilim tepesi.
+  - Kaba arama: periyot RMS'inin kararlı RMS'in %10'unu ilk aştığı periyot.
+  - İnce arama: o periyottan bir önceki sıfır geçişten başlayıp |i|'nin kararlı tepenin %10'unu ilk aştığı **örnek**. (Tüm kayıtta eşik aramak, fan gibi küçük akımlı cihazlarda (~0.17 A) gürültü sıçramalarına takılıyordu, D-09.)
+- **`anlik_tepe`**: ilk 10 periyottaki en büyük |i| / kararlı durumdaki tepe akım. `acilis_tepe` periyot RMS'ine bakıyor, bu tek bir örneğe bakıyor; yani daha keskin ama daha gürültüye açık.
+
+### B) Sınıflandırma (`classification`)
+Yalnızca tek cihazı olan tipler (PaintStripper, Planer, Router) çıkarılıyor; leave-one-appliance-out'ta test cihazı o tipin tek örneği olacağı için öğrenilemezler. Kalan 9 tip, 4 öznitelik seti (`olceksiz`, `+mutlak`, `+acilis`, `hepsi`) × 2 bölme (cihaz bazlı, rastgele 5-fold) ile RF'te test ediliyor.
+
+Log'daki sonuç bunun neden önemli olduğunu gösteriyor:
+
+| Öznitelik | Cihaz bazlı doğruluk | Rastgele doğruluk |
+|---|---|---|
+| ölçeksiz | 0.458 | 0.996 |
+| hepsi | 0.590 | 0.999 |
+
+Rastgele bölmede model aynı cihazın diğer 19 kaydını görüyor ve onu ezberliyor. Cihaz bazlı bölmede gerçek genelleme ölçülüyor.
+
+### C) Açılış fazına duyarlılık (`phase_sensitivity`, `plot_phase`)
+Her cihazın 20 kaydında öznitelik ne kadar değişiyor? Ölçü: **değişim katsayısı** CV = std / ortalama. CV = 0.01, değerin %1 oynadığı anlamına geliyor.
+
+- Saç kurutmada `acilis_tepe` CV = **0.001**: açılış fazından neredeyse hiç etkilenmiyor. İyi haber, çünkü kettle'dan ayırmak için bu özniteliğe güveniyoruz.
+- Lambada (dimmer'lı Lamp_1) `anlik_tepe` 0.26 ile 64.8 arasında oynuyor: gerilim tepesinde açılırsa kondansatör bir anda dolup dev bir darbe çekiyor.
+- Bazı cihazlar (Drill_2, Lamp_1, Vacuum_cleaner_1/5) anahtar ne zaman kapanırsa kapansın akımı hep aynı fazda başlatıyor (faz yayılımı < 5°): içlerinde elektronik kontrol (yumuşak kalkış, dimmer) var.
+- **Kontrol hesabı:** 50 Hz'de 1 ms = 18°. Gecikme açılış fazını belirliyorsa (ölçülen faz − 18° × gecikme) cihaz içinde sabit kalmalı. Dairesel std 28° çıkıyor; ölçülen fazlar 45°'lik dilimlere kabaca eşit dağılıyor (77–129 kayıt). Yani ölçüm mantıklı çalışıyor. Açılar dairesel olduğu için (359° ile 1° yakın) ortalama ve std karmaşık sayılarla hesaplanıyor.
+
+### D) PLAID + WHITED → COOLL (`transfer`, `plot_transfer`)
+`03_oznitelikler.csv`'deki (yalnızca `steady_ok` olan) kayıtlarla 3 sınıflı RF eğitiliyor, COOLL'daki HairDryer, Lamp ve PaintStripper cihazlarına uygulanıyor. Bu dosya yoksa bölüm atlanıyor; yani **önce 03 çalışmış olmalı**.
+
+Log'dan: açılış öznitelikleriyle 4 saç kurutmadan 3'ü 20/20 doğru, Hair_drayer_1 ise 20/20 rezistif sanılıyor. `04_acilis_tepe_karsilastirma.png` nedenini gösteriyor: kettle'ı saç kurutmadan ayıran açılış tepesi farkı yalnızca %1–5 ve bazı saç kurutmalar bu aralığın kettle tarafına düşüyor.
+
+**Çıktılar:**
+
+| Dosya | Ne |
+|---|---|
+| `04_cooll_oznitelikler.csv` | 840 kaydın öznitelikleri (önbellek) |
+| `04_cooll_siniflandirma.csv` | B bölümü sonuç tablosu |
+| `04_cooll_karisiklik.png` | Cihaz bazlı, tüm öznitelikler karışıklık matrisi |
+| `04_acilis_fazi_cihaz.csv` / `_ozet.csv` | C bölümü: cihaz ve tip bazında CV'ler |
+| `04_acilis_fazi.png` | Dört cihazda açılış fazına göre anlık tepe ve acilis_tepe |
+| `04_aktarim_cooll.csv` | D bölümü tahmin sayıları |
+| `04_acilis_tepe_karsilastirma.png` | PLAID, WHITED ve COOLL saç kurutma/rezistif açılış tepeleri |
+| `04_log.txt` | Konsol çıktısının tamamı |
+
+---
+
+## 11. Çalıştırma sırası ve bağımlılıklar
+
+```
+pip install -r requirements.txt       (+ COOLL için ffmpeg kurulu olmalı)
+
+python exercises/ex01_fft_harmonikler.py                      # veri gerekmez
+python scripts/01_onisleme.py        data/6170897.zip
+python scripts/02_ortusme_deneyi.py  data/6170897.zip [--olceksiz]
+python scripts/03_aktarim_deneyi.py  data/6170897.zip data/whited_ana_kayitlar.zip
+python scripts/04_cooll_deneyi.py                                 # 03'ten sonra; COOLL'u data/ altında bulur
+```
+
+Komutlar `sinyal işleme` klasörünün içinden çalıştırılmalı. Scriptler `src`'yi bulmak için kendi konumlarından bir üst klasörü Python yoluna ekliyor.
+
+**Önbellekler (bunları silersen ilgili adım baştan hesaplanır):**
+
+| Önbellek | Oluşturan | Ne zaman silinmeli |
+|---|---|---|
+| `data/6170897_<sınıflar>.npz` | `loader.load_plaid` | PLAID okuma kodu değişirse |
+| `results/03_oznitelikler.csv` | 03 | `preprocess.py` veya `features.py` değişirse |
+| `results/04_cooll_oznitelikler.csv` | 04 | Aynı şekilde |
+
+**Script ↔ modül bağımlılığı:**
+
+| | config | loader | preprocess | features |
+|---|:-:|:-:|:-:|:-:|
+| ex01 | (kendi sabitleri) | | | |
+| 01 | ✓ | PLAID | ✓ | ✓ |
+| 02 | ✓ | PLAID | ✓ | ✓ |
+| 03 | | PLAID + WHITED | ✓ | ✓ |
+| 04 | | COOLL (+ 03'ün CSV'si) | ✓ | ✓ |
+
+---
+
+## 12. Sözlük
+
+| Terim | Anlamı |
+|---|---|
+| Temsilci periyot | Kararlı durumdaki 10 periyodun ortalaması, 256 örnek |
+| Harmonik | Temel frekansın tam katı (50 Hz şebekede 3. harmonik = 150 Hz) |
+| THD | Harmoniklerin toplam büyüklüğünün temel bileşene oranı |
+| PF | Güç faktörü, P / S |
+| Crest | Tepe / RMS. Sinüste 1.41 |
+| Spektral sızıntı | Pencere tam periyot değilken enerjinin komşu FFT kutularına yayılması |
+| Örtüşme (aliasing) | Nyquist üstündeki frekansın örneklemeden sonra düşük frekans gibi görünmesi |
+| Kararlı durum | Açılış geçici olayları bittikten sonra akımın sabitlendiği bölüm |
+| Grup / LOHO / LOAO | Aynı evin/cihazın kayıtlarını eğitim ve teste bölmemek. Leave-one-house-out / leave-one-appliance-out |
+| Makro F1 | Her sınıfın F1'inin düz ortalaması |
+| CV | Değişim katsayısı, std / ortalama |
+| D-xx | `teori.md`'deki deney günlüğü maddeleri |

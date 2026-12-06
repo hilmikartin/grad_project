@@ -1,0 +1,82 @@
+Kayıt: 840, işlenemeyen: 0, kararlı blok bulunamayan: 0
+Şebeke frekansı: 49.94–50.05 Hz
+               cihaz  kayit   irms     pf    thd  acilis_tepe
+label                                                        
+Drill              6    120  1.102  0.960  0.221        9.116
+Fan                2     40  0.168  0.971  0.053        1.255
+Grinder            2     40  3.265  0.972  0.204        7.183
+HairDryer          4     80  6.812  1.000  0.025        1.029
+HedgeTrimmer       3     60  1.385  0.976  0.181        5.814
+Lamp               4     80  0.270  0.792  0.185        3.001
+PaintStripper      1     20  4.043  1.000  0.033        1.477
+Planer             1     20  2.069  0.966  0.236        9.186
+Router             1     20  2.204  0.972  0.162        9.122
+Sander             3     60  0.833  0.928  0.225        3.413
+Saw                8    160  1.177  0.977  0.158        7.395
+VacuumCleaner      7    140  5.660  0.965  0.218        3.773
+
+--- B) Sınıflandırma (9 tip, en az 2 cihazı olanlar) ---
+      oznitelik       bolme  dogruluk  makro_f1
+       olceksiz cihaz_bazli     0.458     0.401
+       olceksiz    rastgele     0.996     0.995
+olceksiz+mutlak cihaz_bazli     0.579     0.485
+olceksiz+mutlak    rastgele     0.996     0.995
+olceksiz+acilis cihaz_bazli     0.479     0.412
+olceksiz+acilis    rastgele     0.995     0.994
+          hepsi cihaz_bazli     0.590     0.504
+          hepsi    rastgele     0.999     0.999
+
+--- C) Açılış fazına duyarlılık (cihaz içi değişim katsayısı, tip medyanı) ---
+               acilis_tepe_cv  anlik_tepe_cv  oturma_s_cv  thd_cv
+label                                                            
+Drill                   0.067          0.034        0.165   0.016
+Fan                     0.032          0.095        0.363   0.043
+Grinder                 0.047          0.022        0.049   0.010
+HairDryer               0.001          0.004        0.577   0.031
+HedgeTrimmer            0.069          0.030        0.127   0.016
+Lamp                    0.298          0.800        0.651   0.076
+PaintStripper           0.023          0.012        0.233   0.029
+Planer                  0.036          0.035        0.053   0.013
+Router                  0.057          0.074        0.042   0.005
+Sander                  0.065          0.090        0.117   0.009
+Saw                     0.081          0.033        0.070   0.020
+VacuumCleaner           0.029          0.038        0.039   0.008
+Akımı hep aynı fazda başlatan (elektronik kontrollü) cihazlar, faz yayılımı < 5°: {'Drill_2': 1.2, 'Lamp_1': 1.7, 'Vacuum_cleaner_1': 0.1, 'Vacuum_cleaner_5': 0.2}
+
+Anlık tepe aralığı (cihaz başına min–max), seçme cihazlar:
+          device  anlik_tepe_min  anlik_tepe_max  acilis_tepe_ort  acilis_tepe_cv
+         Drill_1            8.86            9.93             9.32            0.07
+           Fan_1            1.32            1.82             1.34            0.04
+       Grinder_1            5.12            5.41             6.52            0.01
+   Hair_drayer_1            1.01            1.02             1.01            0.00
+ Hedge_trimmer_1            8.22           10.82             8.37            0.08
+          Lamp_1            0.26           64.82             0.55            1.47
+Paint_stripper_1            1.62            1.69             1.49            0.02
+        Planer_1            7.98            9.19             9.18            0.04
+        Router_1            8.84           11.14             9.16            0.06
+        Sander_1            3.26            4.48             3.33            0.05
+           Saw_1            6.70            7.69             6.39            0.08
+Vacuum_cleaner_1            0.49            0.57             0.31            0.04
+faz − 18°×gecikme: dairesel ortalama 181°, dairesel std 28°, ölçülemeyen 0 kayıt
+Ölçülen açılış fazının 45°'lik dilimlere dağılımı: [129, 108, 86, 77, 111, 112, 100, 117]
+
+--- D) PLAID + WHITED (3 sınıf) → COOLL ---
+      oznitelik     cooll_tip            cihaz  n  pf_ort  thd_ort  tahmin_rezistif  tahmin_sac_kurutma  tahmin_laptop
+       olceksiz     HairDryer    Hair_drayer_1 20   1.000    0.026                0                  20              0
+       olceksiz     HairDryer    Hair_drayer_2 20   1.000    0.024                3                  17              0
+       olceksiz     HairDryer    Hair_drayer_3 20   1.000    0.024                0                  20              0
+       olceksiz     HairDryer    Hair_drayer_4 20   1.000    0.027                3                  17              0
+       olceksiz          Lamp           Lamp_1 20   0.346    0.450                0                   0             20
+       olceksiz          Lamp           Lamp_2 20   0.559    1.104                0                   0             20
+       olceksiz          Lamp           Lamp_3 20   0.999    0.029               20                   0              0
+       olceksiz          Lamp           Lamp_4 20   0.999    0.036                6                  14              0
+       olceksiz PaintStripper Paint_stripper_1 20   1.000    0.032                4                  16              0
+olceksiz+acilis     HairDryer    Hair_drayer_1 20   1.000    0.026               20                   0              0
+olceksiz+acilis     HairDryer    Hair_drayer_2 20   1.000    0.024                0                  20              0
+olceksiz+acilis     HairDryer    Hair_drayer_3 20   1.000    0.024                0                  20              0
+olceksiz+acilis     HairDryer    Hair_drayer_4 20   1.000    0.027                0                  20              0
+olceksiz+acilis          Lamp           Lamp_1 20   0.346    0.450                0                   0             20
+olceksiz+acilis          Lamp           Lamp_2 20   0.559    1.104                0                   0             20
+olceksiz+acilis          Lamp           Lamp_3 20   0.999    0.029                0                  20              0
+olceksiz+acilis          Lamp           Lamp_4 20   0.999    0.036                0                  20              0
+olceksiz+acilis PaintStripper Paint_stripper_1 20   1.000    0.032                0                  20              0

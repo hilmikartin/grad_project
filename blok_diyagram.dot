@@ -1,0 +1,73 @@
+// Akıllı Priz prototipi – blok diyagramı (sistem.md Bölüm 1)
+// Çizdirmek için:  dot -Tsvg blok_diyagram.dot -o blok_diyagram.svg
+//                  dot -Tpng -Gdpi=150 blok_diyagram.dot -o blok_diyagram.png
+// Çevrimiçi: https://dreampuf.github.io/GraphvizOnline  (dosyanın içeriğini yapıştır)
+digraph AkilliPriz {
+  graph [rankdir=LR, fontname="DejaVu Sans", fontsize=14, nodesep=0.5, ranksep=0.7,
+         labelloc=t, label="Akıllı Priz Prototipi – Blok Diyagramı\n ", newrank=true];
+  node  [fontname="DejaVu Sans", fontsize=10, shape=box, style="rounded,filled", fillcolor=white, penwidth=1.2];
+  edge  [fontname="DejaVu Sans", fontsize=9, penwidth=1.4];
+
+  // ---------------- Kutunun dışı ----------------
+  duvar  [label="Duvar prizi\n230 V, 50 Hz\n(L, N, PE)", fillcolor="#F1EFE8"];
+
+  subgraph cluster_kutu {
+    label="KUTU"; style="rounded,bold"; color="#444441"; fontsize=12;
+
+    // ---------- Şebeke bölgesi ----------
+    subgraph cluster_sebeke {
+      label="ŞEBEKE BÖLGESİ (230 V) – sigorta kutusu"; style="rounded,filled"; fillcolor="#FCEBEB"; color="#A32D2D";
+      rcbo  [label="RCBO\nSchneider A9D32616\n16 A, C eğrisi\n30 mA, A tipi", fillcolor="#F7C1C1"];
+      sct   [label="SCT-013-020\nakım trafosu\n(yalnızca faz geçer)\n50 mV/A", fillcolor="#FAC775"];
+      sig   [label="Sigorta\n250 mA, 5×20", fillcolor="#F7C1C1"];
+      zmpt  [label="ZMPT101B\ngerilim trafosu modülü\n5 V besleme: NUCLEO'dan", fillcolor="#FAC775"];
+      priz  [label="Çıkış prizi\nray tipi, Schuko", fillcolor="#F7C1C1"];
+    }
+
+    // ---------- Düşük gerilim bölgesi ----------
+    subgraph cluster_dusuk {
+      label="DÜŞÜK GERİLİM BÖLGESİ – proje kutusu"; style="rounded,filled"; fillcolor="#E6F1FB"; color="#185FA5";
+
+      subgraph cluster_kart {
+        label="Sinyal koşullandırma kartı"; style="rounded,filled"; fillcolor="#E1F5EE"; color="#0F6E56";
+        akim_k [label="Akım kanalı\n3.5 mm jak → Vbias 1.65 V\n(NUCLEO 3.3 V'undan)\nRC: 910 Ω + 68 nF\n1N5819 koruma", fillcolor="#9FE1CB"];
+        ger_k  [label="Gerilim kanalı\n10k/20k bölücü → 1.67 V\nRC: 6.67 kΩ + 10 nF\ndiyot gerekmez", fillcolor="#9FE1CB"];
+      }
+
+      nucleo [label="NUCLEO-G474RE\nTimer → 12.8 kHz tetik\nADC1 + ADC2 eşzamanlı\nOPAMP ×8 (küçük akımlar)\nDMA çift tampon\nUSART → CP2102\nbesleme: E5V (JP5 5-6)", fillcolor="#B5D4F4"];
+    }
+  }
+
+  cihaz [label="Ölçülen cihaz\nkettle / saç kurutma /\nlaptop şarjı / ampul", fillcolor="#F1EFE8"];
+  izol  [label="CP2102 (USB-UART)\n+ USB izolatörü\nADuM3160", fillcolor="#CECBF6"];
+  pc    [label="PC (Python)\nreceiver → ön işleme →\nöznitelik → sınıflandırıcı →\nekran: \"Takılan cihaz: kettle\"", fillcolor="#EEEDFE"];
+
+  // ---------------- Güç yolu (230 V) ----------------
+  edge [color="#A32D2D", fontcolor="#A32D2D"];
+  duvar -> rcbo  [label="L, N"];
+  rcbo  -> sct   [label="L"];
+  sct   -> priz  [label="L"];
+  rcbo  -> priz  [label="N"];
+  rcbo  -> sig   [label="L, N"];
+  sig   -> zmpt;
+  duvar -> priz  [label="PE (RCBO'ya girmez)", style=dashed, color="#3B6D11", fontcolor="#3B6D11"];
+  priz  -> cihaz [label="230 V"];
+
+  // ---------------- Sinyal yolu (yalıtılmış) ----------------
+  edge [color="#0F6E56", fontcolor="#0F6E56"];
+  sct    -> akim_k [label="0–1 V AC\n(manyetik yalıtım)", style=bold];
+  zmpt   -> ger_k  [label="2.5 V ± tepe\n(manyetik yalıtım)", style=bold];
+  akim_k -> nucleo [label="ADC ×1 / OPAMP ×8"];
+  ger_k  -> nucleo [label="ADC"];
+
+  // ---------------- Veri yolu ----------------
+  edge [color="#534AB7", fontcolor="#534AB7"];
+  nucleo -> izol [label="UART 1 Mbaud\n2 kanal ≈ 51 kB/s"];
+  izol   -> pc   [label="USB"];
+
+  // yerleşim ipuçları: akım zinciri üstte, gerilim zinciri altta
+  { rank=same; sct; sig; }
+  { rank=same; akim_k; ger_k; }
+  sct -> sig [style=invis];
+  akim_k -> ger_k [style=invis];
+}

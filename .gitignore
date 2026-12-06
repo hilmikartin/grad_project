@@ -1,0 +1,6 @@
+# Büyük veri ve önbellekler (yeniden üretilebilir ya da başka yerde yedekli)
+data/
+*.npz
+__pycache__/
+*.pyc
+.ipynb_checkpoints/

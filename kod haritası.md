@@ -1,0 +1,205 @@
+# Kod haritası
+
+Bu belge `bitirme` klasöründeki kod dosyalarının **birbirine nasıl bağlandığını** gösteriyor. Her dosyanın içinin ayrıntısı `kodlar nasıl çalışıyor.md`'de.
+
+> **Tek cümle:** `loader` getirir, `preprocess` temizler, `features` ölçer, `scripts` soru sorar.
+
+---
+
+## 1. Mutfak benzetmesi
+
+| Klasör | Mutfakta karşılığı | Ne var | Çalıştırılır mı? |
+|---|---|---|---|
+| `data/` | Malzeme deposu | Ham ölçüm kayıtları (PLAID, WHITED, COOLL) | Hayır, okunur |
+| `src/` | Mutfak aletleri | Ortak fonksiyonlar | **Hayır**, başka dosyalar kullanır |
+| `scripts/` | Tarifler | Deneyler, her biri bir soruya cevap arar | **Evet** |
+| `exercises/` | Aşçılık okulu | Sentetik sinyalle alıştırmalar | **Evet** |
+| `results/` | Servis tabakları | Grafikler (.png) ve tablolar (.csv) | Hayır, açılıp bakılır |
+
+Tarifi alete bağlayan şey `import` satırı. Bir dosyanın başında `from src import preprocess` yazıyorsa o dosya `preprocess.py`'deki fonksiyonları kullanıyor demek.
+
+---
+
+## 2. Ana harita: bir kaydın yolculuğu
+
+```
+                        ┌─────────────────────────────┐
+                        │  config.py  (duvar panosu)   │
+                        │  12 800 Hz · 50 Hz · 256     │
+                        │  2.3 kHz · 10 periyot · 15   │
+                        └──────────────┬──────────────┘
+                                       │ herkes buradan okur
+                                       ▼
+ ┌──────────────┐    ┌────────────────────┐    ┌────────────────────┐    ┌──────────────────┐
+ │    data/     │    │     loader.py      │    │   preprocess.py    │    │   features.py    │
+ │              │───▶│  "depodan getir"   │───▶│  "yıka, doğra"     │───▶│  "ölç, tart"     │
+ │ PLAID (zip)  │    │                    │    │                    │    │                  │
+ │ WHITED (zip) │    │ CSV / FLAC aç      │    │ 1. RC filtre       │    │ FFT → harmonik   │
+ │ COOLL (flac) │    │ → Record:          │    │ 2. sıfır geçişi    │    │ THD, PF, crest   │
+ └──────────────┘    │   v, i, label,     │    │ 3. 256 örneğe getir│    │ göreli faz       │
+                     │   fs, f_grid,      │    │ 4. kararlı blok    │    │ açılış tepesi    │
+                     │   location         │    │ 5. 10 periyot ort. │    │                  │
+                     └────────────────────┘    │ → temsilci periyot │    │ → ~30 sayı       │
+                                               └────────────────────┘    └────────┬─────────┘
+                                                                                  │
+                                                                                  ▼
+                                               ┌─────────────────────────────────────────────┐
+                                               │  scripts/0X_*.py   "pişir, sun"              │
+                                               │  modeli eğit · test et · grafik çiz          │
+                                               └──────────────────────┬──────────────────────┘
+                                                                      ▼
+                                                              ┌──────────────┐
+                                                              │   results/   │
+                                                              │  .png  .csv  │
+                                                              └──────────────┘
+```
+
+### Fiziksel sistemle eşleşme
+
+Kod, kartının yaptığı işi bilgisayarda taklit ediyor:
+
+| Kartında | Kodda |
+|---|---|
+| ADC, 12.8 kHz | `config.FS_HW` |
+| RC anti-aliasing filtre, 2.3 kHz | `config.AAF_CUTOFF_HZ`, `preprocess.simulate_rc_filter` |
+| Gerilim sensörünün sinüsü (zamanlama referansı) | `preprocess.rising_zero_crossings` |
+| Akım sensörünün dalga şekli (cihazın parmak izi) | `preprocess.process_record` → `features.feature_vector` |
+| 12 bit ADC çözünürlüğü | `config.ADC_BITS` |
+
+---
+
+## 3. Kim kimi kullanıyor? (`import` haritası)
+
+```
+ scripts/01_onisleme.py   ──▶         loader (PLAID),          preprocess, features
+ scripts/02_ortusme.py    ──▶ config, loader (PLAID),          preprocess, features
+ scripts/03_aktarim.py    ──▶         loader (PLAID + WHITED), preprocess, features
+ scripts/04_cooll.py      ──▶         loader (COOLL),          preprocess, features
+                              + results/03_oznitelikler.csv  (03'ün çıktısı)
+
+ src/preprocess.py        ──▶ config
+ src/features.py          ──▶ config
+ src/loader.py            ──▶ (src içinden kimseyi kullanmaz)
+
+ exercises/ex01, ex02     ──▶ hiçbiri (kendi hesaplarını yapar)
+ exercises/ex03, ex04     ──▶ preprocess
+ exercises/ex05–ex07      ──▶ preprocess, features
+ exercises/ex08           ──▶ hiçbiri (kendi sahte verisini üretir)
+ exercises/ex09           ──▶ results/03_oznitelikler.csv
+
+ ../sunum/akilli_priz_benzetim.py ──▶ hiçbiri (bağımsız, sunum grafikleri)
+```
+
+Hiçbir alıştırma `data/` klasörünü okumaz.
+
+| Dosya | config | loader | preprocess | features | Başka |
+|---|:-:|:-:|:-:|:-:|---|
+| `01_onisleme.py` | | PLAID | ✓ | ✓ | |
+| `02_ortusme_deneyi.py` | ✓ | PLAID | ✓ | ✓ | |
+| `03_aktarim_deneyi.py` | | PLAID + WHITED | ✓ | ✓ | scikit-learn, xgboost |
+| `04_cooll_deneyi.py` | | COOLL | ✓ | ✓ | 03'ün CSV'si, ffmpeg |
+| `ex03`, `ex04` | | | ✓ | | |
+| `ex05`–`ex07` | | | ✓ | ✓ | |
+| `ex08` | | | | | scikit-learn |
+| `ex09` | | | | | 03'ün CSV'si, scikit-learn |
+
+---
+
+## 4. Deneylerin sırası ve birbirine bağımlılığı
+
+```
+ 01_onisleme ──▶ "aletler doğru çalışıyor mu?"            (PLAID)
+      │
+      ▼
+ 02_ortusme ──▶ "kartımızdaki filtre yeterli mi?"         (PLAID)
+      │
+      ▼
+ 03_aktarim ──▶ "Amerika'da eğitilen model Avrupa'da      (PLAID + WHITED)
+      │          çalışır mı?"
+      │          ↳ results/03_oznitelikler.csv  ◀── önbellek, sonrakiler kullanır
+      ▼
+ 04_cooll   ──▶ "230 V / 50 Hz'de çalışıyor mu? açılış    (COOLL + 03'ün CSV'si)
+                 fazı önemli mi? hiç görülmemiş cihazda
+                 ne oluyor?"
+```
+
+**Kural:** 04'ü 03'ten önce çalıştırırsan son bölümü (saç kurutma aktarım testi) atlanır.
+
+---
+
+## 5. Dosya kartları
+
+### `src/` — ortak aletler (çalıştırılmaz)
+
+| Dosya | Ne yapar | Ana fonksiyonlar | Anahtar kelimeler |
+|---|---|---|---|
+| `config.py` | Projenin sabit sayıları. Kart değişirse sadece burası güncellenir. | — | sabitler, örnekleme frekansı, 256 örnek/periyot |
+| `loader.py` | Üç veri setini okuyup hepsini aynı kalıba (`Record`) sokar. | `load_plaid`, `iter_whited`, `iter_cooll`, `find_cooll_dirs` | veri okuma, ortak format, grup bilgisi, önbellek |
+| `preprocess.py` | Ham kaydı tek bir 256 örneklik temsilci periyoda indirir. | `process_record`, `simulate_rc_filter`, `rising_zero_crossings`, `extract_cycles`, `steady_state_slice` | RC filtre, sıfır geçişi, kararlı durum, ortalama |
+| `features.py` | Temsilci periyodu ~30 sayıya çevirir. | `feature_vector`, `harmonic_spectrum`, `power_quantities`, `transient_features` | FFT, harmonik, THD, PF, crest, açılış |
+| `__init__.py` | Boş. `src`'yi Python paketi yapar, `import` için gerekli. | — | paket |
+
+### `scripts/` — deneyler (çalıştırılır)
+
+| Dosya | Sorduğu soru | Veri | Ana çıktı |
+|---|---|---|---|
+| `01_onisleme.py` | Ön işleme doğru çalışıyor mu? | PLAID | `01_temsilci_periyot.png`, `01_ozet.csv` |
+| `02_ortusme_deneyi.py` | RC filtre örtüşmeyi engellemeye yetiyor mu? | PLAID | `02_ortusme_hata.png`, `02_ortusme_ozet.csv` |
+| `03_aktarim_deneyi.py` | 60 Hz'de eğitilen model 50 Hz'de çalışır mı? | PLAID + WHITED | `03_oznitelikler.csv`, `03_aktarim_sonuclar.csv` |
+| `04_cooll_deneyi.py` | 230 V'ta çalışıyor mu? Açılış fazı önemli mi? | COOLL | `04_cooll_siniflandirma.csv`, `04_log.txt` |
+
+### `exercises/` — alıştırmalar (çalıştırılır, gerçek veri gerekmez)
+
+| Dosya | Konu | Bağlı olduğu proje parçası |
+|---|---|---|
+| `ex01_fft_harmonikler.py` | FFT, spektral sızıntı | `features.harmonic_spectrum` |
+| `ex02_ortusme.py` | Yüksek frekans nereye katlanıyor | 02 deneyi, RC filtre |
+| `ex03_rc_filtre.py` | Filtre harmoniklere ne yapıyor, kanal eşleşmesi | `simulate_rc_filter` |
+| `ex04_sifir_gecis.py` | Sıfır geçişi bulma yarışı | `rising_zero_crossings` |
+| `ex05_periyot_ortalama.py` | Senkron kesme ve ortalama | `extract_cycles`, ortalama |
+| `ex06_cihaz_dalga_sekilleri.py` | Beş cihaz modeli ve öznitelikleri | `feature_vector` |
+| `ex07_acilis.py` | Açılış akımı ve açılış fazı | `transient_features`, 04 deneyi |
+| `ex08_degerlendirme_tuzagi.py` | Rastgele bölme neden yanıltır | 03, 04 deneyleri |
+| `ex09_harmonik_sayisi.py` | Kaç harmonik yeterli | `config.N_HARMONICS` |
+
+Rehber: `exercises/README.md`, cevaplar: `exercises/CEVAPLAR.md`.
+
+### `bitirme/sunum/` — ana koddan bağımsız
+
+| Dosya | Ne yapar | Ana kodla bağı |
+|---|---|---|
+| `akilli_priz_benzetim.py` | Öneri sunumu için su ısıtıcısı, adaptör ve vantilatörün akımını devre modelleriyle hesaplayıp grafik çizer. | Yok. ex06 aynı fikrin projeye bağlı hali. |
+
+`requirements.txt` kod değil: gerekli Python paketlerinin listesi. `pip install -r requirements.txt` ile kurulur.
+
+---
+
+## 6. "Şunu değiştirirsem neresi etkilenir?"
+
+| Değiştirdiğin | Etkilenen | Yapman gereken |
+|---|---|---|
+| `config.py` (örn. filtre, harmonik sayısı) | Her şey | 03 ve 04'ün CSV önbelleklerini sil, deneyleri yeniden çalıştır |
+| `preprocess.py` | 01–04, ex03–ex07 | Aynı şekilde önbellekleri sil |
+| `features.py` | 01–04, ex05–ex07 | Aynı şekilde önbellekleri sil |
+| `loader.py` | Sadece veri okuyan scriptler (01–04) | Önbelleğe gerek yok, ama PLAID okuma değiştiyse `data/6170897_*.npz`'yi sil |
+| Bir script | Sadece kendisi | — |
+
+**Önbellekler:**
+- `results/03_oznitelikler.csv`: 03 oluşturur, 04 ve ex09 okur.
+- `results/04_cooll_oznitelikler.csv`: 04 oluşturur.
+- `data/6170897_<sınıflar>.npz`: `loader.load_plaid` oluşturur.
+
+Bunlar varsa ilgili scriptler ham veriyi hiç okumuyor. Kodu değiştirip sonucun değişmediğini görüyorsan sebebi büyük ihtimalle bu.
+
+---
+
+## 7. Hangi belgede ne var?
+
+| Sorun | Bakılacak belge |
+|---|---|
+| Hangi dosya kimi kullanıyor? | **bu belge** |
+| Bir dosyanın içi nasıl çalışıyor? | `kodlar nasıl çalışıyor.md` |
+| Neden böyle yapılmış? (teori, deney günlüğü D-01…) | `teori.md` |
+| Donanım nasıl? | `sistem.md` |
+| Sırada ne var? | `todo.md`, `eylem-plani.md` |
+| Bunu nasıl öğrenirim? | `kavrama ve özümseme.md`, `exercises/README.md` |

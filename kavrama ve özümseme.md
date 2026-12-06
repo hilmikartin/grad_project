@@ -1,0 +1,254 @@
+# Kavrama ve özümseme
+
+Bu belge kodun ne yaptığını anlatmıyor; o iş `kodlar nasıl çalışıyor.md` ve `teori.md`'de. Burada başka bir soruya cevap var: **Bitirme projesini yürütürken aynı anda bu konuyu gerçekten nasıl öğrenirim?**
+
+> **Güncel (5 Aralık):** Çalışma sırası artık `todo.md` Bölüm 0'da: önce `iz_surme.ipynb` ile hattı tek kayıtla izle (2 oturum), sonra kalan geliştirme işlerini (A–I) yaparken her birinin teorisini öğren. Bu belgedeki yöntem (tahmin et → çalıştır → karşılaştır → yaz) ve Bölüm 10'daki jüri soruları geçerli.
+
+---
+
+## 1. Durumun dürüst bir fotoğrafı
+
+Elinde çalışan bir kod, düzgün bir teori belgesi ve deney sonuçları var. Literatür taraması ve kodun büyük kısmı Claude ile birlikte yapıldı. Bu kötü bir şey değil, ama bir tuzağı var.
+
+**Tuzak: "anladım" hissi.** Düzgün yazılmış bir açıklamayı okurken her cümle mantıklı gelir ve beyin bunu "öğrendim" diye kaydeder. Oysa okurken mantıklı bulmak ile boş bir kâğıda kendin yazabilmek çok farklı şeyler. Bir yemek tarifini okumak ile o yemeği tarife bakmadan yapabilmek arasındaki fark gibi.
+
+**Hedef:** Projenin her kararını üç seviyede kavramak.
+
+| Seviye | Soru | Örnek |
+|---|---|---|
+| 1. Ne | Bu kod parçası ne yapıyor? | "Gerilimin eksiden artıya geçtiği anları buluyor." |
+| 2. Neden | Neden böyle yapılmış? | "Periyotları aynı yerden kesmek için; yoksa spektral sızıntı olur." |
+| 3. Ya başka türlü olsaydı? | Bunu yapmasaydık ya da başka yapsaydık ne olurdu? Sıfırdan yazabilir miyim? | "Akımın sıfır geçişini kullansaydık laptopta akım yarım periyot sıfır kaldığı için geçişler yanlış çıkardı. Bunu denedim, şu sonucu aldım." |
+
+Jüri ve danışman genelde 3. seviyeden soru sorar. Bu belgenin amacı seni 3. seviyeye taşımak.
+
+---
+
+## 2. Ana yöntem: boz, gözle, açıkla
+
+Tersine mühendislik, hazır bir şeyi söküp nasıl çalıştığını anlamaktır. Bir saatçi çırağı saati önce söker, bir dişliyi çıkarınca ne olduğunu görür, sonra yerine takar. Bizim projede bunun karşılığı: **çalışan kodda tek bir şeyi bilerek değiştirmek ve sonucun nasıl değiştiğini görmek.**
+
+Her deneme için şu 5 adımı izle:
+
+1. **Seç:** Tek bir parametre ya da satır seç. Aynı anda iki şey değiştirme, yoksa hangisinin etkisi olduğunu bilemezsin.
+2. **Tahmin et (önce, yazarak):** "Bunu değiştirirsem şu olur, çünkü…" Bir cümle yeter. Bu adım en önemlisi: tahmin etmeden çalıştırırsan sonuç ne çıkarsa çıksın "evet, beklediğim buydu" dersin.
+3. **Çalıştır ve ölç:** Bir sayıya bak (hata yüzdesi, doğruluk, THD) ya da grafiği aç.
+4. **Karşılaştır:** Tahminin tuttu mu? Tutmadıysa en değerli an bu: ya teoride bir şeyi yanlış anlamışsın ya da kodda bilmediğin bir şey var.
+5. **Kendi cümlenle yaz:** Öğrenme günlüğüne (Bölüm 6) üç satır not al.
+
+### Güvenli bir oyun alanı kur
+
+Asıl projeyi bozmamak için:
+
+1. `sinyal işleme` klasörünün yanına bir kopya aç, adı `oyun alanı` olsun. `data/` klasörünü **kopyalama** (birkaç GB). Sadece `src/`, `scripts/`, `exercises/` ve boş bir `results/` klasörü yeter.
+2. Scriptlere veri yolunu asıl klasörden ver:
+   ```
+   cd "oyun alanı"
+   python scripts/01_onisleme.py "../sinyal işleme/data/6170897.zip"
+   ```
+3. Daha iyisi: `git` kullan. Kopyada `git init` ve ilk `git commit` yap. Bozduğun her şeyi `git checkout .` ile tek komutla geri alırsın. Bu, mühendislikte de lazım olacak bir alışkanlık.
+
+**Önbellek uyarısı:** 03 ve 04 scriptleri `results/03_oznitelikler.csv` ve `results/04_cooll_oznitelikler.csv` dosyaları varsa ham veriyi hiç okumuyor. `preprocess.py` ya da `features.py`'de bir şey değiştirdiysen bu iki dosyayı oyun alanında silmen gerekir, yoksa değişikliğinin etkisini göremezsin.
+
+---
+
+## 3. Bölüm bölüm boz-gör alıştırmaları
+
+Sıra önemli: her bölüm bir öncekinin üstüne kuruluyor. Her alıştırmada önce `teori.md`'deki ilgili bölümü oku, sonra dene.
+
+**Hazır alıştırmalar:** `exercises/` klasöründe ex01–ex09 arası dokuz alıştırma var (`exercises/README.md`). Bunlar asıl kodu değiştirmeden, sentetik sinyallerle çalışıyor; her birinin başında tahmin soruları, `exercises/CEVAPLAR.md`'de ölçülmüş cevapları var. **Önce onlarla başla.** Aşağıdaki tablolar, onları bitirdikten sonra asıl kodu oyun alanında bozmak içindir.
+
+### 3.1 FFT ve sızıntı — `exercises/ex01_fft_harmonikler.py` (teori.md Bölüm 1, 3, 4)
+
+Bu dosya en güvenli başlangıç noktası, çünkü gerçek veri gerektirmiyor ve saniyeler içinde çalışıyor.
+
+| Değiştir | Önce tahmin et | Neye bak |
+|---|---|---|
+| `F_REAL = 49.8` → `49.0` | Hata artar mı azalır mı? Neden? | Konsoldaki "pencere yok" sütunu |
+| `F_REAL = 49.8` → `50.0` | Hann penceresi bu durumda yardım eder mi, zarar mı verir? | Hann sütunu ile gerçek değeri karşılaştır |
+| `N_CYCLES = 10` → `1` | Frekans çözünürlüğü kaç Hz olur? 3. harmonik kaçıncı kutuya düşer? | İlk satırdaki "frekans çözünürlüğü" çıktısı |
+| `HARMONICS`'te 3. harmoniğin fazını `np.pi` yap | THD değişir mi? Dalga şekli? | `ex01_zaman.png` |
+| `amp[0] /= 2` satırını sil | Hangi değer yanlış çıkar? Bizim sinyalde fark eder mi? | DC kutusu (sinyalde DC yok, bunu da düşün) |
+
+Son alıştırmanın püf noktası: THD faz değişince **değişmez**, çünkü sadece genliklere bakıyor. Ama dalga şekli tamamen değişir. Bu yüzden `features.py`'de göreli harmonik fazları ayrı öznitelik olarak var. Bunu kendin görmek, okumaktan çok daha kalıcı.
+
+### 3.2 Ön işleme — `src/preprocess.py` (teori.md Bölüm 5, 6, 7)
+
+Bunları `01_onisleme.py` ile test et ve `01_temsilci_periyot.png` ile `01_ozet.csv`'ye bak.
+
+| Değiştir | Tahmin et | Neye bak |
+|---|---|---|
+| `rising_zero_crossings` içinde `EDGE_CYCLES = 3` → `0` | Hangi periyotlar bozulur? (İpucu: D-03) | Son periyotların harmonikleri |
+| `config.N_STEADY_CYCLES = 10` → `1` | Gürültü ne kadar artar? (√10 ≈ 3.2 kat beklenir) | Aynı sınıf içindeki kayıtların THD dağılımı |
+| `steady_state_slice` içinde `tol=0.03` → `0.10` | Kararlı blok bulunamayan kayıt sayısı artar mı azalır mı? | Konsoldaki "kararlı durum bulunan kayıt oranı" |
+| `process_record`'da `rising_zero_crossings(v, …)` → `rising_zero_crossings(i, …)` | Hangi sınıf en çok bozulur? Neden? | `01_temsilci_periyot.png` |
+| `apply_hw_filter=True` → `False` | Hangi harmonikler değişir? Yüzde kaç? (teori.md 2.2'deki tablodan hesapla) | `01_harmonikler.png` |
+
+Dördüncü alıştırma "neden gerilim?" sorusunun cevabını sana kendi gözünle gösterecek.
+
+### 3.3 Öznitelikler — `src/features.py` (teori.md Bölüm 4, 8, 9)
+
+| Değiştir | Tahmin et | Neye bak |
+|---|---|---|
+| `config.N_HARMONICS = 15` → `7`, sonra `25` | Sınıflandırma başarısı değişir mi? (Bölüm 5'teki "neden 15?" tartışmasını oku) | 03 deneyindeki makro F1 |
+| `SCALE_FREE` listesinden faz özniteliklerini çıkar | Hangi senaryo etkilenir? | `03_aktarim_sonuclar.csv` |
+| Bir kettle ve bir laptop kaydı için `power_quantities`'i elle hesapla | PF, crest, THD tahminlerini yaz | `01_ozet.csv` |
+
+### 3.4 Deneyler — `scripts/02`, `03`, `04` (teori.md Bölüm 2, 10, D-05…D-09)
+
+| Değiştir | Tahmin et | Neye bak |
+|---|---|---|
+| 02'yi `--olceksiz` ile çalıştır | Hata artar mı? Neden? (D-06) | `02_ortusme_ozet_olceksiz.csv` |
+| 03'te `GroupKFold` yerine karıştırılmış `StratifiedKFold` kullan | S1'in skoru ne kadar yükselir? Bu yükseliş neden yanıltıcı? | S1 makro F1 |
+| 04'te `FEATURE_SETS`'e yalnızca `ABSOLUTE` kümesini ekle | Gerilim seviyesine bağlı öznitelikler tek başına ne kadar iş görür? | `04_cooll_siniflandirma.csv` |
+
+03'teki alıştırma projenin en önemli dersini veriyor: **değerlendirme yöntemi yanlışsa model çok iyi görünür ama sahada çalışmaz.** COOLL'da rastgele bölme %99.9, cihaz bazlı bölme %59 doğruluk verdi. Jüride bu farkı açıklayabilmen çok değerli.
+
+---
+
+## 4. Sıfırdan yazma alıştırmaları
+
+Boz-gör seni 2. seviyeye taşır. 3. seviyeye geçmek için bazı parçaları **koda bakmadan** kendin yazmalısın. Kısa tut, 20–40 satır yeter. Sentetik sinyalle çalış (ex01'deki `make_current` gibi), gerçek veriye gerek yok.
+
+1. **Sıfır geçişi bulucu:** 49.7 Hz'lik, biraz gürültülü bir sinüs üret. Yükselen sıfır geçişlerini kesirli indeksle bul. Bulduğun geçişlerin aralığından frekansı hesapla ve 49.7'ye ne kadar yakın çıktığına bak. Sonra kendi fonksiyonunu `rising_zero_crossings` ile karşılaştır: onun yapıp seninkinin yapmadığı ne var? Gürültüyü artırınca seninki ne zaman bozuluyor?
+2. **Periyodu 256 örneğe getirme:** Bulduğun geçişlerle periyotları kes, `np.interp` ile 256 örneğe getir, FFT'sini al. Harmonikler doğru kutuda mı?
+3. **Harmonik spektrumu ve THD:** ex01'e bakmadan, `2/N` ölçeklemesini kendin türeterek yaz.
+4. **RC filtre:** Sayısal filtreyi yazmadan önce kâğıtta hesapla: 750 Hz'te |H| kaç? Sonra `scipy.signal.freqz` ile koddaki filtrenin cevabını çizdir ve hesabınla karşılaştır.
+
+Takıldığın yerde koda bakmak serbest. Ama önce en az 10 dakika kendin dene: o 10 dakikada kafanda oluşan soru, cevabı okuduğunda onu kalıcı yapan şey.
+
+---
+
+## 5. Örnek: "Neden 15. harmonik?" sorusunu tersine mühendislikle çözmek
+
+Bu, yukarıdaki yöntemin nasıl işlediğine dair gerçek bir örnek.
+
+**Dürüst başlangıç:** `config.py`'de `N_HARMONICS = 15` yazıyor ama `teori.md`'de bu sayının nereden geldiğine dair ayrı bir gerekçe yok. Yani bu, ölçülerek kanıtlanmış bir sonuç değil, makul bir tasarım tercihi. Böyle bir sayı gördüğünde jürinin "neden 10 ya da 20 değil?" diye sorabileceğini düşün ve gerekçeyi kendin kur.
+
+**Gerekçe 1 — Bilgi nerede?** Harmonikler cihazın parmak izi. Ama her harmonik eşit bilgi taşımıyor. PLAID + WHITED öznitelik tablosundan (`03_oznitelikler.csv`) medyan değerler, temel genliğe oranla:
+
+| Harmonik | Laptop | Rezistif (kettle/ısıtıcı) | Saç kurutma |
+|---|---|---|---|
+| 3. | 0.93 | 0.008 | 0.019 |
+| 5. | 0.74 | 0.011 | 0.017 |
+| 7. | 0.53 | 0.007 | 0.007 |
+| 9. | 0.35 | 0.005 | 0.007 |
+| 11. | 0.25 | 0.004 | 0.003 |
+| 13. | 0.21 | 0.003 | 0.002 |
+| 15. | 0.18 | 0.002 | 0.002 |
+| Çift harmonikler (2., 4., …) | ~0.01 | ~0 | ~0 |
+
+Laptopta harmonikler yavaş yavaş sönüyor: 3. harmonik temelin %93'ü, 15. harmonik %18'i. Rezistif yükte ise 5. harmonikten sonrası zaten neredeyse sıfır. 15'ten sonra laptopta da değerler küçülmeye devam ediyor. Bilginin büyük kısmı ilk birkaç tek harmonikte.
+
+**Gerekçe 2 — Donanım nereye kadar görebiliyor?** 2.3 kHz'lik RC filtre yüksek harmonikleri giderek kısıyor (teori.md 2.2):
+
+| Harmonik | Frekans (50 Hz) | Geçen genlik | Faz kayması |
+|---|---|---|---|
+| 15. | 750 Hz | %95 | 18° |
+| 40. | 2 000 Hz | %75 | 41° |
+
+15. harmoniğe kadar filtre ölçümü neredeyse bozmuyor. Daha yukarıda hem genlik hem faz belirgin şekilde etkileniyor ve sonuç iki kanalın birbirine ne kadar iyi eşleştiğine bağımlı hale geliyor. Bir cetvel düşün: ilk 15 cm'si net basılmış, sonrası giderek silikleşiyor. Net kısmı kullanmak mantıklı.
+
+**Gerekçe 3 — Az veriyle çok öznitelik riskli.** Her harmonik bir öznitelik demek. Elimizde sınıf başına birkaç yüz kayıt var. Bilgi taşımayan, çoğu gürültü olan öznitelik eklemek modelin tesadüfi desenleri ezberlemesine (aşırı uyum) yol açabilir.
+
+**Gerekçe 4 — Literatür ve standart.** Harmonik tabanlı cihaz tanıma çalışmaları genelde ilk birkaç tek harmoniği kullanıyor (teori.md'deki Srinivasan vd. 2006 ve Gao vd. 2015 atıflarına bak, kendin doğrula). IEC 61000-3-2 standardı ise 40. harmoniğe kadar sınır koyuyor, yani 15 "standart sayı" değil. Raporunda bunu öyle yazmamalısın.
+
+**Sonuç ve senin görevin:** 15, bilgi ile güvenilirlik arasında makul bir orta nokta. Ama şu an bir varsayım. Bunu bir **kanıta** çevirmek için Bölüm 3.3'teki alıştırmayı yap: `N_HARMONICS`'i 7, 11, 15, 25 yapıp 03 deneyinin makro F1'ini karşılaştır. Sonuç düz çıkarsa (yani 7 ile 15 aynı başarıyı veriyorsa) bu da değerli bir bulgu: "7 harmonik yeterli, 15'i güvenlik payıyla seçtik" diyebilirsin. Bunu `teori.md`'ye yeni bir D-10 maddesi olarak yazarsın ve jüri sorusu artık senin deneyinle cevaplanmış olur.
+
+**Güncelleme — deney yapıldı:** `exercises/ex09_harmonik_sayisi.py` bu soruyu gerçek PLAID + WHITED verisiyle (N = 3…15) test ediyor. Sonuç beklenenden ilginç çıktı: üç hedef sınıf için harmonik sayısını artırmak başarıyı **artırmıyor**, cihaz bazlı değerlendirmede düşürüyor (WHITED'da makro F1 ~0.74'ten ~0.46'ya). Laptopu 3. harmonik tek başına ayırıyor; kettle ile saç kurutmanın yüksek harmonikleri ise gürültü düzeyinde ve model bu gürültüyü ezberliyor. Ayrıntı ve yorum: `exercises/CEVAPLAR.md`, ex09. Farklı tohumlarla tekrarlayıp eğilimi doğruladıktan sonra bunu D-10 olarak yazmaya değer.
+
+Bu örnekte yaptığın şey tam olarak tersine mühendislik: hazır bir sayı buldun, nereden geldiğini sorguladın, gerekçesini kendin kurdun ve eksik kalan kısmı deneyle tamamladın.
+
+---
+
+## 6. Öğrenme günlüğü
+
+`teori.md`'deki deney günlüğü (D-01 … D-09) projenin günlüğü. Bir de **senin** günlüğün olsun: `ogrenme_gunlugu.md`. Her boz-gör denemesinden sonra şu şablonu doldur:
+
+```
+### 2026-12-05 · EDGE_CYCLES = 0
+Tahminim: Son periyotlarda harmonikler biraz bozulur, çünkü filtre kenarda oturmuyor.
+Ne oldu: Laptopta 5. harmonik oranı son periyotta %X kaydı, ortalamada %Y.
+Neden: filtfilt kaydın sonunu yansıtarak uzatıyor; ilk ve son birkaç periyotta …
+Hâlâ anlamadığım: padlen neden 10 periyot?
+```
+
+Son satır en önemlisi. "Hâlâ anlamadığım" satırları bir sonraki çalışma oturumunun konusu olur. Biriktikçe bunları Claude'a toplu olarak sorabilirsin.
+
+---
+
+## 7. Literatürü kendin doğrulamak
+
+Literatürü sıfırdan taramana gerek yok. Ama raporuna yazacağın kaynakları **kendin açmış olman** gerekiyor. Bunun için **üç geçiş** yöntemini kullan:
+
+1. **Geçiş 1 (5 dk):** Özet, şekiller ve sonuç. "Bu makale ne iddia ediyor?"
+2. **Geçiş 2 (20 dk):** Yöntem bölümü. "Bizim kodda kullandığımız fikir burada gerçekten var mı?"
+3. **Geçiş 3 (sadece gerekirse):** Formüller ve ayrıntılar.
+
+Çoğu kaynak için geçiş 1 ve 2 yeterli. Başlangıç listesi:
+
+| Kaynak | Neden önemli | Bizde nerede |
+|---|---|---|
+| Hart (1992), Proc. IEEE | Alanı başlatan makale; cihazları güç düzleminde ayırma fikri | `features.py` → P, Q |
+| Gao vd. (2014), BuildSys | PLAID'i tanıtıyor | `loader.load_plaid` |
+| Hassan vd. (2014) ya da De Baets vd. (2018) | Sıfır geçişine hizalama, V-I yörüngesi | `preprocess.py` |
+| Kahl vd. (2016) | WHITED | `loader.iter_whited` |
+| Picon vd. (2016), arXiv | COOLL ve açılış fazı | `loader.iter_cooll`, 04 deneyi |
+| IEC 61000-4-7 (bir uygulama notu üzerinden) | 10 periyot / 200 ms pencere | `config.N_STEADY_CYCLES` |
+
+Her kaynak için bir **kaynak kartı** tut: tek cümlelik iddia + bizde nerede kullanıldığı + doğruladın mı (evet / hayır). Rapor yazarken bu kartlar kaynakça bölümünün iskeleti olur.
+
+---
+
+## 8. Claude ile nasıl çalışmalı?
+
+Claude güçlü bir araç ama yanlış kullanılırsa "anladım" hissini artırır, gerçek anlamayı azaltır. Şu sıralamayı izle:
+
+1. **Önce kendin açıkla, sonra sor.** "Sıfır geçişi neden gerilimden alınıyor?" diye sormak yerine şöyle yaz: "Bence gerilimden alınıyor çünkü X. Doğru mu, eksik ne?" Böylece Claude senin modelindeki boşluğu gösterir, sen de pasif okuyucu olmazsın.
+2. **Tahmini Claude'dan önce yap.** Boz-gör denemesinin sonucunu Claude'a sormadan önce kendi tahminini yaz.
+3. **Sınav iste.** "Bana preprocess.py'den jüri tarzında 5 soru sor, cevaplarımı değerlendir" de. Sorular zorlayıcı olsun, ezber değil "ya şöyle olsaydı?" türünden.
+4. **"Basitçe anlat" yerine "benzetme ve sayıyla anlat" de.** Somut bir sayı (örn. "750 Hz'te %95 geçiyor") soyut bir cümleden çok daha kalıcı.
+5. **Kod yazdırırken satır satır açıklama iste,** sonra o kodu kapatıp kendin yeniden yazmayı dene.
+6. **Her kaynak atfını doğrula.** Claude'un verdiği bir atfı raporuna koymadan önce kendin aç. Kaynak bulunamıyorsa ya da söylenen şeyi içermiyorsa rapordan çıkar.
+
+**Feynman testi:** Bir konuyu bitirdiğinde, elektronik bilmeyen bir arkadaşına (ya da kendine sesli olarak) 2 dakikada anlat. Takıldığın yer, henüz anlamadığın yerdir.
+
+---
+
+## 9. Projeyle birlikte ilerleyen çalışma ritmi
+
+Öğrenmeyi projeden ayrı bir iş olarak düşünme. Projenin her yeni aşaması yeni bir öğrenme fırsatı.
+
+| Projenin aşaması | Öğrenme işi |
+|---|---|
+| **Şimdi** (kod ve teori hazır, prototip bekleniyor) | Bölüm 3'teki alıştırmalar, ex01'den başlayarak. Haftada 2–3 oturum, her biri 1–1.5 saat. Her oturumda 2–3 boz-gör denemesi. |
+| **Malzemeler gelince** (devre kurulumu) | RC filtrenin kesim frekansını osiloskop ya da sinyal jeneratörüyle ölç. teori.md 2.2'deki hesapla karşılaştır. Fark varsa neden? |
+| **İlk gerçek ölçüm** | Kettle'ı ölç ve PLAID'deki ısıtıcı ile karşılaştır: PF, THD, crest aynı mı? Teori, kendi verinde tutuyor mu? |
+| **Laptop ölçümü 12.8 / 51.2 kHz** | 02 deneyinin gerçek veride tekrarı. Sonuç ne çıkarsa çıksın D-05'i güncelle. |
+| **Model eğitimi** | Kendi kayıtlarınla cihaz bazlı bölme yap. 04'teki %59'un neden düşük olduğunu kendi verinle tartış. |
+| **Rapor ve sunum** | Her bölümü teori.md'den kopyalamak yerine kendi günlüğünden ve kendi cümlelerinden yaz. |
+
+Her gerçek ölçüm bir sınavdır: teori "şu çıkmalı" diyor, ölçüm ne diyor? Uyuşmazlık çıkarsa paniğe kapılma. Bu durumlar hem en çok öğrendiğin hem de raporda en değerli görünen kısımlar.
+
+---
+
+## 10. Jüriye hazır mısın? Kontrol listesi
+
+Bu soruların her birine kağıda bakmadan, kendi cümlelerinle 1–2 dakikada cevap verebiliyorsan hazırsın. Parantez içi, cevabın nerede olduğu.
+
+- [ ] Neden 12.8 kHz? Neden periyot başına 256 örnek? (teori.md 1.2)
+- [ ] Örtüşme nedir, sizin tasarımda ne kadar sorun? Nasıl ölçtünüz? (2.1, D-05)
+- [ ] RC filtrenin kesimi neden 2.3 kHz? 6.4 kHz olsa ne olurdu? (2.5)
+- [ ] İki kanalda aynı filtre neden şart? (2.3)
+- [ ] Spektral sızıntı nedir, nasıl önlediniz? (3.4, D-01)
+- [ ] Sıfır geçişini neden gerilimden aldınız? (5.1) — **ve bunu denediniz mi?** (Bölüm 3.2 alıştırması)
+- [ ] Neden 10 periyot ortalaması? (7.2)
+- [ ] Neden 15 harmonik? (Bu belgenin 5. bölümü + kendi N_HARMONICS deneyin)
+- [ ] Saç kurutmada neden 2. harmonik çıkıyor? (4.4)
+- [ ] PF ile cos φ₁ arasındaki fark ne? Laptopta neden farklı? (8.2)
+- [ ] Amerikan (60 Hz) veriyle eğitilen model Türkiye'de neden çalışsın? (10.2, D-07)
+- [ ] Rastgele bölme ile cihaz bazlı bölme arasındaki fark ne? Hangisi doğru, neden? (10.3, D-09)
+- [ ] Kettle ile saç kurutmayı nasıl ayırıyorsunuz? Bu ne kadar güvenilir? (D-07, D-08, D-09)
+- [ ] Sisteminizin en zayıf yanı ne? Daha fazla zamanınız olsa neyi değiştirirdiniz?
+
+Son soru hemen her jüride gelir. Bu soruya dürüst ve somut bir cevap vermek ("cihaz bazlı doğruluğumuz %59, sebebi şu, şunu denerdik") projeyi gerçekten anladığını en iyi gösteren şeydir.

@@ -1,0 +1,108 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="akilli-priz" name="Blok diyagramı">
+    <mxGraphModel dx="1600" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1820" pageHeight="660" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c2" value="&lt;b&gt;Akıllı Priz Prototipi – Blok Diyagramı&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontSize=16;fontFamily=DejaVu Sans;arcSize=8;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="560" y="0" width="520" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="c3" value="&lt;b&gt;KUTU&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#444441;fontSize=13;fontFamily=DejaVu Sans;arcSize=8;verticalAlign=top;fontStyle=1;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="170" y="40" width="1180" height="490" as="geometry" />
+        </mxCell>
+        <mxCell id="c4" value="&lt;b&gt;ŞEBEKE BÖLGESİ (230 V)&lt;/b&gt; – sigorta kutusu" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FCEBEB;strokeColor=#A32D2D;fontSize=11;fontFamily=DejaVu Sans;arcSize=8;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="190" y="70" width="560" height="450" as="geometry" />
+        </mxCell>
+        <mxCell id="c5" value="&lt;b&gt;DÜŞÜK GERİLİM BÖLGESİ&lt;/b&gt; – proje kutusu" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6F1FB;strokeColor=#185FA5;fontSize=11;fontFamily=DejaVu Sans;arcSize=8;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="780" y="70" width="550" height="450" as="geometry" />
+        </mxCell>
+        <mxCell id="c6" value="&lt;b&gt;Sinyal koşullandırma kartı&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5EE;strokeColor=#0F6E56;fontSize=11;fontFamily=DejaVu Sans;arcSize=8;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="800" y="95" width="240" height="285" as="geometry" />
+        </mxCell>
+        <mxCell id="c7" value="&lt;b&gt;Duvar prizi&lt;/b&gt;&lt;br&gt;230 V, 50 Hz&lt;br&gt;(L, N, PE)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F1EFE8;strokeColor=#444441;fontSize=11;fontFamily=DejaVu Sans;arcSize=8;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="20" y="420" width="120" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="c8" value="&lt;b&gt;RCBO&lt;/b&gt;&lt;br&gt;Schneider A9D32616&lt;br&gt;16 A, C eğrisi&lt;br&gt;30 mA, A tipi" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F7C1C1;strokeColor=#444441;fontSize=11;fontFamily=DejaVu Sans;arcSize=8;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="210" y="270" width="150" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="c9" value="&lt;b&gt;SCT-013-020&lt;/b&gt;&lt;br&gt;akım trafosu&lt;br&gt;(yalnızca faz geçer)&lt;br&gt;50 mV/A" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAC775;strokeColor=#444441;fontSize=11;fontFamily=DejaVu Sans;arcSize=8;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="400" y="270" width="150" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="c10" value="&lt;b&gt;Sigorta&lt;/b&gt;&lt;br&gt;250 mA, 5×20" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F7C1C1;strokeColor=#444441;fontSize=11;fontFamily=DejaVu Sans;arcSize=8;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="405" y="137" width="120" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c11" value="&lt;b&gt;ZMPT101B&lt;/b&gt;&lt;br&gt;gerilim trafosu modülü&lt;br&gt;5 V besleme: NUCLEO'dan" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAC775;strokeColor=#444441;fontSize=11;fontFamily=DejaVu Sans;arcSize=8;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="555" y="127" width="165" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="c12" value="&lt;b&gt;Çıkış prizi&lt;/b&gt;&lt;br&gt;ray tipi, Schuko" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F7C1C1;strokeColor=#444441;fontSize=11;fontFamily=DejaVu Sans;arcSize=8;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="405" y="410" width="140" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="c13" value="&lt;b&gt;Akım kanalı&lt;/b&gt;&lt;br&gt;3.5 mm jak → Vbias 1.65 V&lt;br&gt;(NUCLEO 3.3 V'undan)&lt;br&gt;RC: 910 Ω + 68 nF&lt;br&gt;1N5819 koruma" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#9FE1CB;strokeColor=#444441;fontSize=11;fontFamily=DejaVu Sans;arcSize=8;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="815" y="260" width="210" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="c14" value="&lt;b&gt;Gerilim kanalı&lt;/b&gt;&lt;br&gt;10k/20k bölücü → 1.67 V&lt;br&gt;RC: 6.67 kΩ + 10 nF&lt;br&gt;diyot gerekmez" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#9FE1CB;strokeColor=#444441;fontSize=11;fontFamily=DejaVu Sans;arcSize=8;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="815" y="120" width="210" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="c15" value="&lt;b&gt;NUCLEO-G474RE&lt;/b&gt;&lt;br&gt;Timer → 12.8 kHz tetik&lt;br&gt;ADC1 + ADC2 eşzamanlı&lt;br&gt;OPAMP ×8 (küçük akımlar)&lt;br&gt;DMA çift tampon&lt;br&gt;USART → CP2102&lt;br&gt;besleme: E5V (JP5 5-6)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#B5D4F4;strokeColor=#444441;fontSize=11;fontFamily=DejaVu Sans;arcSize=8;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1095" y="175" width="210" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="c16" value="&lt;b&gt;CP2102 + USB izolatörü&lt;/b&gt;&lt;br&gt;USB-UART + ADuM3160" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#CECBF6;strokeColor=#444441;fontSize=11;fontFamily=DejaVu Sans;arcSize=8;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1390" y="202" width="130" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="c17" value="&lt;b&gt;PC (Python)&lt;/b&gt;&lt;br&gt;receiver → ön işleme →&lt;br&gt;öznitelik → sınıflandırıcı →&lt;br&gt;ekran: &quot;Takılan cihaz: kettle&quot;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EEEDFE;strokeColor=#444441;fontSize=11;fontFamily=DejaVu Sans;arcSize=8;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1560" y="187" width="230" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="c18" value="&lt;b&gt;Ölçülen cihaz&lt;/b&gt;&lt;br&gt;kettle / saç kurutma /&lt;br&gt;laptop şarjı / ampul" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F1EFE8;strokeColor=#444441;fontSize=11;fontFamily=DejaVu Sans;arcSize=8;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="425" y="560" width="170" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="c19" value="L, N" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#A32D2D;fontColor=#A32D2D;fontSize=10;fontFamily=DejaVu Sans;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;exitX=0.5;exitY=0;entryX=0;entryY=0.5;" edge="1" parent="1" source="c7" target="c8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c20" value="L" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#A32D2D;fontColor=#A32D2D;fontSize=10;fontFamily=DejaVu Sans;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="c8" target="c9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c21" value="L" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#A32D2D;fontColor=#A32D2D;fontSize=10;fontFamily=DejaVu Sans;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="c9" target="c12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c22" value="N" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#A32D2D;fontColor=#A32D2D;fontSize=10;fontFamily=DejaVu Sans;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;exitX=0.5;exitY=1;entryX=0;entryY=0.5;" edge="1" parent="1" source="c8" target="c12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c23" value="L, N" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#A32D2D;fontColor=#A32D2D;fontSize=10;fontFamily=DejaVu Sans;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;exitX=0.5;exitY=0;entryX=0;entryY=0.5;" edge="1" parent="1" source="c8" target="c10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c24" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#A32D2D;fontColor=#A32D2D;fontSize=10;fontFamily=DejaVu Sans;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="c10" target="c11">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c25" value="PE (RCBO'ya girmez)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#3B6D11;fontColor=#3B6D11;fontSize=10;fontFamily=DejaVu Sans;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;dashed=1;exitX=1;exitY=0.75;entryX=0.25;entryY=1;" edge="1" parent="1" source="c7" target="c12">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="170" y="500" />
+              <mxPoint x="440" y="500" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c26" value="230 V" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#A32D2D;fontColor=#A32D2D;fontSize=10;fontFamily=DejaVu Sans;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;exitX=0.75;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="c12" target="c18">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c27" value="0–1 V AC&lt;br&gt;(manyetik yalıtım)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#0F6E56;fontColor=#0F6E56;fontSize=10;fontFamily=DejaVu Sans;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;strokeWidth=2.5;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="c9" target="c13">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c28" value="2.5 V ± tepe&lt;br&gt;(manyetik yalıtım)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#0F6E56;fontColor=#0F6E56;fontSize=10;fontFamily=DejaVu Sans;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;strokeWidth=2.5;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="c11" target="c14">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c29" value="ADC ×1 / OPAMP ×8" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#0F6E56;fontColor=#0F6E56;fontSize=10;fontFamily=DejaVu Sans;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;exitX=1;exitY=0.5;entryX=0;entryY=0.75;" edge="1" parent="1" source="c13" target="c15">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c30" value="ADC" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#0F6E56;fontColor=#0F6E56;fontSize=10;fontFamily=DejaVu Sans;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;exitX=1;exitY=0.5;entryX=0;entryY=0.3;" edge="1" parent="1" source="c14" target="c15">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c31" value="UART 1 Mbaud&lt;br&gt;2 kanal ≈ 51 kB/s" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#534AB7;fontColor=#534AB7;fontSize=10;fontFamily=DejaVu Sans;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="c15" target="c16">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c32" value="USB" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#534AB7;fontColor=#534AB7;fontSize=10;fontFamily=DejaVu Sans;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="c16" target="c17">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
