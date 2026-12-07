@@ -430,6 +430,28 @@ Kart gelmeden, simülatörle (her biri ~10 s):
 
 </details>
 
+### 3.15 BLOND — `scripts/12_blond.py` (teori.md D-15)
+
+Bu bölümdeki denemeler ölçülmüş sonuçlara dayanıyor; çalıştırmak 14 GB veri istediği için önce tahmin et, sonra Kontrol'e bak.
+
+| # | Soru | Önce tahmin et |
+|---|---|---|
+| 1 | D-12'deki "kapalı" seviyesi (0.03 A) BLOND'da olduğu gibi kullanılsaydı kaç açılış bulunurdu? BLOND'un taban gürültüsü ~0.04–0.05 A. | Çok mu, az mı? Neden? |
+| 2 | Cihaz başına açılış sınırı (10) olmasaydı laptop sonuçlarına hangi laptop hükmederdi? | Tahmin: kaç açılışın kaçı tek bir cihazdan? |
+| 3 | Monitör ve masaüstü PC, "tanımadım" kapısından geçerse ne diye adlandırılır? | Hangi sınıf, neden? |
+| 4 | 0.10 A çeken bir laptop adaptörü ile 0.4 A çeken bir laptop: hangisi daha çok "tanımadım" alır? | Neden? |
+
+<details><summary><b>Kontrol</b> (7 Aralık'ta ölçüldü)</summary>
+
+1. **İlk 320 dosyada yalnızca 1 açılış** (eşik soketin tabanına göre yapılınca 441 dosyada 221). Taban 0.03 A'in üstünde olduğu için kapalı soket hiç "kapalı" sayılmıyordu; açılışlar "değişim" (5 kattan az artış) diye sınıflanıyordu. Kendi kartımızda da sıfır yük kaydından sonra bu eşik ölçülen gürültüye göre ayarlanmalı.
+2. **Lenovo T420: 195 laptop açılışının 178'i (%91).** Bu laptop şarj durumu değiştikçe akımı 5 kattan fazla zıplatıyor ve her seferinde "açıldı" görünüyor. Sınır olmasaydı sonuç tek bir laptopun sonucu olurdu.
+3. **"laptop".** Monitör, PC ve laptop adaptörünün üçü de kondansatör girişli anahtarlamalı güç kaynağı; şebekeden akımı aynı dar darbelerle çekiyorlar. D-11'deki bulgu: öznitelikler cihazın kimliğini değil, yükün fiziğini tanıyor. Ekranda dürüst ifade "laptop (adaptörlü cihaz)".
+4. **0.10 A'lik olan.** Kararlı durumda 0.10–0.12 A'lik iki laptop "tanımadım"a kaydı (generic adaptör %67, X230 %33); 0.17 A ve üstündekilerin hepsi "laptop". Akım küçüldükçe taban gürültüsünün payı büyüyor, harmonik oranları bozuluyor, örnek eğitim verisinin dışına düşüyor (D-13).
+
+</details>
+
+**Jüri sorusu:** "Modeliniz yalnızca 60 Hz'lik Amerikan laptoplarıyla mı eğitildi? Türkiye'de çalışır mı?" → 11 farklı Alman laptopunda (230 V / 50 Hz, hiç görülmemiş) RF'nin hepsini laptop olarak tanıdığını gösterdik (D-15). Laptopun akımı çekme biçimi şebekeden bağımsız bir fizik.
+
 ---
 
 ## 4. Sıfırdan yazma alıştırmaları

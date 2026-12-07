@@ -54,11 +54,13 @@
 | 6 Ara | İlk şebeke testi kontrol listesi (izolasyon trafosu olmadan) | Adım adım güvenlik prosedürü | `sistem.md` 8.1 | — | R3 |
 | 6 Ara | Paket formatı (sürüm 1) ve `receiver.py` | Kayıp ve bozuk paketler doğru yakalanıyor; C tarafı Python ile bayt bayt aynı | `src/protocol.py`, `firmware/protocol.h` | T-02 | R7 |
 | 6 Ara | Plan değişikliği: sunum 28 Aralık; wattmetre alınmayacak | "%3 doğruluk" iddiası kaldırıldı | `todo.md` | — | R8 |
-| 7 Ara | Ek veri seti araştırması; BLOND-50 seçildi, indirme scripti ve okuyucu | 50 Hz'de 14 farklı laptop; fariddinar ve k-nut listesi uygun değil (dalga şekli yok) | `scripts/blond_indir.py`, `src/loader.py` | (D-15 bekliyor) | R2, R6 |
+| 7 Ara | Ek veri seti araştırması; BLOND-50 seçildi, indirme scripti ve okuyucu | 50 Hz'de 14 farklı laptop; fariddinar ve k-nut listesi uygun değil (dalga şekli yok) | `scripts/blond_indir.py`, `src/loader.py` | D-15 | R2, R6 |
 | 7 Ara | Kartın yerine geçen simülatör | %1 kayıp/bozulmayla 6/6 olay doğru; öznitelikler tablodakiyle aynı. Kural: pencere açılıştan ≥ 10 periyot önce başlamalı | `src/simulator.py` | T-03 | R7 |
 | 7 Ara | Proje kayıt defteri başladı | Tarih, sonuç, kanıt ve rapor bölümü tek tabloda | `kayit-defteri.md` | — | — |
 | 7 Ara | Canlı hat: paket → olay → öznitelik → "tanımadım" kapılı sınıflandırıcı → ekran | Görülmemiş 12 cihazla 5 tekrar × 60 takma: 300/300 olay bulundu; doğru isim **0.82 ± 0.04**, hiyerarşik dahil **0.94 ± 0.07**, yanlış isim 0.02; gecikme 1.2 s | `src/live.py`, `results/12_canli_degerlendirme.csv` | T-04 | R7 |
 | 7 Ara | Veri toplama aracı | Her tekrarda TAK/ÇIKAR, açılış/kapanış ve veri kaybı kontrolü, düzenli dosyalar ve özet tablo; simülatörle sınandı | `src/collect.py`, `kayitlar/kayitlar.csv` | T-05 | R7 (yöntem: veri toplama protokolü) |
+| 7 Ara | Kendi kayıtlarımız git'te; GitHub'da private depo (yedek) | Kayıtlar yeniden üretilemez, artık uzakta da duruyor | `.gitignore`, GitHub | — | — |
+| 7 Ara | BLOND-50: hiç görülmemiş Alman laptopları ve ofis cihazları | 11 laptopun hepsi RF'de laptop (demo çıktısı %83–96); eğitime eklenince F1 0.900 → 0.905 (gürültü içinde), 50 Hz laptop cihazı 1 → 8. Monitör/PC "laptop" sanılıyor (aynı SMPS fiziği). **Olumsuz ilk deneme:** D-12'nin sabit "kapalı" eşiği BLOND gürültüsünde açılışları kaçırdı (1 → 221) | `scripts/12_blond.py`, `results/12_blond.png` | D-15 | R6 |
 
 ---
 
@@ -75,6 +77,7 @@
 | `results/06_temel_karisiklik.png` | 6 sınıflı karışıklık matrisi | R6 |
 | `results/08_esik_egrisi.png` | "Tanımadım" eşiği: yakalanan yabancı ↔ bilinen doğruluk | R6 |
 | `results/09_ornekler.png` | Olay tespiti örnekleri | R7 |
+| `results/12_blond.png` | 11 Alman laptopunun tanınması; ofis cihazlarında "tanımadım" | R6 |
 
 ## Olumsuz sonuçlar (raporda "denenen ama işe yaramayan" bölümü için)
 
@@ -83,3 +86,4 @@
 - D-10: saç kurutma kademe etiketi etkisiz; rezistif artık ikili ayrımı yalnızca 0.84'e çıkarabildi.
 - D-12: CUSUM basit eşikten iyi değil (olaylar çok büyük).
 - D-14: faz düzeltmesini akıma uygulamak öznitelikleri bozdu; doğrusu gerilime uygulamak.
+- D-15: D-12'nin sabit "kapalı" eşiği (0.03 A) gürültülü veride açılışları kaçırdı; eşik ölçülen tabana göre olmalı. Monitör ve PC'yi laptoptan ayıramıyoruz (aynı fizik).

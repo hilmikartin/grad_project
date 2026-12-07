@@ -95,8 +95,10 @@
 **BLOND-50 (7 Aralık): 50 Hz'de tek laptop sorununa çözüm**
 - [x] Veri seti seçildi: BLOND-50 (Almanya, 230 V / 50 Hz, ofis; soket başına 6.4 kHz dalga şekli). fariddinar/nilm-dataset ve k-nut listesi uygun değil (dalga şekli yok ya da yalnızca bütün evin toplamı).
 - [x] `scripts/blond_indir.py` (yalnızca gereken ünite ve saatler) ve `loader.iter_blond` (sürekli kayıttan açılışları D-12 olay tespitiyle keser). Taban gürültüsü ~0.04 A.
-- [ ] `plan1` (14 Mart 2017, 13 ünite, 07:15–13:00, ~9 GB) ve `plan2` (medal-13 bütün gün, kettle) indir.
-- [ ] D-15: BLOND laptoplarını tabloya ekle; laptop sınıfı cihaz bazlı F1'i ve 50 Hz'e aktarım nasıl değişiyor? Monitör, PC, USB şarj → "tanımadım" havuzu.
+- [x] `plan1`, `plan2`, `plan3` indirildi (441 dosya, 14 GB).
+- [x] D-15: 11 hiç görülmemiş Alman laptopunun hepsi RF tarafından laptop olarak tanındı; eğitime eklenince F1 0.900 → 0.905 (gürültü içinde), 50 Hz'deki laptop cihazı 1 → 8. Monitör ve PC çoğunlukla "laptop" sanılıyor (aynı SMPS fiziği). O gün kettle ve vantilatör kullanılmamış.
+- [ ] Demo ekranında laptop sınıfını "laptop (adaptörlü cihaz)" olarak yaz (D-15).
+- [ ] Kendi kartımızda: sıfır yük kaydından sonra olay dedektörünün "kapalı" seviyesini ölçülen gürültüye göre ayarla (D-15 dersi: 0.03 A sabit eşik BLOND'da açılışları kaçırdı).
 
 **D-13'ten çıkan görevler:**
 - [ ] Kart gelince ilk ölçüm: sıfır yükte 10 s kayıt, ×1 ve ×8'de gürültü (LSB rms). D-13 tablosunun hangi sütununda olduğumuzu bu söyler.
@@ -299,3 +301,4 @@ Hafta 3'teki simülatörlü canlı demo ve veri setleri üzerindeki sonuçlar su
 | 7 Ara 2026 | BLOND-50 seçildi ve okuyucusu yazıldı (indirme evden). `simulator.py` tamam (T-03): senaryo → kartın paketleri; %1 kayıp ve bozulmayla olaylar doğru bulunuyor, öznitelikler tablodakiyle aynı. Canlı hat için kural: pencere açılıştan ≥ 10 periyot önce başlamalı. Sıradaki: canlı hat. |
 | 7 Ara 2026 | Canlı hat tamam (T-04): simülatör → olay → öznitelik → "tanımadım" kapılı sınıflandırıcı → ekran. Görülmemiş cihazlarda doğru isim 0.82, hiyerarşik dahil 0.94, gecikme 1.2 s. Proje kayıt defteri (`kayit-defteri.md`) başladı. Sıradaki: kalibrasyon aracı ve kayıt aracı (kart haftası için), demo ekranı. |
 | 7 Ara 2026 | Veri toplama aracı (`collect.py`, T-05) hazır: TAK/ÇIKAR, otomatik kontrol, `kayitlar.csv`. Kayıt planı Hafta 4'e yazıldı. |
+| 7 Ara 2026 | D-15 (BLOND): 50 Hz'de 11 hiç görülmemiş laptopun hepsi tanındı, "tek laptop" endişesi kapandı. Monitör/PC "laptop" sanılıyor (aynı fizik). GitHub'a yedek (private repo) bağlandı. |

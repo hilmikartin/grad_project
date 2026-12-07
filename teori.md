@@ -1454,6 +1454,46 @@ Denediğimiz her şey, olumsuz sonuç verse bile buraya yazılıyor. Amaç, rapo
 
 ---
 
+### D-15 · BLOND-50: 50 Hz'de hiç görülmemiş Alman laptopları
+
+- **Soru:** 6 sınıflı tablomuzda 50 Hz'de yalnızca 1 laptop vardı. Model, 60 Hz'de (PLAID) öğrendiği laptopu 230 V / 50 Hz'deki başka laptoplarda da tanıyor mu? Proje dışı ofis cihazları (monitör, PC, projeksiyon…) "tanımadım" kapısında ne oluyor?
+- **Tarih:** 7 Aralık 2026
+
+> **Sezgi: Başka bir şehrin trafiği.** Ankara'da araba kullanmayı öğrenmiş biri İstanbul'da da kullanabilir mi? Kurallar aynı ama yollar, sürücüler, işaretler farklı. Bunu öğrenmenin tek yolu İstanbul'da birkaç tur atmaktır. BLOND bizim "İstanbul turumuz": başka bir ülkede, başka bir şebekede, başka insanların gündelik kullandığı laptoplar. Laptopun şebekeden akımı nasıl çektiği (kondansatörlü doğrultucu, dar akım darbeleri) her yerde aynı fizik olduğu için tanınması beklenir. Ama bunu varsaymak yerine ölçtük.
+
+- **Veri:** BLOND-50 (Kriechbaumer ve Jacobsen, 2018): Münih'te bir ofis, soket başına 6.4 kHz dalga şekli. İndirilen parça: 14 Mart 2017'de 13 ünitenin 07:15–13:00 arası, medal-13'ün bütün günü, 8 Kasım 2016'da 3 ünite (441 dosya, 14 GB; `scripts/blond_indir.py`).
+- **Yöntem (`scripts/12_blond.py`):**
+  1. **Açılış kesitleri:** Kesintisiz kayıtlarda D-12 dedektörü her soketi tarar; her açılıştan 6 s'lik bir kesit alınır.
+  2. **Kararlı kesitler:** Açılışı hiç görülmeyen cihazlar için (sabah zaten açık olanlar) saatte bir, 6 s'lik kararlı bir kesit alınır.
+  3. Kesitler eğitimdeki ön işleme ve özniteliklerden geçer. Kararlı kesitlerde açılış öznitelikleri olmadığı için onlar `olceksiz+mutlak` setiyle değerlendirilir.
+- **Yol üstünde düzeltilen iki şey (olumsuz ilk deneme):**
+  - **"Kapalı" seviyesi:** D-12'de kapalı soket 0.03 A'in altı sayılıyordu. BLOND'un gürültü tabanı 0.04–0.05 A olduğu için kapalı soket hep "açık" görünüyordu: ilk taramada 320 dosyada yalnızca **1 açılış** bulundu. Eşik soketin kendi tabanına göre yapıldı (2.5 × taban): **221 açılış**. Ders: bizim kartta da sıfır yük kaydından sonra bu eşik ölçülen gürültüye göre ayarlanmalı.
+  - **Tek cihazın baskınlığı:** Lenovo T420, şarj durumu değiştikçe 178 kez "açıldı" (195 laptop açılışının %91'i). Sonuç tek bir laptopun sonucu olmasın diye cihaz başına en fazla 10 açılış alındı.
+- **Sonuç:**
+
+| Soru | Sonuç |
+| --- | --- |
+| A. Hiç görülmemiş laptoplar, açılıştan (7 cihaz, 27 açılış) | RF %100 laptop; demo çıktısı %96 laptop, %4 "tanımadım" |
+| A2. Hiç görülmemiş laptoplar, kararlı durumdan (8 cihaz, 29 kesit) | RF %100 laptop; demo çıktısı %83 laptop, %17 "tanımadım" (en düşük akımlı iki laptop: 0.10–0.12 A) |
+| B. BLOND eğitime eklenince (cihaz bazlı, 10 seed) | Makro F1 0.900 ± 0.018 → **0.905 ± 0.010**; 50 Hz doğruluğu 0.884 → 0.890; 50 Hz'deki laptop cihazı **1 → 8** |
+| C. Proje dışı ofis cihazları | Monitör ve PC çoğunlukla "laptop" sanılıyor ("tanımadım": monitör %0–28, PC %11–22); projeksiyon %83 "tanımadım" |
+
+  Toplam 11 farklı Alman laptopu en az bir yoldan değerlendirildi; hepsi RF tarafından laptop olarak tanındı.
+
+  ![BLOND sonuçları](results/12_blond.png)
+- **Yorum:**
+  1. **Laptop 50 Hz'e sorunsuz aktarılıyor.** "50 Hz'de tek laptop" endişesi kapandı. B'deki F1 artışı gürültü içinde; asıl kazanç sayı değil, kanıt: artık 8 farklı 50 Hz laptopu var.
+  2. **Monitör ve PC'nin "laptop" sanılması bir hata değil, D-11'in bulgusunun tekrarı.** Üçü de aynı tür güç kaynağı (kondansatör girişli SMPS); akımı aynı biçimde çekiyorlar. Öznitelikler yük fiziğini tanımlıyor, cihaz kimliğini değil. Dürüst ekran metni: "laptop (adaptörlü cihaz)".
+  3. **Düşük akımda belirsizlik artıyor:** 0.10–0.12 A'lik laptoplar "tanımadım"a kayıyor. Bu, D-13'ün ölçüm tabanına yakın bölge.
+- **Kısıtlar:**
+  - O gün kettle hiç kullanılmamış (medal-13, soket 1: bütün gün < 0.2 A), vantilatör de hiç açılmamış. Bu yüzden rezistif ve vantilatör sınıfına BLOND'dan katkı yok.
+  - Bilgisayardaki sanal makine bazı dosyaları paralel okurken hata verdi (her çalıştırmada farklı 5–7 soket/dosya, < %0.3). Dosyalar bozuk değil; atlanan kısım sonucu etkilemiyor.
+  - Tek gün, tek ofis.
+- **Karar:** BLOND laptopları ileride tabloya eklenebilir (B: zarar yok, 50 Hz kanıtı var), ama T-01 temel çizgisi şimdilik değişmiyor. Demo ekranında laptop sınıfı "laptop (adaptörlü cihaz)" olarak yazılacak.
+- **Dosyalar:** `scripts/12_blond.py`, `src/loader.py` → `iter_blond` (soket tabanına göre kapalı seviyesi); `results/12_blond.png`, `12_blond_egitim.csv`, `12_blond_aktarim.csv`, `12_blond_laptop_kararli.csv`, `12_blond_tanimadim*.csv`, `12_log.txt`
+
+---
+
 ## Kaynakça
 
 1. Hart, G. W. (1992). Nonintrusive appliance load monitoring. *Proceedings of the IEEE*, 80(12), 1870–1891.
@@ -1483,3 +1523,4 @@ Denediğimiz her şey, olumsuz sonuç verse bile buraya yazılıyor. Amaç, rapo
 25. Kester, W. (ed.) (2005). *The Data Conversion Handbook*. Analog Devices / Newnes. (kuantalama gürültüsü, SINAD ↔ ENOB; D-13)
 26. IEC 61869-2: Ölçü transformatörleri – Akım transformatörleri için ek gereksinimler (oran ve faz hatası sınıfları). (akım trafosunun faz öncülüğü; D-14)
 27. Koopman, P., & Chakravarty, T. (2004). Cyclic redundancy code (CRC) polynomial selection for embedded networks. *DSN 2004*. (CRC'nin hata yakalama gücü; T-02)
+28. Kriechbaumer, T., & Jacobsen, H.-A. (2018). BLOND, a building-level office environment dataset of typical electrical appliances. *Scientific Data*, 5, 180048. (D-15)

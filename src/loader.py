@@ -536,7 +536,7 @@ def blond_socket_appliance(apps: pd.DataFrame, medal: str, socket: int, t: pd.Ti
 
 
 def iter_blond(root: str | Path, labels: list[str] | None = None, pre_cycles: int = 3,
-               post_s: float = 6.0, h: float = 0.8, min_on_a: float = 0.08):
+               post_s: float = 6.0, h: float = 0.8, min_on_a: float = 0.08, paths=None, apps=None):
     """
     BLOND-50 dosyalarındaki açılışları `Record` olarak üretir.
       labels    : BLOND sınıfları (örn. ["Laptop", "Kettle"]); None = hepsi
@@ -547,9 +547,9 @@ def iter_blond(root: str | Path, labels: list[str] | None = None, pre_cycles: in
     from . import events as ev
 
     root = Path(root)
-    apps = blond_appliances(root / "appliance_log.xlsx")
+    apps = blond_appliances(root / "appliance_log.xlsx") if apps is None else apps
     n = BLOND_FS // 50
-    for path in sorted(root.glob("*/medal-*/*.hdf5")):
+    for path in (paths if paths is not None else sorted(root.glob("*/medal-*/*.hdf5"))):
         medal = path.parent.name.lower()
         try:
             f = h5py.File(path, "r")
@@ -563,11 +563,20 @@ def iter_blond(root: str | Path, labels: list[str] | None = None, pre_cycles: in
                 if app is None or (labels and app.cls not in labels):
                     continue
                 ds = f[f"current{k}"]
-                i = ds[:].astype(np.float64) * float(ds.attrs["calibration_factor"])
+                try:
+                    i = ds[:].astype(np.float64) * float(ds.attrs["calibration_factor"])
+                except OSError as e:                      # bozuk inmiş dosya (sağlama tutmadı)
+                    print(f"UYARI: {path.name} soket {k} okunamadı ({e}); dosyayı yeniden indir", flush=True)
+                    continue
                 i -= i.mean()
                 rms = ev.cycle_rms_blocks(i, BLOND_FS, 50.0)
                 noise = float(np.percentile(rms, 5))
-                for e in ev.ThresholdDetector(h=h).run(ev.to_log(rms)):
+                if rms.max() < noise + min_on_a:          # bu 15 dakikada hiç açılmamış: dedektöre gerek yok
+                    continue
+                # "Kapalı" seviyesi: D-12'de 0.03 A. BLOND'un gürültü tabanı ~0.04–0.05 A olduğu için, kapalı soket
+                # o eşiğin üstünde kalıyor ve açılışlar "değişim" sanılıyordu. Eşik soketin kendi tabanına göre.
+                off = float(np.log(max(0.03, 2.5 * noise) + ev.I0))
+                for e in ev.ThresholdDetector(h=h, off_level=off).run(ev.to_log(rms)):
                     if e.kind != "acma" or np.exp(e.after) - ev.I0 < min_on_a:
                         continue
                     a = (e.onset - pre_cycles) * n

@@ -94,6 +94,7 @@ Kod, kartının yaptığı işi bilgisayarda taklit ediyor:
  src/protocol.py          ──▶ (yalnızca numpy; C karşılığı firmware/protocol.h)
  src/receiver.py          ──▶ config, protocol, calibration, hardware (+ pyserial)
  src/simulator.py         ──▶ config, loader, preprocess, protocol, hardware (+ 05'in tablosu)
+ scripts/12_blond         ──▶ loader (BLOND), preprocess, features, train, openset
  src/collect.py           ──▶ config, events, protocol, receiver, calibration, hardware (+ simulator, --sim için)
  src/live.py              ──▶ config, events, features, preprocess, protocol, train, openset, receiver,
                               calibration, hardware (+ simulator, sim ve degerlendir için)
@@ -218,6 +219,7 @@ Hiçbir alıştırma `data/` klasörünü okumaz.
 | `08_tanimadim.py` | Model hiç görmediği cihazı fark eder mi? Kettle/saç kurutmada yanlış isim yerine "ısıtıcı, muhtemelen …" (D-11) | 05'in tablosu + 60 tiplik yabancılar havuzu | `08_esik_egrisi.png`, `08_tip_bazinda.png`, `08_hiyerarsik.png`, `08_demo_paketi.csv` |
 | `09_olay_tespiti.py` | Cihazın takıldığı/çıkarıldığı an ne kadar hızlı, kaç yanlış alarmla yakalanır? CUSUM basit eşikten iyi mi? (D-12) | Üç veri setinin ham kayıtları | `09_takas.png`, `09_ornekler.png`, `09_seviye.csv` |
 | `10_donanim_benzetimi.py` | Kartımızın 12 bitlik ölçümü sınıflandırmayı bozar mı? Ne kadar küçük akım ölçülebilir? (D-13) | 05'in periyotları + ham kayıtlar | `10_seviye.png`, `10_kart_ozet.csv`, `10_kanal.csv` |
+| `12_blond.py` | 14 Alman laptopu (50 Hz) model tarafından tanınıyor mu? Ofis cihazları "tanımadım"a ne yapıyor? (D-15) | BLOND-50 parçası | `12_blond.png`, `12_blond_egitim.csv`, `12_blond_tanimadim*.csv` |
 | `blond_indir.py` | BLOND-50'den yalnızca gereken ünite ve saatleri indirir (`deneme`, `liste`, `plan1–3`). | TUM sunucusu | `data/blond/` |
 | `11_kalibrasyon.py` | Kusurlu bir kart üç kayıtla (sıfır yük, lamba, kettle + wattmetre) ne kadar iyi kalibre edilir? Güç hatası ≤ %3? (D-14) | 05'in periyotları + sanal kusurlu kartlar | `11_hatalar.png`, `11_faz_ornek.png`, `11_ozet.csv` |
 
@@ -274,6 +276,7 @@ Rehber: `exercises/README.md`, cevaplar: `exercises/CEVAPLAR.md`.
 - `results/09_rms.npz`: 09 oluşturur (3253 kaydın periyot RMS'i). git'e girmez; `--yeniden` ile üretilir.
 - `results/08_bilinmeyen_havuz.csv`: 08 oluşturur (60 tip, 1964 kayıt). `preprocess`/`features` değişirse `--yeniden` ile baştan çıkar.
 - `data/6170897_<sınıflar>.npz`: `loader.load_plaid` oluşturur.
+- `results/12_blond_kesitler.npz` (git'e girmez) ve `12_blond_oznitelikler.csv`: 12 oluşturur; `kes` yeniden çalışınca öznitelikler kendiliğinden yenilenir.
 - `results/canli_modeller/model_*.joblib`: `live.train_model` oluşturur (dışarıda tutulan cihaz seti başına bir model).
 
 Bunlar varsa ilgili scriptler ham veriyi hiç okumuyor. Kodu değiştirip sonucun değişmediğini görüyorsan sebebi büyük ihtimalle bu.

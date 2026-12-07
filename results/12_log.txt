@@ -1,0 +1,58 @@
+BLOND açılışları (öznitelik çıkarılan):
+            acilis  cihaz  irms_medyan
+orig_label                            
+Laptop          27      7        0.225
+Monitor         17      6        0.218
+PC               9      1        0.394
+
+A. 05 ile eğitilmiş model → BLOND (hiç görmediği cihazlar)
+        acilis  cihaz  rf_dogru  cikti_dogru  hiyerarsik  tanimadim
+label                                                              
+laptop    27.0    7.0       1.0        0.963         0.0      0.037
+
+Laptoplar cihaz cihaz:
+                                         acilis  rf_dogru   cikti
+group                                                            
+BLOND/medal-1/MacBook Pro 13'' Mid-2014       1       1.0  laptop
+BLOND/medal-14/Lenovo L540                    1       1.0  laptop
+BLOND/medal-3/Lenovo T450                     3       1.0  laptop
+BLOND/medal-4/Lenovo T420                    10       1.0  laptop
+BLOND/medal-6/Lenovo X230 i7                  1       1.0  laptop
+BLOND/medal-8/MacBook Pro 15'' Mid-2014      10       1.0  laptop
+BLOND/medal-9/ASUS N750JV                     1       1.0  laptop
+
+B. Cihaz bazlı 5 kat × 10 seed (T-01 ile aynı ölçüm)
+            makro_f1_ort  makro_f1_std  dogruluk_50hz_ort  f1_laptop  f1_rezistif  f1_vantilator  laptop_cihaz  laptop_50hz_cihaz
+veri                                                                                                                             
+05 (T-01)          0.900         0.018              0.884      0.960        0.693          0.928            36                  1
+05 + BLOND         0.905         0.010              0.890      0.966        0.706          0.936            43                  8
+
+C. Proje dışı BLOND cihazları, 05 + BLOND ile eğitilmiş modelle
+            acilis  cihaz  tanimadim en_sik_yanlis
+orig_label                                        
+Monitor         17      6       0.00        laptop
+PC               9      1       0.22        laptop
+Toplam: 26 açılış, 'tanımadım' oranı 0.08
+
+A2/C2. Kararlı kesitler (her soket için saatte bir, açılış öznitelikleri yok: 'olceksiz+mutlak')
+Laptoplar (kararlı durum, 05 ile eğitilmiş):
+                                         kesit  irms  rf_laptop  cikti_laptop  tanimadim
+group                                                                                   
+BLOND/medal-12/generic                     6.0  0.10        1.0          0.33       0.67
+BLOND/medal-14/Lenovo L540                 2.0  0.18        1.0          1.00       0.00
+BLOND/medal-2/Dell E6540                   5.0  0.21        1.0          1.00       0.00
+BLOND/medal-3/Lenovo T450                  2.0  0.17        1.0          1.00       0.00
+BLOND/medal-5/MacBook Pro 15'' Mid-2014    5.0  0.37        1.0          1.00       0.00
+BLOND/medal-5/Sony Vaio VGN FW54M          5.0  0.27        1.0          1.00       0.00
+BLOND/medal-6/Lenovo X230 i7               3.0  0.12        1.0          0.67       0.33
+BLOND/medal-9/ASUS N750JV                  1.0  0.28        1.0          1.00       0.00
+Laptop cihazı: 8, RF 'laptop' oranı (kesit): 1.00, demo çıktısı 'laptop': 0.83, 'tanımadım': 0.17
+Proje dışı cihazlar (kararlı durum):
+             kesit  cihaz  irms  tanimadim en_sik_yanlis
+orig_label                                              
+Printer          6      1  0.15       0.00        laptop
+USB Charger      1      1  0.10       0.00        laptop
+PC               9      2  0.46       0.11        laptop
+Monitor         57     12  0.41       0.28        laptop
+Projector        6      1  0.10       0.83        laptop
+Toplam: 79 kesit, 'tanımadım' 0.28

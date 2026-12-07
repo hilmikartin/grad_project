@@ -720,6 +720,26 @@ Canlı akışta "cihaz şimdi takıldı / çıkarıldı / kademesi değişti" di
 - `iter_records(root)`: `kayitlar.csv`'deki sorunsuz kayıtları `Record` olarak verir (`dataset="KENDI"`, grup `KENDI/<cihaz>`). 05 tablosuna eklemek için.
 - `python -m src.collect ozet`: sınıf, cihaz ve kademe başına kayıt sayısı, medyan I ve P.
 
+## 13n. `scripts/12_blond.py` ve `loader.iter_blond` — BLOND-50 (D-15)
+
+- `loader.blond_appliances(xlsx)`: cihaz listesini (hangi ünitenin hangi soketinde hangi tarihler arasında hangi cihaz) tabloya çevirir.
+- `loader.iter_blond(kök, paths, apps)`: her 15 dakikalık dosyada her soketin akımını okur, ofseti çıkarır.
+  - Hiç açılmayan soketi atlar (en büyük RMS < taban + 0.08 A).
+  - "Kapalı" seviyesini soketin kendi tabanının 2.5 katı alır (D-15'teki düzeltme).
+  - Her "açma" olayı için açılıştan 3 periyot önce başlayan 6 s'lik bir `Record` verir.
+- `12_blond.py kes`: bütün dosyaları 3 işlemciyle tarar.
+  - Açılış kesitleri `iter_blond`'dan gelir.
+  - Kararlı kesitler `_steady` ile alınır: saatte bir, dosyanın ortasından 6 s, akım ≥ 0.1 A ve en büyük/en küçük RMS < 1.5.
+  - Hepsi `results/12_blond_kesitler.npz`'ye yazılır. Yalnızca numpy, pandas, openpyxl ve h5py gerekir.
+- `12_blond.py analiz`:
+  - `features()` → `12_blond_oznitelikler.csv` (önbellek).
+  - Cihaz başına en fazla 10 açılış.
+  - Deney A: 05 ile eğitilmiş `OpenSetClassifier` → BLOND laptopları.
+  - Deney B: 05 + BLOND ile `train.evaluate`.
+  - Deney C: proje dışı cihazlar.
+  - A2/C2: kararlı kesitler, `olceksiz+mutlak` ile.
+  - Grafik `12_blond.png`.
+
 ---
 
 ## 14. Çalıştırma sırası ve bağımlılıklar
@@ -743,6 +763,7 @@ python -m src.receiver test                                       # bağımsız;
 python -m src.simulator test                                      # 05'ten sonra; simülatör → alıcı → olay tespiti (T-03)
 python -m src.live sim                                            # 05'ten sonra; canlı demo, simülatörle (T-04)
 python -m src.live degerlendir --n 60                              # canlı hattın doğruluğu ve gecikmesi
+python scripts/12_blond.py kes && python scripts/12_blond.py analiz  # BLOND indirildikten sonra; D-15
 ```
 
 Komutlar `sinyal işleme` klasörünün içinden çalıştırılmalı. Scriptler `src`'yi bulmak için kendi konumlarından bir üst klasörü Python yoluna ekliyor.
