@@ -79,7 +79,13 @@ def evaluate(model, fset, split, n_seeds):
 
 with tab_e:
     c1, c2, c3, c4 = st.columns(4)
-    model = c1.selectbox("Model", ["RF", "XGB"])
+    try:
+        import xgboost  # noqa: F401
+        models = ["RF", "XGB"]
+    except ImportError:
+        models = ["RF"]
+    model = c1.selectbox("Model", models, help=None if len(models) == 2 else
+                         "XGBoost kurulu değil; kurmak için: pip install xgboost")
     fset = c2.selectbox("Öznitelik seti", list(T.FEATURE_SETS), index=list(T.FEATURE_SETS).index("hepsi"))
     split = c3.selectbox("Bölme", ["cihaz", "rastgele"],
                          help="cihaz: test cihazı eğitimde hiç yok (dürüst). rastgele: aynı cihazın kayıtları iki tarafta da olabilir.")
