@@ -100,6 +100,13 @@
 - [x] `plan1`, `plan2`, `plan3` indirildi (441 dosya, 14 GB).
 - [x] D-15: 11 hiç görülmemiş Alman laptopunun hepsi RF tarafından laptop olarak tanındı; eğitime eklenince F1 0.900 → 0.905 (gürültü içinde), 50 Hz'deki laptop cihazı 1 → 8. Monitör ve PC çoğunlukla "laptop" sanılıyor (aynı SMPS fiziği). O gün kettle ve vantilatör kullanılmamış.
 - [ ] Demo ekranında laptop sınıfını "laptop (adaptörlü cihaz)" olarak yaz (D-15).
+
+**Gerilim karışıklığı (D-16, 7 Aralık)**
+- [x] Yalnız 230 V kayıtlarda makro F1 0.843 (bütün veride 0.900). Raporda iki sayı birlikte verilecek.
+- [x] Şebekenin izi şekil özniteliklerinde de var (sınıf içinde 0.90); g = P/V² işe yaramadı. Ana model değişmedi.
+- [ ] Kayıt günleri için **farklı** kettle ve saç kurutmalar topla (her biri ayrı cihaz sayılır; hedef 4–5'er). Demoda kullanılacak ikisi kesin.
+- [ ] Kendi kayıtlarımız gelince `yalniz_p` setini (mutlaklardan yalnız p) yeniden sına: kettle F1 230 V'ta +0.035 ± 0.029 (9/10 seed) iyileşme adayıydı.
+- [ ] İsteğe bağlı: TDHA25 (220 V / 50 Hz, 1 kettle, 1 saç kurutma, 1 vantilatör) dış sınav olarak.
 - [ ] Kendi kartımızda: sıfır yük kaydından sonra olay dedektörünün "kapalı" seviyesini ölçülen gürültüye göre ayarla (D-15 dersi: 0.03 A sabit eşik BLOND'da açılışları kaçırdı).
 
 **D-13'ten çıkan görevler:**
@@ -244,7 +251,7 @@ Aşağıdaki haftalık liste (Bölüm 3) ayrıntı ve geçmiş için duruyor. Ç
 - [ ] Laptop adaptörünü 12.8 ve 51.2 kHz'de kaydet, D-05 karşılaştırmasını gerçek veriyle tekrarla. Fark anlamlıysa aşırı örneklemeye geç.
 - [ ] Kendi veri toplama: her cihaz ve her mod için en az 20 açma-kapama kaydı. Saç kurutma makinesinin her kademesini ayrı kaydet. Açılış anları periyodun farklı noktalarına yayılsın (D-09). Araç hazır: `python -m src.collect` (T-05). Plan:
   - Sıfır yük: `--cihaz bos --sinif bos --tekrar 3 --once 10 --acik 0 --sonra 0` (gürültü tabanı; kalibrasyonun 1. adımı da bu)
-  - Kettle: `--sinif rezistif --tekrar 20 --acik 10`, ayrıca 5 uzun kayıt `--acik 60` (D-16: zamanla değişim)
+  - Kettle: `--sinif rezistif --tekrar 20 --acik 10`, ayrıca 5 uzun kayıt `--acik 60` (D-17: zamanla değişim)
   - Saç kurutma: her kademe ayrı `--kademe dusuk / yuksek`, 20'şer, `--acik 10`; ayrıca 5 uzun `--acik 30`
   - Laptop: `--sinif laptop --tekrar 20` (şarj dolu ve boş durumda yarı yarıya, `--not` ile yaz)
   - Varsa: akkor ampul, vantilatör (her biri 10)

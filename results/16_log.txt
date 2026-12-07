@@ -1,0 +1,47 @@
+Tablo: 1279 kayıt, 96 cihaz. Gerilimi kaydedilmemiş kayıt: 1 (230 V sayıldı).
+dataset
+COOLL     225.0
+PLAID     120.0
+WHITED    227.0
+
+A. Sınıf × gerilim bandı (kayıt ve cihaz sayısı)
+             kayit         cihaz       
+bant        ~120 V ~230 V ~120 V ~230 V
+label                                  
+akkor_ampul    114    110     23      9
+laptop         182     10     35      1
+rezistif        35     89      7      9
+sac_kurutma    156    150     32     11
+supurge         38    180      8     11
+vantilator     115    100     23      8
+
+B. Sızıntı testi (sınıf içinde, dengeli doğruluk, şans = 0.50; sınıflar: akkor_ampul, rezistif, sac_kurutma, supurge, vantilator)
+                    oznitelik  bant_dogrulugu_ort  akkor_ampul  rezistif  sac_kurutma  supurge  vantilator
+                     olceksiz                0.90         1.00      0.91         0.96     0.87        0.79
+                       acilis                0.78         0.82      0.65         0.80     0.91        0.74
+         mutlak (irms, p, q1)                0.86         0.94      0.77         0.91     0.92        0.77
+gerilimden bağımsız (g, b, y)                0.90         0.95      0.88         0.86     0.98        0.82
+                        hepsi                0.92         1.00      0.87         0.95     0.88        0.88
+                      hepsi_g                0.95         1.00      0.97         0.97     0.91        0.91
+                  guc (p, q1)                0.82         0.93      0.73         0.82     0.92        0.68
+   hepsi: 39 s
+   olceksiz+acilis: 41 s
+   hepsi_g: 41 s
+   guc: 41 s
+   yalniz_p: 40 s
+
+C. Sınıflandırma (RF, cihaz bazlı, 10 seed; ort ± std)
+            set makro F1 (hepsi) makro F1 (230 V) kettle F1 (230 V) saç F1 (230 V)  230V k→s  230V s→k
+          hepsi    0.900 ± 0.018    0.843 ± 0.015     0.716 ± 0.048  0.827 ± 0.023      29.0      18.6
+olceksiz+acilis    0.896 ± 0.014    0.831 ± 0.034     0.770 ± 0.043  0.854 ± 0.029      21.3      17.9
+        hepsi_g    0.907 ± 0.011    0.845 ± 0.014     0.724 ± 0.031  0.822 ± 0.027      30.7      13.8
+            guc    0.900 ± 0.014    0.840 ± 0.019     0.711 ± 0.042  0.814 ± 0.024      28.6      20.5
+       yalniz_p    0.906 ± 0.015    0.849 ± 0.018     0.751 ± 0.037  0.833 ± 0.027      25.3      17.0
+   (k→s: 230 V'taki kettle kayıtlarından seed başına kaçı saç kurutma sanıldı; s→k tersi)
+
+   Eşleştirilmiş fark (set − hepsi, aynı seed ve aynı bölmeler; ort ± seed std):
+            set       makro_f1   makro_f1_230  f1_kettle_230     f1_sac_230 kettle_230_iyilesen_seed
+olceksiz+acilis -0.003 ± 0.019 -0.011 ± 0.034 +0.054 ± 0.051 +0.027 ± 0.033                     9/10
+        hepsi_g +0.008 ± 0.010 +0.002 ± 0.012 +0.009 ± 0.034 -0.005 ± 0.019                     8/10
+            guc +0.001 ± 0.007 -0.002 ± 0.013 -0.005 ± 0.023 -0.014 ± 0.013                     4/10
+       yalniz_p +0.006 ± 0.011 +0.006 ± 0.019 +0.035 ± 0.029 +0.006 ± 0.025                     9/10

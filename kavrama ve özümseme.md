@@ -490,6 +490,24 @@ Kart olmadan, kusurları bilinen sanal bir kartla (~20 s):
 
 **Jüri sorusu:** "Faturaya etkiyi nasıl hesaplıyorsunuz, ne kadar doğru?" → Her 20 ms'de aktif gücü (ortalama v·i) hesaplayıp süreyle çarparak enerjiyi topluyoruz. Simülasyonda ölçülen enerji gerçeğinden ±%0.01 sapıyor, yeter ki akım sensörün aralığını aşmasın. Aşarsa eksik ölçüyor; bu yüzden yüksek güçlü cihazlarda sensörden 1 tur geçiyoruz. Gerçek kartta doğruluğu kalibrasyon referansı belirleyecek (T-06). Aylık TL için kullanım süresi bir varsayım, kullanıcı değiştirebiliyor.
 
+### 3.18 Gerilim karışıklığı — `scripts/16_gerilim.py` (teori.md D-16)
+
+| # | Dene | Önce tahmin et | Neye bak |
+|---|---|---|---|
+| 1 | `results/16_karisiklik.csv`'yi aç | Hangi sınıf 230 V'ta neredeyse hiç yok? Bunun gerçek prizde ne riski var? | "cihaz" sütunları |
+| 2 | `results/16_sinif_bant.csv` | Saç kurutmanın F1'i 120 V kayıtlarda mı, 230 V kayıtlarda mı yüksek? Neden? | saç kurutma satırı |
+| 3 | `results/16_sizinti.csv`, `olceksiz` satırı | Yalnızca dalga şekli (akım, güç yok) şebekeyi ele verebilir mi? Akkor ampulde kaç çıkar? | `akkor_ampul` sütunu |
+
+<details><summary><b>Kontrol</b> (7 Aralık'ta ölçüldü)</summary>
+
+1. **Laptop: 120 V'ta 35 cihaz, 230 V'ta 1.** Model 230 V laptopu neredeyse hiç görmedi. Bu açığı D-15 kapattı: hiç görülmemiş 11 Alman laptopunun hepsini tanıdı. Saç kurutmada da dengesizlik var: 32'ye 11.
+2. **120 V'ta 0.95, 230 V'ta 0.83.** 120 V'taki "rezistif" kayıtlar kettle değil, ABD'nin oda ısıtıcıları (7 cihaz); 230 V'ta ise 9 kettle. Model kısmen "120 V'taki ısıtıcı → saç kurutma" demeyi öğrenmiş olabilir; 230 V'ta bu kestirme yok ve saç kurutmalar kettle'larla daha çok karışıyor.
+3. **Evet: 0.90, akkor ampulde 1.00.** Akkor ampul saf direnç: akımı gerilimin kopyası. ABD ve Avrupa şebekelerinin gerilim bozulması farklı olduğu için akımın şekli şebekeyi ele veriyor. Ders: akımı ya da gücü çıkarmak şebeke izini silmez. Asıl çözüm, aynı şebekede (bizim prizimizde) farklı cihazlardan veri.
+
+</details>
+
+**Jüri sorusu:** "0.90 gerçek prizde de geçerli mi?" → Hayır, dürüst sayı 0.84. Eğitim verisinin yarısı ABD'den (120 V); yalnız 230 V kayıtlarda ölçünce 0.84 çıkıyor. Şebekenin izi dalga şeklinde bile var, bu yüzden öznitelik seçerek silinemiyor. Bunu kapatmak için kendi prizimizde farklı kettle ve saç kurutmalardan kayıt topladık [kayıtlardan sonra: … sonucu].
+
 ---
 
 ## 4. Sıfırdan yazma alıştırmaları

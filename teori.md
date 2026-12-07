@@ -1556,6 +1556,44 @@ Denediğimiz her şey, olumsuz sonuç verse bile buraya yazılıyor. Amaç, rapo
 
 ---
 
+### D-16 · Model cihazı mı öğreniyor, şebekeyi mi? (gerilim karışıklığı)
+
+- **Soru:** Eğitim verisinde sınıflar gerilime göre dengesiz dağılmış. Laptopların neredeyse hepsi ABD'den (120 V), kettle'ların çoğu Avrupa'dan (230 V), saç kurutmaların çoğu ABD'den. Model "bu kayıt 120 V'ta alınmış, o halde saç kurutma" gibi bir kestirme öğrenmiş olabilir mi? Gerçek prizde her şey 230 V olacağı için böyle bir kestirme işe yaramaz. Ayrıca soru şu: BLOND'dan daha fazla veri bunu çözer mi?
+- **Tarih:** 7 Aralık 2026
+
+> **Sezgi: Fotoğraftaki arka plan.** Kurtları köpeklerden ayıran bir model eğittiğini düşün. Kurt fotoğraflarının çoğu karda çekilmiş. Model kurdu değil karı öğrenebilir: çimde duran bir kurda "köpek" der. Bizim "kar"ımız şebeke: 120 V'luk ABD prizi ya da 230 V'luk Avrupa prizi. Bunu anlamanın yolu, modeli yalnızca "çimde" (230 V) çekilmiş fotoğraflarla sınamak ve öznitelikler arka planı ne kadar ele veriyor, onu ölçmek.
+
+- **Karışıklık (cihaz sayısı, 120 V ↔ 230 V):** laptop 35 ↔ **1**, saç kurutma 32 ↔ 11, rezistif 7 (ABD ısıtıcıları) ↔ 9 (kettle), akkor ampul 23 ↔ 9, vantilatör 23 ↔ 8, süpürge 8 ↔ 11.
+- **Deneyler** (`scripts/16_gerilim.py`, RF, cihaz bazlı 5 kat, 10 seed; aynı seed'de bütün setler aynı bölmelerle sınandı, farklar eşleştirilmiş):
+  1. **Yalnız 230 V kayıtlarda puanlama.** T-01 modeli (hepsi) bütün kayıtlarda 0.900, **yalnız 230 V kayıtlarda 0.843 ± 0.015**. Sınıf başına (120 V → 230 V): kettle 0.61 → 0.72, saç kurutma **0.95 → 0.83**, vantilatör 0.94 → 0.92, akkor ampul 0.97 → 0.97, süpürge 0.93 → 0.96, laptop 0.98 → 0.67. Laptopun 230 V puanı tek cihaza (10 kayıt) dayanıyor, temsil edici değil; 230 V laptop için daha iyi kanıt BLOND'daki 11/11 (D-15).
+  2. **Sızıntı testi:** Aynı türden cihazlar arasında, öznitelikler kaydın hangi şebekede alındığını ele veriyor mu? (Sınıf içinde, dengeli doğruluk, şans 0.50.) Yalnızca şekil öznitelikleri (`olceksiz`) bile **0.90**; akkor ampulde 1.00. Yani şebekenin izi yalnızca akım ve güçte değil, **dalganın şeklinde** de var. Sebebi fiziksel: bir direncin akımı gerilimin kopyasıdır, gerilimdeki bozulma da her şebekede farklı. Mutlak öznitelikler: 0.86. Hiçbir öznitelik seti 0.78'in altına inmiyor.
+  3. **Gerilime bağlı öznitelikleri değiştirmek:**
+
+     | Set | Makro F1 (hepsi) | Makro F1 (230 V) | Kettle F1 (230 V) | Fark: kettle 230 V (eşleştirilmiş) |
+     | --- | --- | --- | --- | --- |
+     | hepsi (T-01) | 0.900 ± 0.018 | 0.843 ± 0.015 | 0.716 ± 0.048 | — |
+     | olceksiz+acilis (mutlak yok) | 0.896 ± 0.014 | 0.831 ± 0.034 | 0.770 ± 0.043 | +0.054 ± 0.051 (9/10 seed) |
+     | hepsi_g (g = P/V², b, y) | 0.907 ± 0.011 | 0.845 ± 0.014 | 0.724 ± 0.031 | +0.009 ± 0.034 |
+     | guc (irms yok; p, q1) | 0.900 ± 0.014 | 0.840 ± 0.019 | 0.711 ± 0.042 | −0.005 ± 0.023 |
+     | yalniz_p (mutlaklardan yalnız p) | 0.906 ± 0.015 | 0.849 ± 0.018 | 0.751 ± 0.037 | +0.035 ± 0.029 (9/10 seed) |
+
+- **Sonuç:**
+  - **Gerçek prizde beklenen puan ~0.84, 0.90 değil.** Raporda iki sayı birlikte verilecek: 0.900 (bütün veri) ve 0.843 (yalnız 230 V).
+  - **İletkenlik (g = P/V²) işe yaramadı.** Hipotez yanlıştı: cihazlar kendi şebekelerine göre tasarlanıyor. 120 V'luk bir saç kurutmanın direnci, 230 V'luğunkinden ~3.7 kat küçük. Ülkeler arasında benzer olan büyüklük iletkenlik değil, **güç**.
+  - **Hiçbir değişiklik makro F1'i gürültünün dışına taşımadı.** Kettle F1'inde iki aday var (mutlak öznitelik yok: +0.054; yalnız p: +0.035), 10 seed'in 9'unda iyileşme. Ama ikisi de seed oynaklığı düzeyinde ve makro F1 aynı kalıyor.
+  - **Karar: ana model (hepsi) değişmiyor.** `yalniz_p` kendi kayıtlarımız geldikten sonra yeniden sınanacak; gerçek 230 V kettle ve saç kurutmalarla fark netleşebilir.
+  - **Şebeke izi öznitelik seçerek silinemiyor** (şekilde de var). Asıl çözüm aynı şebekede, farklı cihazlardan veri: kendi kayıtlarımız.
+- **BLOND sorusunun cevabı:** BLOND bir ofis. 1 kettle, 1 vantilatör var, saç kurutma yok. Hata kettle ↔ saç kurutmada olduğu için daha fazla BLOND verisi bunu düzeltmez. Değerlendirme cihaz bazlı olduğu için aynı kettle'ın yüzlerce kaydı da yalnızca 1 cihaz eder.
+- **Başka veri seti araması (7 Aralık):**
+  - LILAC endüstriyel cihazlardan oluşuyor.
+  - HIFDA'da yalnızca kararlı durum var, her türden 1 cihaz.
+  - FIRED tek bir daire.
+  - TDHA25: 220 V / 50 Hz, 51.2 kHz, gerilim ve akım kayıtlı, ama her türden tek cihaz (1 kettle, 1 saç kurutma). Dış sınav olarak kullanılabilir.
+- **Olumsuz sonuç:** g = P/V² ile gerilimden bağımsızlaştırma (hipotez yanlış; yukarıda).
+- **Dosyalar:** `scripts/16_gerilim.py`; `results/16_gerilim.png`, `16_siniflandirma.csv`, `16_fark.csv`, `16_sizinti.csv`, `16_karisiklik.csv`, `16_sinif_bant.csv`, `16_seed.csv`, `16_log.txt`
+
+---
+
 ## Kaynakça
 
 1. Hart, G. W. (1992). Nonintrusive appliance load monitoring. *Proceedings of the IEEE*, 80(12), 1870–1891.

@@ -97,6 +97,7 @@ Kod, kartının yaptığı işi bilgisayarda taklit ediyor:
  src/simulator.py         ──▶ config, loader, preprocess, protocol, hardware (+ 05'in tablosu)
  panel.py                 ──▶ train, live, simulator, receiver, calibrate, features, preprocess, energy (+ streamlit)
  scripts/12_blond         ──▶ loader (BLOND), preprocess, features, train, openset
+ scripts/16_gerilim       ──▶ train (05'in tablosu ve periyotları), features
  src/calibrate.py         ──▶ calibration, preprocess, protocol, receiver, hardware (+ simulator, --sim için)
  src/collect.py           ──▶ config, events, protocol, receiver, calibration, hardware (+ simulator, --sim için)
  src/live.py              ──▶ config, energy, events, features, preprocess, protocol, train, openset, receiver,
@@ -227,6 +228,7 @@ Hiçbir alıştırma `data/` klasörünü okumaz.
 | `09_olay_tespiti.py` | Cihazın takıldığı/çıkarıldığı an ne kadar hızlı, kaç yanlış alarmla yakalanır? CUSUM basit eşikten iyi mi? (D-12) | Üç veri setinin ham kayıtları | `09_takas.png`, `09_ornekler.png`, `09_seviye.csv` |
 | `10_donanim_benzetimi.py` | Kartımızın 12 bitlik ölçümü sınıflandırmayı bozar mı? Ne kadar küçük akım ölçülebilir? (D-13) | 05'in periyotları + ham kayıtlar | `10_seviye.png`, `10_kart_ozet.csv`, `10_kanal.csv` |
 | `12_blond.py` | 14 Alman laptopu (50 Hz) model tarafından tanınıyor mu? Ofis cihazları "tanımadım"a ne yapıyor? (D-15) | BLOND-50 parçası | `12_blond.png`, `12_blond_egitim.csv`, `12_blond_tanimadim*.csv` |
+| `16_gerilim.py` | Model cihazı mı öğreniyor, şebekeyi mi? Yalnız 230 V kayıtlarda puan, şebeke sızıntısı, gerilimden bağımsız öznitelikler (D-16). `sekil` yalnızca şekli yeniden çizer. | 05'in tablosu ve periyotları | `16_gerilim.png`, `16_siniflandirma.csv`, `16_fark.csv`, `16_sizinti.csv` |
 | `blond_indir.py` | BLOND-50'den yalnızca gereken ünite ve saatleri indirir (`deneme`, `liste`, `plan1–3`). | TUM sunucusu | `data/blond/` |
 | `11_kalibrasyon.py` | Kusurlu bir kart üç kayıtla (sıfır yük, lamba, kettle + wattmetre) ne kadar iyi kalibre edilir? Güç hatası ≤ %3? (D-14) | 05'in periyotları + sanal kusurlu kartlar | `11_hatalar.png`, `11_faz_ornek.png`, `11_ozet.csv` |
 

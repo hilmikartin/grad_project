@@ -777,6 +777,14 @@ Bütün araçları tarayıcıdan düğmeyle çalıştırmak için. Kendi hesabı
   - `_status` mesajına toplam Wh eklendi.
 - Panelde fatura tablosu `st.data_editor`: güç ve günlük saat elle değiştirilebilir; kWh ve TL her değişiklikte yeniden hesaplanır. Aynı cihaz birden çok kez takıldıysa ortalama gücü alınır.
 
+## 13r. `scripts/16_gerilim.py` — gerilim karışıklığı (D-16)
+
+- `load()`: 05'in tablosu ve temsilci periyotları (`load_table(with_cycles=True)`). Gerilim, periyodun RMS'inden (`vrms`); 170 V'un altı "~120 V" bandı. Gerilimi kaydedilmemiş tek kayıt (COOLL/Fan_2, rid 141) 230 V sayılıyor. Yeni sütunlar: `g = p/V²`, `b = q1/V²`, `y = irms/V`.
+- `exp_a`: sınıf × bant tablosu (kayıt ve cihaz sayısı).
+- `exp_b` (sızıntı): her sınıfın **içinde**, iki bantta da ≥ 5 cihazı olan sınıflarda, öznitelik setinden şebekeyi tahmin eden RF; cihaz bazlı 5 kat, 3 seed, dengeli doğruluk. İlk sürüm bütün sınıfları birlikte kullanıyordu ve yanıltıcıydı: laptopların hepsi 120 V olduğu için model sınıfı tanıyıp şebekeyi "biliyordu".
+- `exp_c`: `train.evaluate(..., keep_predictions=True)` ile 5 öznitelik seti; aynı tahminler hem bütün kayıtlarda hem yalnız 230 V kayıtlarda puanlanıyor. Seed'ler bütün setlerde aynı bölmeleri ürettiği için fark seed başına alınıyor (`16_fark.csv`).
+- `python scripts/16_gerilim.py sekil`: deneyi tekrar çalıştırmadan şekli CSV'lerden çizer.
+
 ---
 
 ## 14. Çalıştırma sırası ve bağımlılıklar
