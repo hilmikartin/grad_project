@@ -64,6 +64,7 @@ Bir kaydı seçip modelin o kayıt hakkında ne düşündüğünü gösterir.
 Ekranda şunlar çıkar:
 - **Gerçek / Modelin cevabı:** Yeşil "doğru", kırmızı "yanlış". Kettle ve saç kurutmada "rezistif ısıtıcı (muhtemelen …)" cevabı doğru sayılır.
 - **Yabancılık skoru:** Eşiği aşarsa cevap "tanımadım" olur (D-11).
+- **Güç satırı:** Cihazın gücü ve varsayılan günlük kullanımla aylık TL karşılığı.
 - **Açılış anı:** Cihazın takıldığı ana yakın ham akım.
 - **Temsilci periyot:** 10 periyodun ortalaması; gri gerilim, mavi akım.
 - **V-I eğrisi:** Akımın gerilime göre çizimi. Bir direnç düz bir çizgi verir; laptop gibi cihazlar ince, keskin bir şekil.
@@ -86,11 +87,24 @@ Simülatör kartın yerine geçer; canlı hat sunumdaki gibi çalışır (T-03, 
 
 Grafik şöyle okunur:
 - **Siyah çizgi:** akımın RMS'i,
-- **mavi bant:** cihazın gerçekte takılı olduğu süre,
-- **mavi kesikli çizgi:** "takıldı" kararı,
+- **mavi bant ve mavi yazı:** gerçekte takılı olan cihaz ve süresi,
+- **mavi kesikli çizgi ve siyah yazı (→):** sistemin "takıldı, bu X" kararı,
 - **turuncu kesikli çizgi:** "çıkarıldı" kararı.
 
+Mavi yazı ile siyah yazıyı karşılaştırarak sistemin doğru bilip bilmediğini görürsün. "ısıtıcı (muht. kettle)" gibi bir cevap, kettle ve saç kurutma için doğru sayılır.
+
 Altındaki tabloda ekrana yazılan mesajlar ve gecikme var; **Gerçekte olan**'ı açınca simülatörün hangi kayıtları kullandığı görünüyor.
+
+**Güç ve enerji tablosu.** Her cihaz için açık kalma süresi, ortalama güç, gerilim ve harcadığı enerji (Wh). Gerilim sütununa dikkat: PLAID kayıtları ABD'de 120 V'ta alındı, bu yüzden oradaki güçler Türkiye'deki değerler değil. Gerçek prizde kart 230 V'ta ölçecek.
+
+**Aylık faturaya etkisi.**
+1. **Birim fiyat** kutusunda 3.24 TL/kWh yazılı (mesken, vergiler dahil, EPDK Nisan 2026). Faturadaki fiyat farklıysa değiştir.
+2. Tabloda her cihazın **gücü** (demodan ölçülen) ve **günde kaç saat kullanıldığı** (tahmin) var. İkisi de hücreye çift tıklanarak değiştirilebilir.
+3. Sağda aylık toplam (TL ve kWh), altta cihaz başına çubuk grafik.
+
+Hesap: güç [W] × günlük saat × gün ÷ 1000 = kWh, kWh × birim fiyat = TL.
+
+**Denemeye değer:** Laptopun günlük kullanımını 4 saatten 8 saate çıkar. Laptop kettle'dan 30 kat az güç çekiyor ama aylık faturada kettle'a yaklaşıyor. Faturayı güç değil, güç × süre belirliyor.
 
 ### 3.4 Testler
 
@@ -151,5 +165,9 @@ Kart gelmeden bu sekme boştur.
 | **Görülmemiş cihaz** | Eğitimde hiç kaydı bulunmayan cihaz. Dürüst ölçüm yalnızca bunlarla yapılır. |
 | **Simülatör** | Veri setlerindeki kayıtlardan, kartımızın göndereceği baytların aynısını üreten program (T-03). Kart yokken canlı demoyu mümkün kılar. |
 | **Kalibrasyon** | Kartın ofset, ölçek ve faz hatalarını ölçüp düzeltme (D-14, T-06). |
+| **Aktif güç (W)** | Cihazın gerçekten harcadığı güç: bir periyotta gerilim × akımın ortalaması. Faturaya giren bu. |
+| **Enerji (Wh, kWh)** | Güç × süre. 1000 W'lık cihaz 1 saatte 1 kWh harcar. Fatura kWh ile ödenir. |
+| **Birim fiyat (TL/kWh)** | 1 kWh'in fiyatı, vergiler dahil. Mesken için ~3.24 TL (Nisan 2026). |
+| **Kırpılma** | Akım sensörün ölçebileceğinden büyük olunca tepesinin kesilmesi. Güç eksik ölçülür. Sensörden 1 tur geçirmek aralığı iki katına çıkarır (T-07). |
 
 Ayrıntılı açıklamalar: `teori.md` (kayıt numaralarıyla, ör. D-11), `kodlar nasıl çalışıyor.md` (13p: panelin kendisi).

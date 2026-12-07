@@ -64,6 +64,7 @@
 | 7 Ara | Kalibrasyon aracı (gerçek karta bağlantı) | Sanal kusurlu kartlarda ofsetler LSB'sine, ×8 kazancı 4 haneye kadar bulunuyor; referans kusursuzsa P hatası %0.00, multimetre ±%0.5 ile %0.1–3.2. Canlı hatta faz düzeltmesi eksikti, eklendi | `src/calibrate.py` | T-06 | R4 |
 | 7 Ara | Kontrol paneli ve proje durum sayfası | Eğitim, tek kayıt, canlı demo ve testler tarayıcıdan çalıştırılıyor; durum sayfası zinciri ve sonuçları tek yerde gösteriyor | `panel.py`, claude.ai artifact "Akıllı Priz Durumu" | — | R7 (demo) |
 | 7 Ara | Panel kullanım kılavuzu; canlı demo akış grafiği yorumlandı | 4 cihazlık senaryoda 4/4 takma ve 4/4 çıkarma doğru, boşta yanlış alarm yok, isim ~1.2 s sonra; kettle ve saç kurutma aynı akım seviyesinde (~12 A) | `panel-kullanim.md`, `results/13_canli_akis.png` | T-04 | R7 |
+| 7 Ara | Güç, enerji ve aylık fatura (canlı hat + panel) | Ölçülen enerji gerçeğinden ±%0.01 sapıyor (kırpılma yoksa). 2 turda 120 V ısıtıcılar ve süpürgeler ×1 aralığını aşıyor: 30 oturumun 8'inde −%0.3…−3.6; 1 turla en büyük −%0.44. Tarife 3.24 TL/kWh (EPDK, Nisan 2026) | `src/energy.py`, `results/13_enerji_dogrulama_2tur.csv`, `_1tur.csv` | T-07 | R7, R4 (sensör aralığı) |
 
 ---
 
@@ -81,7 +82,8 @@
 | `results/08_esik_egrisi.png` | "Tanımadım" eşiği: yakalanan yabancı ↔ bilinen doğruluk | R6 |
 | `results/09_ornekler.png` | Olay tespiti örnekleri | R7 |
 | `results/12_blond.png` | 11 Alman laptopunun tanınması; ofis cihazlarında "tanımadım" | R6 |
-| `results/13_canli_akis.png` | Canlı hattın bir senaryoya tepkisi: olaylar, isimler, gecikme | R7 |
+| `results/13_canli_akis.png` | Canlı hattın bir senaryoya tepkisi: olaylar, gerçek cihaz ↔ sistemin cevabı, gecikme | R7 |
+| Panel ekran görüntüsü: "Aylık faturaya etkisi" | Cihaz başına aylık kWh ve TL | R7 (demo) |
 
 ## Şekil yorumları (rapor metnine taslak)
 
@@ -89,14 +91,16 @@ Her şekil için rapora neredeyse olduğu gibi girebilecek kısa yorum. Sayılar
 
 ### `results/13_canli_akis.png`: canlı hattın bir senaryoya tepkisi (R7)
 
-**Ne gösteriyor:** Simülatör, kartın göndereceği baytların aynısını üreterek prize sırayla laptop, kettle, saç kurutma ve vantilatör takıp çıkarıyor (37 s). Siyah çizgi akımın RMS değeri. Mavi bant cihazın gerçekte takılı olduğu süre. Mavi kesikli çizgi canlı hattın "takıldı, bu X" kararı, turuncu kesikli çizgi "çıkarıldı" kararı. Panelin "Canlı demo" sekmesinden alındı; görülmemiş cihazlar işaretli.
+**Ne gösteriyor:** Simülatör, kartın göndereceği baytların aynısını üreterek prize sırayla laptop, kettle, saç kurutma ve vantilatör takıp çıkarıyor (37 s). Siyah çizgi akımın RMS değeri. Mavi bant ve mavi yazı cihazın gerçekte takılı olduğu süre ve gerçek cihaz. Mavi kesikli çizgi ve siyah yazı (→) canlı hattın "takıldı, bu X" kararı; turuncu kesikli çizgi "çıkarıldı" kararı. Panelin "Canlı demo" sekmesinden, tohum 0, görülmemiş cihazlar işaretli.
 
 **Taslak metin:**
 - Dört takmanın ve dört çıkarmanın hepsi tespit edildi. Boş aralıklarda yanlış olay üretilmedi.
 - Cihaz adı, takıldıktan yaklaşık 1.2 s sonra veriliyor. Sistem önce akımın oturmasını bekliyor, ardından 10 periyodun ortalamasından öznitelik çıkarıyor. Çıkarma kararı beklemeye gerek olmadığı için anında veriliyor.
 - Laptop (~0.7 A) ve vantilatör (~0.4 A) küçük akım çekiyor; bu cihazlar akım büyüklüğünden değil dalga şeklinden ayırt ediliyor.
 - Kettle basamaklı açılıyor (~5 A, ardından ~11.5 A) ve yavaşça ~12.4 A'e yükseliyor. Saç kurutma tek adımda açılıyor, kısa bir tepeden (12.5 A) sonra ~12.3 A'de sabitleniyor.
+- Laptop ve vantilatör doğru adlandırıldı. İki ısıtıcıya da "rezistif ısıtıcı" cevabı verildi; bu doğru sayılıyor, ama "muhtemelen" kısmı bu örnekte ters: kettle'a "muhtemelen saç kurutma" (%52), saç kurutmaya "muhtemelen kettle" (%61) dendi. Olasılıkların %50'ye yakın olması sistemin burada gerçekten emin olmadığını gösteriyor.
 - Kettle ile saç kurutma aynı akım seviyesinde ve ikisi de rezistif ısıtıcı. Sınıflandırıcının en zor ayrımı bu (D-10). Emin olmadığında sistem "rezistif ısıtıcı (muhtemelen …)" cevabını veriyor (D-11).
+- Çıkarılınca her cihazın açık kalma süresi, ortalama gücü ve harcadığı enerji yazılıyor: laptop 6.0 s, 44 W, 0.07 Wh; ısıtıcılar ~1400 W, 2.2–2.4 Wh (T-07). Bu kayıtlar ABD'de 120 V'ta alındığı için güçler Türkiye değerleri değil.
 
 **Rapordaki sayılar:** Görülmemiş 12 cihaz, 5 tekrar × 60 takma: olay tespiti 300/300; doğru isim 0.82 ± 0.04; hiyerarşik cevap dahil 0.94 ± 0.07; gecikme 1.2 s (T-04).
 
@@ -111,4 +115,5 @@ Her şekil için rapora neredeyse olduğu gibi girebilecek kısa yorum. Sayılar
 - D-10: saç kurutma kademe etiketi etkisiz; rezistif artık ikili ayrımı yalnızca 0.84'e çıkarabildi.
 - D-12: CUSUM basit eşikten iyi değil (olaylar çok büyük).
 - D-14: faz düzeltmesini akıma uygulamak öznitelikleri bozdu; doğrusu gerilime uygulamak.
+- T-07: 2 turla sensörün ×1 kanalı 16.5 A tepede kırpıyor; 120 V ısıtıcılarda ve süpürge açılışlarında enerji %3.6'ya kadar eksik ölçüldü. 1 tur seçeneği bunun için var.
 - D-15: D-12'nin sabit "kapalı" eşiği (0.03 A) gürültülü veride açılışları kaçırdı; eşik ölçülen tabana göre olmalı. Monitör ve PC'yi laptoptan ayıramıyoruz (aynı fizik).

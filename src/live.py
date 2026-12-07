@@ -30,7 +30,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import config, events as E, features as ft, preprocess as pp, protocol as P, train as T
+from . import config, energy as EN, events as E, features as ft, preprocess as pp, protocol as P, train as T
 from .calibration import Calibration, correct_phase, load_json
 from .hardware import Board
 from .openset import HEATERS, UNKNOWN, OpenSetClassifier
@@ -105,7 +105,10 @@ class Message:
     onset: int = -1             # olayın periyodu
     latency_s: float = np.nan   # açılıştan karara kadar geçen süre
     irms: float = np.nan
-    p_w: float = np.nan
+    p_w: float = np.nan             # takıldı: kararlı güç; çıkarıldı: açık kaldığı süredeki ortalama güç
+    energy_wh: float = np.nan       # çıkarıldı: cihazın harcadığı enerji (T-07)
+    duration_s: float = np.nan      # çıkarıldı: açık kalma süresi
+    vrms: float = np.nan
 
 
 @dataclass
@@ -127,6 +130,9 @@ class LivePipeline:
         self.current = None                                     # şu an takılı cihazın etiketi
         self.lost_cycles = 0
         self._last_status = 0
+        self.total_j = 0.0                                      # akışın başından beri toplam enerji [J]
+        self.sess: dict | None = None                           # şu an takılı cihazın enerji sayacı
+        self.sessions: list[dict] = []                          # biten oturumlar (cihaz, süre, güç, enerji)
 
     # --- paket girişi ---
     def feed(self, packets) -> list[Message]:
@@ -151,6 +157,12 @@ class LivePipeline:
     def _cycle(self, k, v, i) -> list[Message]:
         out = []
         self.cyc.append((k, v, i))
+        pk = EN.cycle_power(v, i)
+        self.total_j += pk / F
+        if self.sess is not None:
+            self.sess["j"] += pk / F
+            self.sess["v2"] += float(np.mean(v ** 2))
+            self.sess["n"] += 1
         rms = float(np.sqrt(np.mean((i - i.mean()) ** 2)))
         ev = self.det.update(float(E.to_log(np.array([rms]))[0]))
         k0 = self.cyc[0][0]
@@ -159,9 +171,16 @@ class LivePipeline:
             if ev.kind == "kapama":
                 self.pending.clear()
                 what = f" ({pretty(self.current)})" if self.current else ""
-                out.append(Message(k / F, "cikarildi", f"ÇIKARILDI{what}", onset=onset))
+                m = Message(k / F, "cikarildi", f"ÇIKARILDI{what}", onset=onset)
+                s = self._close_session(onset)
+                if s:
+                    m.energy_wh, m.duration_s, m.p_w, m.vrms = s["wh"], s["sure_s"], s["p_w"], s["vrms"]
+                    m.text += f"  · {s['sure_s']:.1f} s açık, ort. {s['p_w']:.0f} W, {s['wh']:.2f} Wh"
+                out.append(m)
                 self.current = None
             else:
+                if self.sess is None:
+                    self._open_session(onset)
                 due = max(settled + config.N_STEADY_CYCLES + 2, onset + MIN_AFTER)
                 self.pending.append((E.Event(ev.alarm, onset, settled, ev.kind, ev.before, ev.after), due))
         for ev, due in list(self.pending):
@@ -172,6 +191,36 @@ class LivePipeline:
             self._last_status = k
             out.append(self._status(k))
         return out
+
+    # --- enerji sayacı (T-07) ---
+    def _open_session(self, onset):
+        # açılış, tespitten birkaç periyot önce: o periyotları geçmişten ekle
+        past = [(EN.cycle_power(v, i), float(np.mean(v ** 2))) for kk, v, i in self.cyc if kk >= onset]
+        self.sess = {"on": onset, "j": sum(p for p, _ in past) / F, "v2": sum(q for _, q in past), "n": len(past)}
+
+    def _close_session(self, off):
+        s, self.sess = self.sess, None
+        if s is None:
+            return None
+        # kapanıştan sonra sayılmış periyotları çıkar (güçleri ~0 ama tam olsun)
+        after = [(EN.cycle_power(v, i), float(np.mean(v ** 2))) for kk, v, i in self.cyc if kk >= off]
+        j = s["j"] - sum(p for p, _ in after) / F
+        n = max(s["n"] - len(after), 1)
+        dur = max(off - s["on"], 1) / F
+        out = {"cihaz": self.current or "?", "basla_s": s["on"] / F, "sure_s": dur, "p_w": j / dur,
+               "wh": j / 3600, "vrms": float(np.sqrt((s["v2"] - sum(q for _, q in after)) / n))}
+        self.sessions.append(out)
+        return out
+
+    def open_session(self, k=None) -> dict | None:
+        """Akış bittiğinde hâlâ takılı cihaz varsa onun o ana kadarki durumu."""
+        if self.sess is None:
+            return None
+        k = self.k_next if k is None else k
+        dur = max(k - self.sess["on"], 1) / F
+        return {"cihaz": self.current or "?", "basla_s": self.sess["on"] / F, "sure_s": dur,
+                "p_w": self.sess["j"] / dur, "wh": self.sess["j"] / 3600,
+                "vrms": float(np.sqrt(self.sess["v2"] / max(self.sess["n"], 1))), "acik": True}
 
     def _det_offset(self, k):
         # dedektörün periyot sayacı ile akışın periyot numarası arasındaki fark (akış 0'dan başlamayabilir)
@@ -209,7 +258,8 @@ class LivePipeline:
         v = np.concatenate([c[1] for c in last])
         i = np.concatenate([c[2] for c in last])
         irms, vrms, pw = np.sqrt(np.mean(i ** 2)), np.sqrt(np.mean(v ** 2)), np.mean(v * i)
-        return Message(k / F, "durum", f"{irms:5.2f} A  {vrms:5.0f} V  {pw:6.0f} W", irms=irms, p_w=pw)
+        return Message(k / F, "durum", f"{irms:5.2f} A  {vrms:5.0f} V  {pw:6.0f} W  · toplam {self.total_j / 3600:.2f} Wh",
+                       irms=irms, p_w=pw, vrms=vrms)
 
 
 # ---------------------------------------------------------------------------

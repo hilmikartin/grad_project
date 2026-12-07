@@ -153,6 +153,8 @@ Güncel ve tek geçerli liste: **`donanim/Akilli_Priz_Alinacak_Malzemeler.pdf`**
 
 **Karar kuralı:** Kullanacağın kettle ve saç kurutma makinesinin etiketindeki güce bak. İkisi de 2.2 kW ve altındaysa **2 tur**, değilse **1 tur**.
 
+**Enerji ölçümüyle doğrulandı (T-07):** Tepe aralığı aşınca güç eksik ölçülüyor. Simülasyonda 2 turla kırpılan oturumlarda enerji %3.6'ya kadar eksik çıktı; 1 turla en büyük hata %0.44 (yalnızca süpürgenin açılış tepesi). **Tur sayısı değişirse yazılıma da söylenmeli** (`Board(turns=1)` / kalibrasyon); söylenmezse bütün akımlar yarısı okunur.
+
 **Neden AC1020 değil?** AC1020'de kablonun sensörün deliğinden geçmesi için devreyi kesip yeniden bağlamak gerekiyor. SCT-013'ün çekirdeği açılıp kapanıyor, kabloya dokunmadan takılıyor. Prototipte bu hem kolaylık hem güvenlik sağlıyor.
 
 **Bilinmeyen:** İçerideki yük direncinin tam değeri. SCT-013 ailesinin sarım oranı büyük ihtimalle 2000:1. 20 A'de 10 mA ve 1 V verdiğine göre iç direnç ~100 Ω civarında olmalı, ama üretici her sensörde bu direnci test ederek seçiyor olabilir. Bu değer filtrenin R'sine ekleniyor (Bölüm 5).

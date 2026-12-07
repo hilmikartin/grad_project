@@ -1525,6 +1525,37 @@ Denediğimiz her şey, olumsuz sonuç verse bile buraya yazılıyor. Amaç, rapo
 
 ---
 
+### T-07 · Güç, enerji ve aylık fatura (`energy.py`, canlı hat, panel)
+
+- **Basitçe:** Canlı hat artık cihazı tanımakla kalmıyor, ne kadar enerji harcadığını da sayıyor. Cihaz takılınca sayaç başlıyor; çıkarılınca "6.0 s açık kaldı, ortalama 44 W, 0.07 Wh" diye yazıyor. Panel bu güçten, günlük kullanım süresinden ve elektrik birim fiyatından **aylık faturaya etkiyi** (kWh ve TL) hesaplıyor. Projenin başında "cihazın faturaya etkisini göstereceğiz" demiştik; bu iş onu karşılıyor.
+- **Tarih:** 7 Aralık 2026
+
+> **Sezgi: Taksimetre.** Taksimetre her saniye "şu an ne kadar hızla para yazıyorum" sorusunun cevabını toplar. Bizde hız yerine güç var: her 20 ms'de bir anlık gücü (ortalama v·i) hesaplayıp süreyle çarpıyor ve topluyoruz; toplam, harcanan enerji. Fatura da aynı şeyin büyüğü: güç × günde kaç saat × 30 gün = aylık kWh, × birim fiyat = TL. 1000 W'lık bir cihaz günde 1 saat çalışırsa ayda 30 kWh harcar, ~97 TL.
+
+- **Formüller:**
+  - Bir periyodun aktif gücü: $p_k = \frac{1}{N}\sum v[n]\,i[n]$ (Bölüm 8.1'deki P, ama her periyot için ayrı).
+  - Enerji: $E = \sum_k p_k \cdot T$, $T = 1/50$ s. 3600 J = 1 Wh.
+  - Aylık: $kWh = P \cdot h \cdot 30 / 1000$, $TL = kWh \cdot c$.
+- **Kararlar:**
+  - **Sayaç tespitten değil açılış anından başlıyor.** Olay tespiti açılışı birkaç periyot sonra fark ediyor; aradaki periyotlar geçmişten (son 30 s'lik tampon) ekleniyor. Kapanışta da kapanış anından sonraki periyotlar çıkarılıyor.
+  - **Birim fiyat: 3.24 TL/kWh** (mesken, tek zamanlı, vergiler ve dağıtım bedeli dahil). EPDK'nın 4 Nisan 2026 tarifesinde aylık 100 kWh kullanan mesken abonesi 323,8 TL ödüyor. Tarife değişince `energy.TARIFE_TL_KWH` güncellenir; panelde kutudan da değiştirilebilir.
+  - **Günlük kullanım süresi bir varsayım** (laptop 4 sa, kettle 15 dk, saç kurutma 9 dk, vantilatör 4 sa, akkor ampul 5 sa, süpürge 18 dk). Panelde değiştirilebilir. Bahar döneminde sistem uzun süre takılı kalırsa bu süreyi gerçekten ölçebilir.
+  - **Simülasyondaki güç, kaydın alındığı şebekedeki güç.** PLAID 120 V (ABD). Rezistif bir cihaz 230 V'ta (230/120)² ≈ 3.7 kat güç çeker; laptop adaptörü ise aynı gücü çeker. Bu yüzden gücü 230 V'a "çevirmedik"; panelde gerilim sütunu gösteriliyor. Gerçek prizde kart 230 V'ta ölçecek.
+- **Doğrulama:** Simülatörün kartı taklit etmeden önceki gerçek periyotlarıyla canlı hattın ölçtüğü enerji karşılaştırıldı. 5 tohum × 6 cihaz = 30 oturum, görülmemiş cihazlar (`results/13_enerji_dogrulama_2tur.csv`, `_1tur.csv`):
+
+  | Sensörden geçiş | Hatası > %0.1 olan oturum | En büyük hata | Süre farkı |
+  | --- | --- | --- | --- |
+  | 2 tur (şu anki tasarım) | 8 / 30 | −%3.6 | ≤ 0.14 s |
+  | 1 tur | 2 / 30 | −%0.44 | ≤ 0.14 s |
+
+  - **2 turdaki hata kırpılmadan geliyor.** ×1 kanalının tam ölçeği 2 turla 16.5 A tepe. PLAID'in 120 V ısıtıcıları ~13 A RMS çektiği için tepeleri 17–19 A'e çıkıyor; elektrikli süpürgelerin açılış tepesi 45–49 A. Tepe kesilince güç eksik ölçülüyor. Kırpılmayan 22 oturumda hata ±%0.01'in içinde.
+  - **1 turla tam ölçek 33 A tepe**; yalnızca süpürgenin açılış tepesi aşıyor (−%0.44).
+  - Bu sonuç kalibrasyon hatasını içermiyor (nominal kart). Gerçek kartta buna multimetre referansının hatası eklenir (T-06: %0.1–3.2).
+- **Tasarıma etkisi (`sistem.md` 4.1):** 230 V'ta 2.8 kW'lık bir kettle 12.2 A RMS, yani 17.2 A tepe çeker; 2 turla kırpılır. Yani karar kuralı ("≤ 2.2 kW ise 2 tur") enerji ölçümü için de doğru. Etiket gücü 2.2 kW'ı aşan bir cihaz varsa 1 tur. **Tur sayısı değişirse alıcıya da söylenmeli** (`Board(turns=1)`); söylenmezse bütün akımlar ve güçler tam yarısı okunuyor (denemede tam −%50 çıktı).
+- **Dosyalar:** `src/energy.py` (yeni); `src/live.py` (`_open_session`, `_close_session`, `open_session`, `Message.energy_wh / duration_s / vrms`); `panel.py` (Canlı demo: güç ve enerji tablosu, aylık fatura; Tek kayıt: güç satırı)
+
+---
+
 ## Kaynakça
 
 1. Hart, G. W. (1992). Nonintrusive appliance load monitoring. *Proceedings of the IEEE*, 80(12), 1870–1891.

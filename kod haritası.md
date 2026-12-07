@@ -95,12 +95,13 @@ Kod, kartının yaptığı işi bilgisayarda taklit ediyor:
  src/protocol.py          ──▶ (yalnızca numpy; C karşılığı firmware/protocol.h)
  src/receiver.py          ──▶ config, protocol, calibration, hardware (+ pyserial)
  src/simulator.py         ──▶ config, loader, preprocess, protocol, hardware (+ 05'in tablosu)
- panel.py                 ──▶ train, live, simulator, receiver, calibrate, features, preprocess (+ streamlit)
+ panel.py                 ──▶ train, live, simulator, receiver, calibrate, features, preprocess, energy (+ streamlit)
  scripts/12_blond         ──▶ loader (BLOND), preprocess, features, train, openset
  src/calibrate.py         ──▶ calibration, preprocess, protocol, receiver, hardware (+ simulator, --sim için)
  src/collect.py           ──▶ config, events, protocol, receiver, calibration, hardware (+ simulator, --sim için)
- src/live.py              ──▶ config, events, features, preprocess, protocol, train, openset, receiver,
+ src/live.py              ──▶ config, energy, events, features, preprocess, protocol, train, openset, receiver,
                               calibration, hardware (+ simulator, sim ve degerlendir için)
+ src/energy.py            ──▶ (yalnızca numpy)
 
  src/preprocess.py        ──▶ config
  src/features.py          ──▶ config
@@ -203,8 +204,9 @@ Hiçbir alıştırma `data/` klasörünü okumaz.
 | `receiver.py` | Seri porttan paketleri okur, denetler, volta/ampere çevirir, kaydeder. `python -m src.receiver test / izle / kaydet / oku`. | `to_physical`, `Stream`, `save_recording`, `load_recording`, `read_packets` | seri port, canlı denetim, ham kayıt |
 | `simulator.py` | Kartın yerine geçer: veri setindeki kayıtlardan bir senaryo ("laptop:10,bos:3,…") kurar, kartın göndereceği paketlerin aynısını üretir (dosyaya ya da gerçek zamanlı `SimSerial`). | `ClipPool`, `cycles`, `packets`, `SimSerial`, `simulate_to_file` | senaryo, doğruluk tablosu, B planı |
 | `calibrate.py` | Kalibrasyon aracı: kartla üç kayıt (sıfır yük, lamba, kettle + multimetre), `calibration.py`'nin hesabı, sonuç `kalibrasyon/kal_<tarih>.json`. Kalibrasyon modu yoksa yedek yol. | `run`, `measure`, `report`, `SimSource`, `Replay` | ofset, ×8 kazancı, faz, referans hatası |
+| `energy.py` | Güç, enerji ve aylık fatura: periyot gücü (ortalama v·i), kWh ve TL hesabı, tarife ve varsayılan günlük kullanım. Canlı hat ve panel kullanır. | `cycle_power`, `monthly`, `default_hours`, `TARIFE_TL_KWH` | aktif güç, enerji (Wh, kWh), birim fiyat, aylık etki, kırpılma |
 | `collect.py` | Veri toplama: prototipten (ya da simülatörden) cihaz takma/çıkarma kayıtları; her tekrarda TAK/ÇIKAR, kontrol, düzenli dosya adı ve `kayitlar/kayitlar.csv`. | `record_once`, `check`, `iter_records`, `show_index` | kendi verimiz, sıfır yük, tekrar, uyarı |
-| `live.py` | Canlı hat: paketlerden olay tespiti, öznitelik ve "tanımadım" kapılı sınıflandırmayla ekrana "TAKILDI → laptop" / "ÇIKARILDI". Simülatörle, gerçek kartla ya da kayıttan çalışır. | `LivePipeline`, `train_model`, `holdout_groups`, `run`, `replay`, `evaluate` | canlı demo, gecikme, dürüst demo (görülmemiş cihaz) |
+| `live.py` | Canlı hat: paketlerden olay tespiti, öznitelik ve "tanımadım" kapılı sınıflandırmayla ekrana "TAKILDI → laptop" / "ÇIKARILDI"; çıkarılınca açık kalma süresi, ortalama güç ve harcanan enerji (T-07). Simülatörle, gerçek kartla ya da kayıttan çalışır. | `LivePipeline`, `train_model`, `holdout_groups`, `run`, `replay`, `evaluate` | canlı demo, gecikme, dürüst demo (görülmemiş cihaz) |
 | `calibration.py` | Kartın ham kodlarını volt ve ampere çevirir; üç kalibrasyon kaydından (sıfır yük, lamba, kettle + wattmetre) ofset, ölçek, ×8 kazancı ve harmonik başına faz düzeltmesini çıkarır. | `Calibration`, `convert`, `correct_phase`, `step_offsets`, `step_gain8`, `step_kettle` | ofset, ölçek, PGA kazancı, faz öncülüğü, a/h + b + c·h |
 | `hardware.py` | Kartımızın sayısal benzetimi: SCT-013 (2 tur), ×1/×8 kanal ve seçimi, ZMPT, 12 bit ADC ve gürültüsü. Açık veri kaydını "bizim kart ölçseydi" haline getirir. | `Board` (`record`, `measure_current`, `measure_voltage`) | kuantalama, LSB, ENOB, kazanç, kanal seçimi, taşma |
 | `events.py` | Canlı akışta "cihaz takıldı / çıkarıldı / kademe değişti" anını ve akımın oturduğu anı bulur. Demoda `ThresholdDetector(h=0.8)`. | `CusumDetector`, `ThresholdDetector`, `cycle_rms_blocks`, `oracle_events` | olay tespiti, CUSUM, değişim noktası, oturma, yanlış alarm |

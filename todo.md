@@ -162,7 +162,7 @@ Aşağıdaki haftalık liste (Bölüm 3) ayrıntı ve geçmiş için duruyor. Ç
 
 ### ⛔ Blokleyici (sinyal işleme dışı ama planı belirliyor)
 - [x] Malzeme siparişi verildi (Kasım'ın son haftası): RCBO (A9D32616), NUCLEO-G474RE, ZMPT101B, SCT-013-020 (0–1 V çıkışlı), AC1020, ESP32-C3-MINI-1-N4
-- [ ] Kettle ve saç kurutma makinesinin etiket güçlerine bak: ≤ 2.2 kW ise SCT-013'e 2 tur, değilse 1 tur (`sistem.md` 4.1)
+- [ ] Kettle ve saç kurutma makinesinin etiket güçlerine bak: ≤ 2.2 kW ise SCT-013'e 2 tur, değilse 1 tur (`sistem.md` 4.1). Enerji ölçümü de buna bağlı: 2 turda kırpılırsa güç %3.6'ya kadar eksik (T-07)
 - [ ] Ek parçaları sipariş et: `donanim/Akilli_Priz_Alinacak_Malzemeler.pdf` (bitirme klasörü). v1'den farklar: CP2102 USB-UART (1 yedekli), 1N5819 (BAT85 tükendi), 8'li sigorta kutusu, tahta proje kutusu (DT2020 yerine), rakor, yüksük, distans (`sistem.md` 2.1)
 - [ ] Firmware ilk testi: USART → CP2102 → USB izolatörü üzerinden 2 kanalı 1 Mbaud'da kayıpsız aktarabiliyor muyuz? (`sistem.md` Bölüm 6). Fiş prizden çekiliyken geliştirme için ST-LINK VCP de kullanılabilir.
 - [ ] İlk açılışta NUCLEO'yu JP5 = E5V ile izolatör + CP2102 üzerinden besle, E5V gerilimini ölç (`sistem.md` Bölüm 6, Besleme)

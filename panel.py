@@ -7,7 +7,7 @@ Kurulum (bir kez):   pip install streamlit
 Sekmeler:
   Eğitim ve değerlendirme   model, öznitelik seti ve bölme seç → cihaz bazlı F1, sınıf F1'leri, karışıklık matrisi
   Tek kayıt                 bir kaydı seç → dalga şekli, V-I eğrisi, öznitelikler, modelin cevabı ("tanımadım" dahil)
-  Canlı demo                senaryo yaz → simülatörden geçen akış, bulunan olaylar ve kararlar
+  Canlı demo                senaryo yaz → simülatörden geçen akış, bulunan olaylar ve kararlar, güç, enerji ve aylık fatura etkisi
   Testler                   alıcı, simülatör ve kalibrasyonun kendini sınaması (kart gerekmez)
   Kayıtlar                  prototipten alınan kayıtlar ve kalibrasyon dosyaları
 """
@@ -16,6 +16,7 @@ from __future__ import annotations
 import contextlib
 import io
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -29,7 +30,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
-from src import features as ft, preprocess as pp, train as T  # noqa: E402
+from src import energy as EN, features as ft, preprocess as pp, train as T  # noqa: E402
 from src.openset import UNKNOWN  # noqa: E402
 
 st.set_page_config(page_title="Akıllı Priz · Kontrol Paneli", layout="wide")
@@ -41,6 +42,15 @@ CO, OR, GR = "#1240e0", "#e8410a", "#9aa3b8"
 def nice(lbl: str) -> str:
     from src.live import pretty
     return pretty(lbl)
+
+
+def short(lbl: str) -> str:
+    """Grafik için kısa cevap: "rezistif ısıtıcı (muhtemelen kettle, %61)" → "ısıtıcı (muht. kettle)"."""
+    t = nice(lbl)
+    if t.startswith("rezistif ısıtıcı"):
+        m = re.search(r"muhtemelen ([^,)]+)", t)
+        return "ısıtıcı" + (f" (muht. {m.group(1)})" if m else "")
+    return re.sub(r"\s*\(%\d+\)", "", t)
 
 
 @st.cache_data(show_spinner=False)
@@ -187,6 +197,11 @@ with tab_k:
             m2.metric("Modelin cevabı", nice(out), "doğru" if ok else "yanlış",
                       delta_color="normal" if ok else "inverse")
             m3.metric("Yabancılık skoru", f"{z:+.2f}", f"eşik {clf.threshold_:+.2f}", delta_color="off")
+            h = EN.default_hours(row.label)
+            kwh, tl = EN.monthly(fv["p"], h)
+            st.info(f"**Güç:** {fv['p']:.0f} W ({fv['irms']:.2f} A, kayıt {fv['vrms']:.0f} V'ta alınmış). "
+                    f"Günde {h:g} saat kullanılırsa aylık ≈ {kwh:.1f} kWh → **{tl:.0f} TL** "
+                    f"({EN.TARIFE_TL_KWH:.2f} TL/kWh). Kendi kullanım sürenle hesap için: Canlı demo sekmesi.")
             a, b, c = st.columns(3)
             n = int(round(fs / fg))
             on = np.argmax(np.sqrt(np.mean(p.I ** 2, 1)) > 0.1 * np.median(np.sqrt(np.mean(p.I[p.steady] ** 2, 1))))
@@ -254,13 +269,17 @@ def play(scen, seed, honest):
     pool = S.ClipPool(groups=hold or None, seed=seed)
     segs = []
     pk = [p for _, p in S.packets(S.cycles(steps, pool, seed, segments=segs), Board(seed=seed))]
-    msgs = replay(pk, LivePipeline(clf), printer=None)
+    pipe = LivePipeline(clf)
+    msgs = replay(pk, pipe, printer=None)
+    sess = list(pipe.sessions)
+    if (o := pipe.open_session()) is not None:
+        sess.append(o)
     stm = Stream()
     for q in pk:
         stm.add(q)
     ii, _, _ = stm.arrays()
     m = len(ii) // 256
-    return msgs, segs, np.sqrt(np.mean(ii[: m * 256].reshape(m, 256) ** 2, 1))
+    return msgs, segs, np.sqrt(np.mean(ii[: m * 256].reshape(m, 256) ** 2, 1)), sess
 
 
 with tab_c:
@@ -282,7 +301,7 @@ with tab_c:
         if res is None:
             st.error("Senaryo okunamadı. Biçim: laptop:6,bos:3,…")
             st.stop()
-        msgs, segs, rms = res
+        msgs, segs, rms, sess = res
         m = len(rms)
         fig, ax = plt.subplots(figsize=(11, 3.2))
         tt = np.arange(m) / 50
@@ -294,11 +313,15 @@ with tab_c:
         for mm in msgs:
             col = OR if mm.kind == "cikarildi" else CO
             ax.axvline(mm.t, color=col, lw=1.2, ls="--")
+            if mm.kind in ("takildi", "degisti"):
+                ax.text(mm.t + 0.15, rms.max() * 0.80, "→ " + short(mm.label), fontsize=8, color="black",
+                        bbox=dict(facecolor="white", edgecolor="none", alpha=0.85, pad=1))
         ax.set_xlabel("s")
         ax.set_ylabel("akım RMS [A]")
         ax.set_ylim(0, rms.max() * 1.15)
         ax.spines[["top", "right"]].set_visible(False)
-        ax.set_title("Akış: mavi bant = gerçekte takılı, kesikli çizgi = canlı hattın kararı")
+        ax.set_title("Mavi bant ve mavi yazı = gerçekte takılı cihaz · kesikli çizgi ve siyah yazı (→) = canlı hattın kararı",
+                     fontsize=10)
         st.pyplot(fig, clear_figure=True)
         st.dataframe(pd.DataFrame([{"zaman [s]": round(x.t, 1), "mesaj": x.text,
                                     "gecikme [s]": None if np.isnan(x.latency_s) else round(x.latency_s, 2)}
@@ -307,6 +330,53 @@ with tab_c:
                  for s in segs if s.label != "bos"]
         with st.expander("Gerçekte olan"):
             st.dataframe(pd.DataFrame(truth), hide_index=True)
+
+        # --- güç, enerji ve fatura (T-07) ---
+        st.markdown("#### Güç ve enerji")
+        if not sess:
+            st.info("Bu akışta takılan cihaz yok.")
+        else:
+            st.dataframe(pd.DataFrame([{
+                "cihaz (sistemin cevabı)": nice(x["cihaz"]),
+                "açık kalma [s]": round(x["sure_s"], 1),
+                "ortalama güç [W]": round(x["p_w"]),
+                "gerilim [V]": round(x["vrms"]),
+                "enerji [Wh]": round(x["wh"], 3),
+                "not": "akış bittiğinde hâlâ takılı" if x.get("acik") else ""} for x in sess]), hide_index=True)
+            st.caption(f"Bu akışta toplam {sum(x['wh'] for x in sess):.2f} Wh. Enerji, her periyodun (20 ms) aktif "
+                       "gücünün (ortalama v·i) toplanmasıyla bulunuyor (T-07). Gerilim sütunu kaydın alındığı şebekeyi "
+                       "gösterir: PLAID kayıtları ABD'de 120 V'ta alındı, bu yüzden güçleri Türkiye'deki (230 V) "
+                       "değerlerinden farklı. Gerçek prizde kartın 230 V'ta ölçtüğü güç kullanılacak.")
+
+            st.markdown("#### Aylık faturaya etkisi")
+            c1, c2 = st.columns([1, 3])
+            tariff = c1.number_input("Birim fiyat [TL/kWh]", 0.0, 50.0, float(EN.TARIFE_TL_KWH), 0.01,
+                                     help=f"Mesken, vergiler dahil. Kaynak: {EN.TARIFE_KAYNAK}.")
+            days = c1.number_input("Ay kaç gün", 1, 31, EN.GUN_AY)
+            g = (pd.DataFrame([{"cihaz": nice(x["cihaz"]), "sinif": x["cihaz"], "p": x["p_w"]} for x in sess])
+                 .groupby("cihaz", sort=False).agg(sinif=("sinif", "first"), p=("p", "mean")).reset_index())
+            base = pd.DataFrame({"cihaz": g.cihaz, "güç [W]": g.p.round(0),
+                                 "günde kullanım [saat]": [EN.default_hours(c) for c in g.sinif]})
+            c2.caption("Güç, demodan ölçülen değer; günlük kullanım varsayılan bir tahmin. İkisini de tabloda "
+                       "değiştirebilirsin (hücreye çift tıkla).")
+            ed = c2.data_editor(base, hide_index=True, disabled=["cihaz"],
+                                key=f"fatura_{scen}_{seed}_{honest}")
+            res_ = [EN.monthly(float(p), float(h), tariff, int(days))
+                    for p, h in zip(ed["güç [W]"], ed["günde kullanım [saat]"])]
+            ed = ed.assign(**{"aylık [kWh]": [round(k, 2) for k, _ in res_], "aylık [TL]": [round(t, 1) for _, t in res_]})
+            a, b = st.columns([2, 1])
+            a.dataframe(ed, hide_index=True)
+            tot_kwh, tot_tl = ed["aylık [kWh]"].sum(), ed["aylık [TL]"].sum()
+            b.metric("Toplam aylık", f"{tot_tl:.0f} TL", f"{tot_kwh:.1f} kWh", delta_color="off")
+            fig, ax = plt.subplots(figsize=(7, 0.5 + 0.45 * len(ed)))
+            ax.barh(ed["cihaz"][::-1], ed["aylık [TL]"][::-1], color=CO)
+            for yy, vv in enumerate(ed["aylık [TL]"][::-1]):
+                ax.text(vv, yy, f" {vv:.0f} TL", va="center", fontsize=9)
+            ax.set_xlabel("aylık TL")
+            ax.spines[["top", "right"]].set_visible(False)
+            a.pyplot(fig, clear_figure=True)
+            st.caption("Hesap: güç [W] × günlük saat × gün ÷ 1000 = kWh; kWh × birim fiyat = TL. "
+                       "Tek zamanlı tarife varsayıldı; yıllık tüketim limitini aşan abonelerde birim fiyat daha yüksek.")
 
 
 # --- 4. Testler ------------------------------------------------------------

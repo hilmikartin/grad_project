@@ -472,6 +472,24 @@ Kart olmadan, kusurları bilinen sanal bir kartla (~20 s):
 
 **Jüri sorusu:** "Güç ölçümünüz ne kadar doğru?" → Sanal kartlarda kalibrasyon referansı birebir tutturuyor; doğruluk referansın doğruluğuyla sınırlı. Wattmetre yerine multimetre (V) ve kettle direnci (R) kullanıldı; hata yaklaşık 2·δV − δR. Gerçek kartla ölçülen değer raporda verilecek.
 
+### 3.17 Güç, enerji ve fatura — `src/energy.py`, canlı hat, panel (teori.md T-07)
+
+| # | Dene | Önce tahmin et | Neye bak |
+|---|---|---|---|
+| 1 | Panelde Canlı demo → varsayılan senaryo, tohum 0 → Oynat | 1400 W'lık bir ısıtıcı 6 s çalışınca kaç Wh harcar? | "Güç ve enerji" tablosunun ısıtıcı satırları |
+| 2 | Aynı sayfada fatura tablosunda laptopun günlük kullanımını 4'ten 8 saate çıkar | Aylık TL tam iki katına mı çıkar? Toplam ne kadar değişir? | "aylık [TL]" sütunu ve "Toplam aylık" |
+| 3 | `results/13_enerji_dogrulama_2tur.csv` ve `_1tur.csv`'yi aç, `hata_yuzde` sütununa bak | Hangi cihazlarda enerji eksik ölçülüyor? Sensörden 1 tur geçirince ne olur? | Büyük hatalı satırların `sinif` ve `V` sütunları |
+
+<details><summary><b>Kontrol</b> (7 Aralık'ta ölçüldü)</summary>
+
+1. **Hesap: 1400 W × 6 s ÷ 3600 = 2.33 Wh. Ölçülen 2.23 ve 2.41 Wh** (1396 W × 5.7 s ve 1467 W × 5.9 s). Senaryoda 6 s yazıyor ama cihaz o 6 saniyenin içinde biraz geç açılıyor; süre açılıştan ölçülüyor. Kettle'ın 2.23 Wh'i gerçeğinden (2.31 Wh) %3.6 eksik: bu kayıt 120 V'ta ~13 A çekiyor ve kartın aralığını aşıyor (3. soru).
+2. **Evet, tam iki katı: 17.1 TL → 34.2 TL;** toplam 92 TL'den 109 TL'ye çıkıyor. Hesap doğrusal (güç × saat × gün × fiyat). İlginç olan: laptop kettle'dan 30 kat az güç çektiği halde, günde 4 saatle aylık faturada kettle'ın (15 dk) yarısı kadar yer tutuyor. Faturayı güç değil **güç × süre** belirler.
+3. **Eksik ölçülenler 120 V'luk ısıtıcılar ve elektrikli süpürgeler.** Isıtıcıların tepe akımı 17–19 A, süpürgelerin açılış tepesi 45–49 A; 2 turla ×1 kanalı en fazla 16.5 A tepe ölçebiliyor. Kesilen tepe, eksik güç demek: 30 oturumun 8'inde hata %0.3–3.6. **1 turla** tam ölçek 33 A: yalnızca süpürgenin açılışı aşıyor, en büyük hata %0.44. Kırpılmayan oturumlarda hata ±%0.01: yöntem doğru, sınır sensör aralığı.
+
+</details>
+
+**Jüri sorusu:** "Faturaya etkiyi nasıl hesaplıyorsunuz, ne kadar doğru?" → Her 20 ms'de aktif gücü (ortalama v·i) hesaplayıp süreyle çarparak enerjiyi topluyoruz. Simülasyonda ölçülen enerji gerçeğinden ±%0.01 sapıyor, yeter ki akım sensörün aralığını aşmasın. Aşarsa eksik ölçüyor; bu yüzden yüksek güçlü cihazlarda sensörden 1 tur geçiyoruz. Gerçek kartta doğruluğu kalibrasyon referansı belirleyecek (T-06). Aylık TL için kullanım süresi bir varsayım, kullanıcı değiştirebiliyor.
+
 ---
 
 ## 4. Sıfırdan yazma alıştırmaları

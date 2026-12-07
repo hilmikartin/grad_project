@@ -753,14 +753,29 @@ Canlı akışta "cihaz şimdi takıldı / çıkarıldı / kademesi değişti" di
 
 ## 13p. `panel.py` — kontrol paneli (Streamlit)
 
-Bütün araçları tarayıcıdan düğmeyle çalıştırmak için. Kendi hesabı yok; yalnızca `src/` içindeki fonksiyonları çağırıyor. Kurulum `pip install streamlit`, çalıştırma `streamlit run panel.py`.
+Bütün araçları tarayıcıdan düğmeyle çalıştırmak için. Kendi hesabı yok; yalnızca `src/` içindeki fonksiyonları çağırıyor. Kurulum `pip install -r requirements.txt`, çalıştırma `python -m streamlit run panel.py`. Kullanım kılavuzu: `panel-kullanim.md`.
 
 - **Eğitim ve değerlendirme:** `train.evaluate` + `summarize`. Model (RF/XGB), öznitelik seti, bölme (cihaz/rastgele) ve seed sayısı seçilir. Makro F1'i T-01'le karşılaştırır, sınıf F1'lerini ve karışıklık matrisini çizer.
 - **Tek kayıt:** Kayıt seçilir, `simulator._records` ile ham kayıt okunur, `process_record` + öznitelikler çıkarılır. `live.train_model([o cihaz])` ile model o cihaz hariç eğitilir (dürüst). Açılış anı, temsilci periyot, V-I eğrisi, sınıf olasılıkları ve yabancılık skoru gösterilir.
-- **Canlı demo:** `simulator` + `live.LivePipeline` + `replay`. Senaryo yazılır; akımın RMS'i, gerçekte takılı olduğu bantlar ve canlı hattın kararları tek grafikte, mesajlar tabloda.
+- **Canlı demo:** `simulator` + `live.LivePipeline` + `replay`. Senaryo yazılır; akımın RMS'i, gerçekte takılı olduğu bantlar (mavi yazı) ve canlı hattın kararları (siyah yazı, `short`) tek grafikte, mesajlar tabloda. Altında `pipe.sessions`'tan güç ve enerji tablosu ve aylık fatura hesabı (13q).
 - **Testler:** `receiver.self_test`, `simulator.self_test`, `calibrate --sim`. Çıktıyı yakalayıp GEÇTİ ya da KALDI gösterir.
 - **Kayıtlar:** `kayitlar/kayitlar.csv` özeti (T-05) ve `kalibrasyon/kal_*.json` dosyaları (T-06).
 - Streamlit her tıklamada betiği baştan çalıştırır. Sonuçların kaybolmaması için seçimler `st.session_state`'te tutulur; ağır hesaplar `st.cache_data` / `st.cache_resource` ile önbellekte.
+
+## 13q. `src/energy.py` ve canlı hattın enerji sayacı — güç, enerji, fatura (T-07)
+
+- `energy.py` küçük ve bağımsız:
+  - `cycle_power(v, i)`: bir periyodun aktif gücü, `mean(v·i)`.
+  - `monthly(p_w, saat, tarife, gün)`: `(kWh, TL)`.
+  - `TARIFE_TL_KWH = 3.24`, `GUNLUK_SAAT` (sınıf başına varsayılan günlük kullanım), `default_hours(label)`, `class_of(label)` ("rezistif ısıtıcı (muhtemelen sac_kurutma, %52)" → `sac_kurutma`).
+  - `python -m src.energy`: kendini sınama (2300 W'lık direnç, saf bobinde 0 W, 30 kWh hesabı).
+- `live.LivePipeline` içinde:
+  - `_cycle`: her periyotta `total_j += p/50`; takılı bir cihaz varsa `sess["j"]`'ye de ekler (gerilimin karesini de toplar, ortalama gerilim için).
+  - Açılma olayı gelince, oturum yoksa `_open_session(onset)`: açılıştan tespite kadar geçen periyotların enerjisini tampondan (`self.cyc`) ekleyerek sayacı başlatır. Kademe değişiminde (oturum varken) yeni oturum açılmaz.
+  - Kapanma olayında `_close_session(off)`: kapanış anından sonra sayılmış periyotları çıkarır; süre, ortalama güç, Wh ve gerilimi `self.sessions`'a ekler ve ÇIKARILDI mesajına yazar.
+  - `open_session()`: akış bittiğinde hâlâ takılı cihazın o ana kadarki değerleri (panel "hâlâ takılı" diye gösterir).
+  - `_status` mesajına toplam Wh eklendi.
+- Panelde fatura tablosu `st.data_editor`: güç ve günlük saat elle değiştirilebilir; kWh ve TL her değişiklikte yeniden hesaplanır. Aynı cihaz birden çok kez takıldıysa ortalama gücü alınır.
 
 ---
 
