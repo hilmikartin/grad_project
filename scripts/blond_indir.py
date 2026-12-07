@@ -10,6 +10,7 @@ Sinyal işleme klasöründen çalıştır:
 
 Erişim: önce WebDAV, olmazsa FTP (kullanıcı adı ve şifre m1375836). Sayfada başka bir şifre yazıyorsa
 sonuna ekle: --sifre XXXX
+Daha hızlı indirmek için aynı anda birkaç dosya: --paralel 4
 
 İndirilenler: data/blond/<tarih>/<ünite>/...  Yarıda kalırsa aynı komutu yeniden çalıştır; inmiş dosyaları
 atlar, yarım kalanı kaldığı yerden sürdürür. Yalnızca Python'un kendi kütüphanelerini kullanır.
@@ -238,18 +239,25 @@ def gather(be, date, units, window):
     return todo
 
 
-def run(todo, be, yes):
+def run(todo, be, yes, workers=1):
     total = sum(s for *_, s in todo)
     left = sum(s for _, p, s in todo if not (p.exists() and p.stat().st_size == s))
     print(f"Toplam {len(todo)} dosya, {gb(total)}; inecek {gb(left)}. Hedef: {OUT}")
     if not yes and input("İndirilsin mi? (e/h) ").strip().lower() not in ("e", "evet", "y"):
         return
     t0, done = time.time(), 0
-    for i, (remote, dest, size) in enumerate(todo, 1):
-        st = be.download(remote, dest, size)
-        done += size if st == "indi" else 0
-        rate = done / max(time.time() - t0, 1e-6) / 1e6
-        print(f"  [{i}/{len(todo)}] {st:4s} {dest.parent.name}/{dest.name[:40]}  ({rate:.1f} MB/s)", flush=True)
+    workers = workers if isinstance(be, DAVBackend) else 1      # FTP bağlantısı paylaşılamaz
+    if workers > 1:
+        print(f"Aynı anda {workers} dosya indiriliyor.")
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+    with ThreadPoolExecutor(workers) as ex:
+        futs = {ex.submit(be.download, remote, dest, size): (dest, size) for remote, dest, size in todo}
+        for i, fut in enumerate(as_completed(futs), 1):
+            dest, size = futs[fut]
+            st = fut.result()
+            done += size if st == "indi" else 0
+            rate = done / max(time.time() - t0, 1e-6) / 1e6
+            print(f"  [{i}/{len(todo)}] {st:4s} {dest.parent.name}/{dest.name[:40]}  ({rate:.1f} MB/s)", flush=True)
 
 
 def main(argv=None):
@@ -259,6 +267,7 @@ def main(argv=None):
         return
     cmd, yes = argv[0], "--evet" in argv
     password = argv[argv.index("--sifre") + 1] if "--sifre" in argv else TOKEN
+    workers = int(argv[argv.index("--paralel") + 1]) if "--paralel" in argv else 1
     date = "2016-11-08" if cmd == "plan3" else "2017-03-14"
     be = connect(date, password)
     if cmd == "deneme":
@@ -278,7 +287,7 @@ def main(argv=None):
                 print(f"  {n}: {len(fs)} dosya, {gb(sum(fs))}")
         return
     date, units, window = PLANS[cmd]
-    run(gather(be, date, units, window), be, yes)
+    run(gather(be, date, units, window), be, yes, workers)
 
 
 if __name__ == "__main__":
