@@ -25,6 +25,13 @@
 #include <stdint.h>
 #include <stddef.h>
 
+/* PC -> MCU komutlari (tek bayt, USART RX). Kalibrasyon araci (python -m src.calibrate) gonderir.
+ * 'C': kalibrasyon modu -> TYPE_CAL paketleri (x1, x8, gerilim; 3 kanal)
+ * 'N': normal mod       -> TYPE_NORMAL paketleri (secilen akim kanali, gerilim)
+ * RX kesmesinde tek bayt okuyup bir bayragi degistirmek yeterli; bir sonraki DMA yarisindan itibaren gecerli. */
+#define PKT_CMD_CAL     'C'
+#define PKT_CMD_NORMAL  'N'
+
 #define PKT_SYNC0          0xA5u
 #define PKT_SYNC1          0x5Au
 #define PKT_TYPE_NORMAL    0u

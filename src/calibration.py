@@ -141,3 +141,26 @@ def step_kettle(v_cycle, i_cycle, ref_vrms, ref_irms, cal: Calibration, min_rel=
         phase = (0.0, float(np.average(e, weights=w)), 0.0)
     info = {"harmonikler": use.tolist(), "e_olculen": e.round(3).tolist()}
     return replace(cal, k_v=float(k_v), k_i=float(k_i), phase=phase), info
+
+
+# ---------------------------------------------------------------------------
+# Dosya: kalibrasyon sonucu JSON olarak saklanır (canlı hat, kayıt aracı ve alıcı okur)
+# ---------------------------------------------------------------------------
+def save_json(cal: Calibration, path, extra: dict | None = None):
+    import json
+    from dataclasses import asdict
+    from pathlib import Path
+    d = asdict(cal)
+    d["phase"] = list(cal.phase)
+    if extra:
+        d["_bilgi"] = extra
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    Path(path).write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def load_json(path) -> Calibration:
+    import json
+    from pathlib import Path
+    d = json.loads(Path(path).read_text(encoding="utf-8"))
+    d["phase"] = tuple(d.get("phase", (0.0, 0.0, 0.0)))
+    return Calibration(**{k: v for k, v in d.items() if k in Calibration.__dataclass_fields__})

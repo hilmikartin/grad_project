@@ -87,7 +87,9 @@
 - [x] H: kalibrasyon yazılımı (`src/calibration.py`, teori.md D-14). 30 sanal kusurlu kartta P hatası %7.6 → %0.6 (medyan), %95'i %1.6; kettle eşdeğer fazı her kartta ±0.004° (hedef ±0.3°). Düzeltme gerilime uygulanıyor.
 
 **D-14'ten çıkan görevler:**
-- [ ] Firmware: kalibrasyon modu (iki akım kanalı birlikte, birkaç saniye) ve kalibrasyon değerlerinin PC'de bir dosyada saklanması.
+- [ ] Firmware: kalibrasyon modu. USART RX'te `'C'` gelince TYPE_CAL (×1, ×8, V), `'N'` gelince TYPE_NORMAL (`firmware/protocol.h`: `PKT_CMD_CAL`, `PKT_CMD_NORMAL`). PC tarafı hazır: `python -m src.calibrate --port COMx` (T-06); firmware desteklemese de yedek yolla çalışır.
+- [x] Kalibrasyon değerlerinin PC'de dosyada saklanması: `kalibrasyon/kal_<tarih>.json`; `live` ve `collect` `--kalibrasyon` ile okur.
+- [ ] Kalibrasyon için: multimetrenin AC gerilim doğruluğunu kılavuzundan oku (güç doğruluğumuz bununla sınırlı, T-06); kettle'ın direncini fişi çekiliyken ölç.
 - [ ] Wattmetrenin (GeSi PM-145) doğruluğunu kılavuzundan oku; D-14'te ±%1 varsayıldı.
 - [ ] Kart gelince bölüm laboratuvarında sinyal jeneratörüyle birkaç frekansta (50, 250, 750 Hz) kanallar arası fazı doğrudan ölç; a/h + b + c·h modelini sına.
 - [ ] D: V-I öznitelikleri.
@@ -237,7 +239,7 @@ Aşağıdaki haftalık liste (Bölüm 3) ayrıntı ve geçmiş için duruyor. Ç
 ### Hafta 4 · 21 – 27 Aralık · Donanım entegrasyonu *(donanım gelmiş olmalı)*
 - [ ] ZMPT modülü kontrolü: kartın üzerindeki op-amp'i kontrol et (LM358 mi?). 5 V ile besle, 10k/20k bölücü sonrası çıkışın 0–3.3 V'ta kaldığını osiloskopla doğrula. Kazanç potunu ayarla ve sonra sabitle (teori.md Bölüm 2.7).
 - [ ] Filtre parçaları: akım kanalı 910 Ω + 68 nF, gerilim kanalı 10k/20k + 10 nF. %1 direnç, film kondansatör, akım girişine 2 × 1N5819 Schottky diyot (gerilim kanalında diyot yok, teori.md 2.7). 20 kΩ = 2 × 10 kΩ seri. Kesin değerler belli olunca `config.AAF_CUTOFF_HZ`'yi güncelle.
-- [ ] Kalibrasyon: ADC ofseti, akım/gerilim kazancı, ×1/×8 kanal geçişi, V-I faz farkı (kettle ile). Yazılım hazır: `src/calibration.py` (D-14), üç kayıt: sıfır yük, lamba, kettle + wattmetre.
+- [ ] Kalibrasyon: `python -m src.calibrate --port COMx` (T-06). Üç kayıt: sıfır yük, akkor lamba (40–200 W), kettle + multimetre (V ve fişi çekiliyken R).
 - [ ] RMS ve güç ölçümünü ticari bir priz tipi enerji ölçerle karşılaştır
 - [ ] Laptop adaptörünü 12.8 ve 51.2 kHz'de kaydet, D-05 karşılaştırmasını gerçek veriyle tekrarla. Fark anlamlıysa aşırı örneklemeye geç.
 - [ ] Kendi veri toplama: her cihaz ve her mod için en az 20 açma-kapama kaydı. Saç kurutma makinesinin her kademesini ayrı kaydet. Açılış anları periyodun farklı noktalarına yayılsın (D-09). Araç hazır: `python -m src.collect` (T-05). Plan:
@@ -302,3 +304,4 @@ Hafta 3'teki simülatörlü canlı demo ve veri setleri üzerindeki sonuçlar su
 | 7 Ara 2026 | Canlı hat tamam (T-04): simülatör → olay → öznitelik → "tanımadım" kapılı sınıflandırıcı → ekran. Görülmemiş cihazlarda doğru isim 0.82, hiyerarşik dahil 0.94, gecikme 1.2 s. Proje kayıt defteri (`kayit-defteri.md`) başladı. Sıradaki: kalibrasyon aracı ve kayıt aracı (kart haftası için), demo ekranı. |
 | 7 Ara 2026 | Veri toplama aracı (`collect.py`, T-05) hazır: TAK/ÇIKAR, otomatik kontrol, `kayitlar.csv`. Kayıt planı Hafta 4'e yazıldı. |
 | 7 Ara 2026 | D-15 (BLOND): 50 Hz'de 11 hiç görülmemiş laptopun hepsi tanındı, "tek laptop" endişesi kapandı. Monitör/PC "laptop" sanılıyor (aynı fizik). GitHub'a yedek (private repo) bağlandı. |
+| 7 Ara 2026 | Kalibrasyon aracı (`calibrate.py`, T-06): sanal kartlarda referansı birebir tutturuyor, güç doğruluğu multimetreyle sınırlı. Canlı hatta eksik olan faz düzeltmesi eklendi. Firmware'e `'C'`/`'N'` komutu eklenmeli. |

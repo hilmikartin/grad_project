@@ -47,11 +47,8 @@ COLUMNS = ["dosya", "tarih", "cihaz", "sinif", "kademe", "tekrar", "etiket_guc_w
 
 
 def load_calibration(path) -> Calibration | None:
-    if not path:
-        return None
-    d = json.loads(Path(path).read_text(encoding="utf-8"))
-    d["phase"] = tuple(d.get("phase", (0, 0, 0)))
-    return Calibration(**{k: v for k, v in d.items() if k in Calibration.__dataclass_fields__})
+    from .calibration import load_json
+    return load_json(path) if path else None
 
 
 # ---------------------------------------------------------------------------

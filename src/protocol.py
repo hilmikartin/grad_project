@@ -38,6 +38,11 @@ SYNC = b"\xA5\x5A"
 VERSION = 1
 TYPE_NORMAL, TYPE_CAL = 0, 1
 FLAG_GAIN8, FLAG_OVERRUN, FLAG_CLIP = 0x01, 0x02, 0x04
+# PC → MCU komutları (tek bayt, CP2102'nin TX'inden STM32'nin USART RX'ine). Firmware bunları desteklemiyorsa
+# kalibrasyon aracı yedek yolla çalışır (calibrate.py): ×1 ofseti kettle kaydından, ×8 kazancı nominal.
+CMD_CAL = b"C"          # kalibrasyon moduna geç: TYPE_CAL paketleri (×1, ×8, gerilim)
+CMD_NORMAL = b"N"       # normal moda dön: TYPE_NORMAL paketleri
+
 N_SAMPLES = 256
 CHANNELS = {TYPE_NORMAL: 2, TYPE_CAL: 3}
 HEADER = struct.Struct("<BBHI")          # type, flags, n, sample_index (sync hariç)

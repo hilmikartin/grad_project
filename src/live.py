@@ -31,7 +31,7 @@ import numpy as np
 import pandas as pd
 
 from . import config, events as E, features as ft, preprocess as pp, protocol as P, train as T
-from .calibration import Calibration
+from .calibration import Calibration, correct_phase, load_json
 from .hardware import Board
 from .openset import HEATERS, UNKNOWN, OpenSetClassifier
 from .receiver import to_physical
@@ -185,7 +185,8 @@ class LivePipeline:
         a = max(ev.onset - PRE, k0)
         v, i = self._window(a, k)
         p = pp.process_record(v, i, FS, F, apply_hw_filter=False)
-        fv = ft.feature_vector(p.v_cycle, p.i_cycle)
+        v_cycle = correct_phase(p.v_cycle, self.cal)          # kalibrasyonun faz düzeltmesi (D-14)
+        fv = ft.feature_vector(v_cycle, p.i_cycle)
         fv.update(ft.transient_features(p.I, p.steady, p.f_est))
         x = np.array([[fv.get(c, np.nan) for c in COLS]], float)
         bad = ~np.isfinite(x[0])
@@ -329,7 +330,7 @@ def main(argv=None):
         from .receiver import open_port
         clf = train_model([], 0)
         board = Board()
-        cal = Calibration(**json.load(open(args.kalibrasyon))) if args.kalibrasyon else None
+        cal = load_json(args.kalibrasyon) if args.kalibrasyon else None
         with open_port(args.port, args.baud) as ser:
             ser.reset_input_buffer()
             run(ser, LivePipeline(clf, board, cal, status_every_s=args.durum))

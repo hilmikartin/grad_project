@@ -11,6 +11,7 @@ Bu belge `bitirme` klasöründeki kod dosyalarının **birbirine nasıl bağland
 | Klasör | Mutfakta karşılığı | Ne var | Çalıştırılır mı? |
 |---|---|---|---|
 | `data/` | Malzeme deposu | Ham ölçüm kayıtları (PLAID, WHITED, COOLL, BLOND) | Hayır, okunur |
+| `kalibrasyon/` | Terazinin ayar kâğıdı | Kalibrasyon sonuçları (`kal_<tarih>.json`) ve ham kayıtları | Hayır, okunur |
 | `kayitlar/` | Kendi bahçemiz | Prototipten aldığımız kayıtlar (`collect.py`) ve özet tablosu | Hayır, okunur |
 | `src/` | Mutfak aletleri | Ortak fonksiyonlar | **Hayır**, başka dosyalar kullanır |
 | `scripts/` | Tarifler | Deneyler, her biri bir soruya cevap arar | **Evet** |
@@ -95,6 +96,7 @@ Kod, kartının yaptığı işi bilgisayarda taklit ediyor:
  src/receiver.py          ──▶ config, protocol, calibration, hardware (+ pyserial)
  src/simulator.py         ──▶ config, loader, preprocess, protocol, hardware (+ 05'in tablosu)
  scripts/12_blond         ──▶ loader (BLOND), preprocess, features, train, openset
+ src/calibrate.py         ──▶ calibration, preprocess, protocol, receiver, hardware (+ simulator, --sim için)
  src/collect.py           ──▶ config, events, protocol, receiver, calibration, hardware (+ simulator, --sim için)
  src/live.py              ──▶ config, events, features, preprocess, protocol, train, openset, receiver,
                               calibration, hardware (+ simulator, sim ve degerlendir için)
@@ -199,6 +201,7 @@ Hiçbir alıştırma `data/` klasörünü okumaz.
 | `protocol.py` | Kart ile bilgisayarın paket formatı: kodlama, kanal seçimi, CRC ve bayt akışından paket çıkaran `Parser`. C karşılığı `firmware/protocol.h`. | `encode`, `choose_gain`, `crc16`, `Parser` | sync, CRC, örnek indeksi, kayıp paket |
 | `receiver.py` | Seri porttan paketleri okur, denetler, volta/ampere çevirir, kaydeder. `python -m src.receiver test / izle / kaydet / oku`. | `to_physical`, `Stream`, `save_recording`, `load_recording`, `read_packets` | seri port, canlı denetim, ham kayıt |
 | `simulator.py` | Kartın yerine geçer: veri setindeki kayıtlardan bir senaryo ("laptop:10,bos:3,…") kurar, kartın göndereceği paketlerin aynısını üretir (dosyaya ya da gerçek zamanlı `SimSerial`). | `ClipPool`, `cycles`, `packets`, `SimSerial`, `simulate_to_file` | senaryo, doğruluk tablosu, B planı |
+| `calibrate.py` | Kalibrasyon aracı: kartla üç kayıt (sıfır yük, lamba, kettle + multimetre), `calibration.py`'nin hesabı, sonuç `kalibrasyon/kal_<tarih>.json`. Kalibrasyon modu yoksa yedek yol. | `run`, `measure`, `report`, `SimSource`, `Replay` | ofset, ×8 kazancı, faz, referans hatası |
 | `collect.py` | Veri toplama: prototipten (ya da simülatörden) cihaz takma/çıkarma kayıtları; her tekrarda TAK/ÇIKAR, kontrol, düzenli dosya adı ve `kayitlar/kayitlar.csv`. | `record_once`, `check`, `iter_records`, `show_index` | kendi verimiz, sıfır yük, tekrar, uyarı |
 | `live.py` | Canlı hat: paketlerden olay tespiti, öznitelik ve "tanımadım" kapılı sınıflandırmayla ekrana "TAKILDI → laptop" / "ÇIKARILDI". Simülatörle, gerçek kartla ya da kayıttan çalışır. | `LivePipeline`, `train_model`, `holdout_groups`, `run`, `replay`, `evaluate` | canlı demo, gecikme, dürüst demo (görülmemiş cihaz) |
 | `calibration.py` | Kartın ham kodlarını volt ve ampere çevirir; üç kalibrasyon kaydından (sıfır yük, lamba, kettle + wattmetre) ofset, ölçek, ×8 kazancı ve harmonik başına faz düzeltmesini çıkarır. | `Calibration`, `convert`, `correct_phase`, `step_offsets`, `step_gain8`, `step_kettle` | ofset, ölçek, PGA kazancı, faz öncülüğü, a/h + b + c·h |

@@ -740,6 +740,17 @@ Canlı akışta "cihaz şimdi takıldı / çıkarıldı / kademesi değişti" di
   - A2/C2: kararlı kesitler, `olceksiz+mutlak` ile.
   - Grafik `12_blond.png`.
 
+## 13o. `src/calibrate.py` — kalibrasyon aracı (T-06)
+
+- `run(kaynak, board, ref_v, ref_r, ref_i)`: üç adım.
+  1. **Sıfır yük:** `CMD_CAL` gönderir, 3 s kaydeder. Kalibrasyon paketi geldiyse `step_offsets` ve gürültü (LSB). Gelmediyse yedek yol: ×8 ve V ofseti normal paketlerden.
+  2. **Lamba:** yalnızca kalibrasyon modunda. `step_gain8`. ×8 taşıyorsa ya da akım çok küçükse uyarır.
+  3. **Kettle:** `CMD_NORMAL` gönderir, kaydeder. Yedek yolda ×1 ofsetini buradan alır. Multimetre değerlerini sorar, `measure` ile temsilci periyotları çıkarır, `step_kettle` ile ölçekleri ve fazı hesaplar. Öncesi ve sonrası ölçümleri de raporlar.
+- `measure(paketler, board, cal)`: `Stream` → `process_record` → `correct_phase` → V, I, P, PF.
+- `report(rapor)`: kalibrasyonsuz ↔ kalibrasyonlu ↔ referans tablosu, faz modeli, uyarılar.
+- Kaynaklar: `PortSource` (seri port, komut gönderir), `SimSource` (kusurları bilinen sanal kart; saf dirençli 2 kW kettle), `Replay` (daha önce kaydedilmiş `sifir/lamba/kettle.npz`).
+- `main`: sonucu `kalibrasyon/kal_<tarih>.json`'a yazar (`calibration.save_json`). Ham kayıtlar `kalibrasyon/<tarih>/`'e gider; `--kayitlar` ile yeniden hesaplanabilir.
+
 ---
 
 ## 14. Çalıştırma sırası ve bağımlılıklar

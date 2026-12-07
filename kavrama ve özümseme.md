@@ -452,6 +452,26 @@ Bu bölümdeki denemeler ölçülmüş sonuçlara dayanıyor; çalıştırmak 14
 
 **Jüri sorusu:** "Modeliniz yalnızca 60 Hz'lik Amerikan laptoplarıyla mı eğitildi? Türkiye'de çalışır mı?" → 11 farklı Alman laptopunda (230 V / 50 Hz, hiç görülmemiş) RF'nin hepsini laptop olarak tanıdığını gösterdik (D-15). Laptopun akımı çekme biçimi şebekeden bağımsız bir fizik.
 
+### 3.16 Kalibrasyon aracı — `src/calibrate.py` (teori.md T-06)
+
+Kart olmadan, kusurları bilinen sanal bir kartla (~20 s):
+
+| # | Dene | Önce tahmin et | Neye bak |
+|---|---|---|---|
+| 1 | `python -m src.calibrate --sim --otomatik` | Kalibrasyonsuz kart gücü ne kadar yanlış ölçer? Kalibrasyondan sonra ne kalır? | "W" satırı ve en alttaki "P hatası" |
+| 2 | Aynısını `--kal-modu-yok` ile çalıştır | Firmware kalibrasyon modunu desteklemeseydi ne kaybederdik? | ×8 kazancı satırı ve uyarılar |
+| 3 | Kalan P hatası nereden geliyor? (İpucu: P = V²/R) | V'yi %1 fazla okursan P ne kadar şaşar? | — |
+
+<details><summary><b>Kontrol</b> (7 Aralık'ta ölçüldü)</summary>
+
+1. **Kalibrasyonsuz −18.6% (tohum 3), kalibrasyonlu referansa göre 0.0%; gerçek güce göre +3.2%.** Gerilim kanalının ölçeği (ZMPT potu, ±%20) en büyük hata kaynağı. Kalibrasyon araca verilen referansı birebir tutturuyor. Gerçeğe göre kalan +3.2% ise sanal multimetrenin hatası.
+2. **Ofsetler ve ölçekler yine doğru; ×8 kazancı nominal 8 kalıyor (gerçek 7.984), araç uyarıyor.** ×8 yalnızca küçük akımlarda kullanıldığı için laptop gibi 0.3–2 A cihazlarda akım ~%0.2–1.5 hatalı olur. Firmware'e `'C'`/`'N'` komutunu eklemek bu kaybı kapatıyor.
+3. **P ≈ V²/R olduğu için V'deki %1 hata P'ye %2 olarak yansır; R'deki %1 hata −%1.** Referans kusursuz verilince P hatası 5 sanal kartın hepsinde %0.00. Yani gerçek kartta güç doğruluğumuz, multimetremizin doğruluğu kadar olacak. Kullanacağın multimetrenin AC gerilim doğruluğu kılavuzunda yazar (tipik ±%0.5–1).
+
+</details>
+
+**Jüri sorusu:** "Güç ölçümünüz ne kadar doğru?" → Sanal kartlarda kalibrasyon referansı birebir tutturuyor; doğruluk referansın doğruluğuyla sınırlı. Wattmetre yerine multimetre (V) ve kettle direnci (R) kullanıldı; hata yaklaşık 2·δV − δR. Gerçek kartla ölçülen değer raporda verilecek.
+
 ---
 
 ## 4. Sıfırdan yazma alıştırmaları

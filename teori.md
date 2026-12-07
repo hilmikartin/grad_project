@@ -1494,6 +1494,37 @@ Denediğimiz her şey, olumsuz sonuç verse bile buraya yazılıyor. Amaç, rapo
 
 ---
 
+### T-06 · Kalibrasyon aracı (`calibrate.py`): D-14'ün hesabını gerçek karta bağlamak
+
+- **Basitçe:** `calibration.py` (D-14) kalibrasyonun hesabını yapıyordu, ama yalnızca hazır dizilerle ve sanal kartlarda. `calibrate.py` bu hesabı gerçek kartla kullanılır hale getiriyor:
+  - üç kaydı ekranda talimatlarla alıyor: sıfır yük, lamba, kettle,
+  - multimetre değerlerini soruyor,
+  - sonucu bir dosyaya (`kalibrasyon/kal_<tarih>.json`) yazıyor; canlı hat ve kayıt aracı `--kalibrasyon` ile bu dosyayı okuyor,
+  - kalibrasyon öncesi ve sonrası ölçümleri referansla karşılaştıran kısa bir rapor veriyor.
+- **Tarih:** 7 Aralık 2026
+
+> **Sezgi: Terazinin darasını almak ve ayarlamak.** Mutfak terazisini kullanmadan önce boşken sıfırlarsın (dara): bu bizim 1. adım, ofsetler. Sonra ağırlığını bildiğin bir şeyi koyup doğru gösteriyor mu diye bakarsın: bu 3. adım, kettle ve multimetre. Terazinin iki ayrı hassasiyet kademesi varsa, ikisine aynı anda aynı şeyi tartıp oranlarını bulursun: bu 2. adım, lamba ile ×8/×1 oranı. Ayarı yaparken kullandığın "bilinen ağırlık" ne kadar doğruysa ayarın da o kadar doğru olur.
+
+- **Kararlar:**
+  - **Kalibrasyon modu bir komutla açılıyor.** Bilgisayar karta `'C'` gönderiyor; kart iki akım kanalını birlikte gönderen kalibrasyon paketlerine geçiyor. `'N'` ile normal moda dönüyor (`protocol.py` / `protocol.h`: `CMD_CAL`, `CMD_NORMAL`). Firmware'e eklenecek tek şey, RX kesmesinde bir bayrağı değiştirmek.
+  - **Firmware bunu henüz desteklemiyorsa yedek yol var:**
+    - ×8 ofseti, boştaki normal paketlerden (boşta ×8 seçilir).
+    - ×1 ofseti, kettle kaydından (rezistif akımda DC bileşen yok; tam periyot ortalaması ×1'in merkezini verir).
+    - ×8 kazancı nominal 8 kalır ve araç bunun için uyarı verir.
+  - **Referans wattmetre değil multimetre** (6 Aralık kararı): V, kettle çalışırken multimetreden okunur; I = V / R, R kettle'ın fişi çekiliyken ölçülen direncidir.
+  - **Canlı hat artık faz düzeltmesini de uyguluyor:** `live._classify`'da `correct_phase`. Eksikti; ofset ve ölçek uygulanıyordu, faz uygulanmıyordu.
+- **Doğrulama (`python -m src.calibrate --sim`, kusurları bilinen sanal kartlar, D-14 aralıkları):**
+  - Ofsetler LSB'sine kadar bulunuyor. Örneğin bir kartta ×1 −33.1, ×8 −15.8, V +24.1 LSB; gerçek değerler de aynı.
+  - ×8 kazancı 4 haneye kadar bulunuyor: 7.9835 ↔ gerçek 7.9840.
+  - Kalibrasyonsuz güç hatası −20 ile +2% arasındaydı.
+  - **Referans kusursuz olsaydı kalibrasyon sonrası P hatası 5 kartın hepsinde %0.00 çıkıyor.** Multimetre hatası ±%0.5 (V ve R ayrı ayrı) varsayılınca P hatası %0.1–3.2. Yani kalan hatanın tamamı referanstan geliyor: P ≈ V²/R olduğu için hata yaklaşık 2·δV − δR.
+  - Faz modeli, ölçülebilen harmoniklerde (gerilimde ≥ %0.3) gerçeğe 0.3–0.8° yakın. Ölçülemeyen harmoniklerde model tahmin ediyor.
+  - Firmware'de kalibrasyon modu yokken (yedek yol): ofsetler ve ölçekler yine doğru; ×8 kazancı ±%1.5'e kadar hatalı kalabiliyor.
+- **Dikkat (gerçek kettle):** Simülasyonda kettle akımı saf direnç olarak üretildi. Veri setlerindeki kettle kayıtlarında 3. harmoniğin fazı −21°'ye kadar sapıyor; bunun nedeni ölçüm zincirleri ya da kettle'ın tam saf direnç olmaması. Gerçek kettle'da faz modelinin 3., 5. ve 7. harmoniklerdeki değeri bu yüzden şüpheli olabilir; araç ölçülen e(h)'yi raporluyor, aşırı değerler gözle kontrol edilmeli.
+- **Dosyalar:** `src/calibrate.py`; `src/calibration.py` (`save_json`, `load_json`); `src/protocol.py`, `firmware/protocol.h` (komutlar); `src/live.py` (faz düzeltmesi)
+
+---
+
 ## Kaynakça
 
 1. Hart, G. W. (1992). Nonintrusive appliance load monitoring. *Proceedings of the IEEE*, 80(12), 1870–1891.
