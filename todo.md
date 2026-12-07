@@ -255,6 +255,10 @@ Aşağıdaki haftalık liste (Bölüm 3) ayrıntı ve geçmiş için duruyor. Ç
   - Saç kurutma: her kademe ayrı `--kademe dusuk / yuksek`, 20'şer, `--acik 10`; ayrıca 5 uzun `--acik 30`
   - Laptop: `--sinif laptop --tekrar 20` (şarj dolu ve boş durumda yarı yarıya, `--not` ile yaz)
   - Varsa: akkor ampul, vantilatör (her biri 10)
+  - **Isıtıcı güvenliği için uzun kayıtlar (T-08):** ütü 15 dk (fişte bırak, termostat döngüleri; `--acik 900`) ve bir kez kısa kullanım; kettle dolu su ile kaynayana kadar (2 kez); oda ısıtıcısı bulunursa 20 dk. Bunlardan termostatın açık/kapalı süreleri ölçülüp `alerts.Rules` ve `simulator.THERMO` güncellenecek.
+  - **Adaptörlü cihaz örnekleri** (laptop ailesine, ayrı sınıf değil): 3–4 farklı laptop adaptörü ve hızlı telefon şarjı (≥ 20 W, telefon takılı ve şarj olurken). Telefon şarjı yavaş şarjda (5–10 W) kartın ölçebileceği sınırın altında kalabilir.
+  - **Farklı kettle ve saç kurutmalar** (D-16): ödünç alınabilen her ek cihaz ayrı cihaz sayılır; hedef 4–5'er.
+- [ ] İlk kendi kayıtlarda kontrol: tanıdık cihazlara "tanımadım" deniyor mu? Türkiye şebekesinin gerilim bozulması eğitim verisindekinden farklı olabilir (D-16); öyleyse kapının eşiği kendi kayıtlarla yeniden ayarlanacak.
   - Kayıtları her gün yedekle (`kayitlar/` klasörü; `.npz` dosyaları git'e girmiyor)
 - [ ] Modeli kendi verinle yeniden eğit ve test et
 - [ ] Canlı demoyu simülatör yerine gerçek kartla çalıştır
@@ -273,7 +277,9 @@ Hafta 3'teki simülatörlü canlı demo ve veri setleri üzerindeki sonuçlar su
 
 ## 5. Bahara kalanlar
 - [ ] Sınıflandırıcıyı MCU'ya taşımak (emlearn / m2cgen / Cube.AI)
-- [ ] Bilinmeyen cihaz tespiti
+- [ ] Kettle, ütü ve oda ısıtıcısının zaman davranışıyla (döngü süresi, açık/kapalı oranı) ayrı ayrı tanınması, cihaz bazlı ölçümle (T-08'in devamı)
+- [ ] Uyarıların telefona gönderilmesi (ESP32-C3, Wi-Fi)
+- [ ] Mikser/blender gibi fiziği farklı yeni bir sınıf (fırçalı motor)
 - [ ] CNN (V-I görüntüsü) ile karşılaştırma
 - [ ] Daha fazla cihaz sınıfı
 - [ ] Gürbüzlük analizi: gürültü, frekans kayması, kuantalama

@@ -145,7 +145,7 @@ def cycle_rms(X: np.ndarray) -> np.ndarray:
 
 
 def steady_state_slice(I: np.ndarray, n_cycles: int = config.N_STEADY_CYCLES,
-                       tol: float = 0.03) -> slice:
+                       tol: float = 0.03, min_level_frac: float = 0.0) -> slice:
     """
     Kaydın sonundan geriye doğru, akım RMS'inin son periyotlara göre
     %tol'den az değiştiği n_cycles uzunluğunda bir blok arar.
@@ -153,13 +153,20 @@ def steady_state_slice(I: np.ndarray, n_cycles: int = config.N_STEADY_CYCLES,
     PLAID kayıtları cihazın açılışını içerir: başta ani akım (inrush),
     sonda kararlı çalışma vardır. Bu yüzden aramaya sondan başlanır.
     Uygun blok bulunamazsa son n_cycles periyot döner.
+
+    min_level_frac > 0 ise blok, kayıttaki en yüksek periyot RMS'inin bu oranından düşük
+    olamaz. Canlı hat 0.5 kullanır (T-08): pencere cihaz açılmadan önceki periyotları da
+    içerdiği için, iki kademeli açılan ve akımı oturmadan yükselen bir ısıtıcıda arama
+    geriye, sıfıra yakın bekleme akımına kadar gidebiliyordu. Veri seti tablosu (05) 0 ile
+    (eski davranış) hesaplanır.
     """
     rms = cycle_rms(I)
     m = len(rms)
+    floor = min_level_frac * rms.max() if m else 0.0
     for end in range(m, n_cycles - 1, -1):
         block = rms[end - n_cycles:end]
         ref = np.median(block)
-        if ref > 0 and np.max(np.abs(block - ref)) / ref < tol:
+        if ref > 0 and ref >= floor and np.max(np.abs(block - ref)) / ref < tol:
             return slice(end - n_cycles, end)
     return slice(max(0, m - n_cycles), m)
 
@@ -196,7 +203,7 @@ def hw_cutoff_for(f_grid: float) -> float:
 
 
 def process_record(v: np.ndarray, i: np.ndarray, fs: float, f_nominal: float,
-                   apply_hw_filter: bool = True) -> Processed:
+                   apply_hw_filter: bool = True, min_level_frac: float = 0.0) -> Processed:
     if apply_hw_filter:
         fc = hw_cutoff_for(f_nominal)
         v = simulate_rc_filter(v, fs, fc)
@@ -207,7 +214,7 @@ def process_record(v: np.ndarray, i: np.ndarray, fs: float, f_nominal: float,
         raise ValueError(f"Yeterli periyot yok ({len(zc) - 1})")
 
     V, I = extract_cycles(v, i, zc)
-    sl = steady_state_slice(I)
+    sl = steady_state_slice(I, min_level_frac=min_level_frac)
     f_est = fs / np.mean(np.diff(zc))
     block = cycle_rms(I[sl])
     ref = np.median(block)

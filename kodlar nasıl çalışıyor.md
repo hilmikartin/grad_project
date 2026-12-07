@@ -785,6 +785,33 @@ Bütün araçları tarayıcıdan düğmeyle çalıştırmak için. Kendi hesabı
 - `exp_c`: `train.evaluate(..., keep_predictions=True)` ile 5 öznitelik seti; aynı tahminler hem bütün kayıtlarda hem yalnız 230 V kayıtlarda puanlanıyor. Seed'ler bütün setlerde aynı bölmeleri ürettiği için fark seed başına alınıyor (`16_fark.csv`).
 - `python scripts/16_gerilim.py sekil`: deneyi tekrar çalıştırmadan şekli CSV'lerden çizer.
 
+## 13s. `src/alerts.py` — ısıtıcı güvenliği (T-08)
+
+- `Rules`: bütün eşikler tek yerde.
+  - `gap_s` 180, `power_tol` 0.25, `cont_max_s` 600, `session_max_s` 1800, `min_cycles` 3, `repeat_s` 600.
+  - Davranış eşikleri: `iron_on_max_s` 90, `kettle_on_max_s` 360.
+  - Fizik kuralı: `res_pf_min` 0.97, `res_thd_max` 0.10, `res_p_min` 500.
+  - `scaled(k)`: demo için uyarı sürelerini kısaltır; termostatın süreleri değişmez.
+- `is_heater(label)` ve `looks_resistive(pf, thd, p, rules)`: ikisinden biri doğruysa ısıtıcı.
+- `HeaterWatch`:
+  - `on_message(m)`: TAKILDI, DEĞİŞTİ ve ÇIKARILDI mesajlarını izler.
+    - Isıtıcı kapandıktan sonra ≤ `gap_s` içinde benzer güçte açılırsa `Episode.cycles += 1`. Yalnızca 2. döngüde ve `min_cycles`'ta bilgi mesajı yazar, ekran dolmasın diye.
+    - Isıtıcı olmayan bir cihaz takılırsa oturum kapanır.
+  - `tick(t)`: saniyede bir. R1 ve R2'yi kontrol eder; `gap_s` dolunca oturumu kapatır ve özet yazar.
+  - `finish(t)`: akış bitince süren oturumun özeti.
+  - `current(t)`: süren oturumun durumu.
+- `behavior(ep, t, rules)`: kettle / ütü / oda ısıtıcısı / uzun kesintisiz / belirsiz.
+- `python -m src.alerts`: sahte mesajlarla 5 kontrol (< 1 s, model gerekmez).
+- **Canlı hatta (`live.py`):**
+  - `LivePipeline(rules=…, alerts=True)`.
+  - `_cycle` sonunda izleyiciye mesajları ve saniyede bir zamanı veriyor; dönen uyarılar `Message(kind="uyari"|"bilgi")` olarak akışa katılıyor.
+  - `replay` sonunda `finish()`.
+  - TAKILDI mesajı artık `pf` ve `thd` de taşıyor.
+- **`live._follow_merge`:** dedektör bir açılışa ikinci adımı birleştirirse (`events.merge`, 3 s) sınıflandırmayı erteler ya da yeniden yapar (DEĞİŞTİ).
+- **`preprocess.steady_state_slice(min_level_frac)`:** canlı hat 0.5 ile çağırıyor. 05 tablosu 0 ile (eski davranış).
+- **`simulator.THERMO`:** senaryoda `utu:2400` ya da `isitici:2400`. Aynı rezistif klip, termostat desenine göre açılıp kapanır; `Segment.tag` döngülerin aynı cihaza ait olduğunu söyler.
+- **`scripts/17_uyari.py`:** 7 senaryo × 3 tohum. Uyarı zamanları, döngü sayıları, davranış tahminleri (`17_uyari.csv`, `17_uyari.png`).
+
 ---
 
 ## 14. Çalıştırma sırası ve bağımlılıklar

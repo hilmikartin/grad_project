@@ -1,0 +1,12 @@
+orig_label,oran,cihaz
+Air Conditioner,0.015151515151515152,14
+CoffeeMachine,1.0,2
+DeepFryer,1.0,1
+FanHeater,1.0,1
+Iron,0.8,5
+LaserPrinter,0.4,1
+PaintStripper,1.0,1
+SandwichMaker,1.0,1
+Stove,1.0,1
+Toaster,1.0,5
+WaterHeater,1.0,4

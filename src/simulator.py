@@ -44,6 +44,14 @@ N = config.SAMPLES_PER_CYCLE
 FS = config.FS_HW
 OFF = "bos"
 
+# Termostatlı ısıtıcılar (T-08): aynı rezistif klip, termostat desenine göre açılıp kapanır.
+# Süreler saniye; her döngüde aralıktan rastgele seçilir. Kendi uzun kayıtlarımız gelince
+# gerçek ütü ve ısıtıcı ölçümleriyle güncellenecek (şimdilik tipik değerler).
+THERMO = {
+    "utu": {"on": (15.0, 45.0), "off": (20.0, 60.0)},
+    "isitici": {"on": (120.0, 300.0), "off": (60.0, 180.0)},
+}
+
 
 # ---------------------------------------------------------------------------
 # 1. Kayıt → periyotlar ("klip")
@@ -146,6 +154,7 @@ class Segment:
     group: str = ""
     rid: int = -1
     onset: int = -1          # cihazın açıldığı örnek (segment başından birkaç periyot sonra olabilir)
+    tag: str = ""            # termostatlı senaryoda "utu" / "isitici" (aynı cihazın döngüleri)
 
 
 def cycles(steps, pool: ClipPool | None, seed=0, jitter=0.002, segments: list | None = None):
@@ -154,21 +163,21 @@ def cycles(steps, pool: ClipPool | None, seed=0, jitter=0.002, segments: list | 
     segments listesi verilirse her adımın gerçek başlangıç/bitişi oraya yazılır (doğruluk tablosu).
     """
     rng = np.random.default_rng(seed + 1)
-    v_last, k = nominal_cycle(), 0
+    state = {"k": 0, "v_last": nominal_cycle()}
     zero = np.zeros(N)
-    for label, sec in steps:
-        n_cyc = int(round(sec * config.F_GRID))
-        if label == OFF:
-            if segments is not None:
-                segments.append(Segment(OFF, k * N, (k + n_cyc) * N))
-            for _ in range(n_cyc):
-                yield v_last, zero
-                k += 1
-            continue
-        c = pool.pick(label)
+
+    def off(n_cyc):
+        if segments is not None:
+            segments.append(Segment(OFF, state["k"] * N, (state["k"] + n_cyc) * N))
+        for _ in range(n_cyc):
+            yield state["v_last"], zero
+            state["k"] += 1
+
+    def on(c, label, n_cyc, tag=""):
+        k = state["k"]
         if segments is not None:
             segments.append(Segment(label, k * N, (k + n_cyc) * N, c.dataset, c.group, c.rid,
-                                    (k + min(c.onset, n_cyc - 1)) * N))
+                                    (k + min(c.onset, n_cyc - 1)) * N, tag))
         st_v, st_i = c.V[c.steady], c.I[c.steady]
         for j in range(n_cyc):
             if j < len(c.I):
@@ -177,8 +186,23 @@ def cycles(steps, pool: ClipPool | None, seed=0, jitter=0.002, segments: list | 
                 m = (j - len(c.I)) % len(st_i)
                 vc, ic = st_v[m], st_i[m] * (1 + jitter * rng.standard_normal())
             yield vc, ic
-            k += 1
-        v_last = st_v[-1]
+            state["k"] += 1
+        state["v_last"] = st_v[-1]
+
+    for label, sec in steps:
+        n_cyc = int(round(sec * config.F_GRID))
+        if label == OFF:
+            yield from off(n_cyc)
+        elif label in THERMO:                             # termostat: aynı klip açılıp kapanır
+            c, left, is_on = pool.pick("rezistif"), n_cyc, True
+            while left > 0:
+                lo, hi = THERMO[label]["on" if is_on else "off"]
+                n = min(left, int(round(rng.uniform(lo, hi) * config.F_GRID)))
+                yield from (on(c, "rezistif", n, label) if is_on else off(n))
+                left -= n
+                is_on = not is_on
+        else:
+            yield from on(pool.pick(label), label, n_cyc)
 
 
 # ---------------------------------------------------------------------------

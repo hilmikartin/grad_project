@@ -7,7 +7,8 @@ Kurulum (bir kez):   pip install streamlit
 Sekmeler:
   Eğitim ve değerlendirme   model, öznitelik seti ve bölme seç → cihaz bazlı F1, sınıf F1'leri, karışıklık matrisi
   Tek kayıt                 bir kaydı seç → dalga şekli, V-I eğrisi, öznitelikler, modelin cevabı ("tanımadım" dahil)
-  Canlı demo                senaryo yaz → simülatörden geçen akış, bulunan olaylar ve kararlar, güç, enerji ve aylık fatura etkisi
+  Canlı demo                senaryo yaz → simülatörden geçen akış, bulunan olaylar ve kararlar, ısıtıcı güvenliği uyarıları,
+                            güç, enerji ve aylık fatura etkisi
   Testler                   alıcı, simülatör ve kalibrasyonun kendini sınaması (kart gerekmez)
   Kayıtlar                  prototipten alınan kayıtlar ve kalibrasyon dosyaları
 """
@@ -255,9 +256,18 @@ def live_model(holdout: bool, seed: int):
     return train_model(hold, seed), hold
 
 
+PRESETS = {
+    "Dört cihaz": ("bos:2,laptop:6,bos:3,rezistif:6,bos:3,sac_kurutma:6,bos:3,vantilator:6,bos:2", 1.0),
+    "Isıtıcı güvenliği · kısaltılmış süreler (~6 dk akış)": ("bos:3,rezistif:80,bos:10,utu:240,bos:5", 0.1),
+    "Ütü açık unutuldu · gerçek süre (40 dk akış, ~1 dk işlenir)": ("bos:5,utu:2400,bos:5", 1.0),
+    "Oda ısıtıcısı · gerçek süre (40 dk akış)": ("bos:5,isitici:2400,bos:5", 1.0),
+}
+TRUTH_NAMES = {"utu": "ütü (simülasyon)", "isitici": "oda ısıtıcısı (simülasyon)"}
+
+
 @st.cache_data(show_spinner=False, max_entries=8)
-def play(scen, seed, honest):
-    from src import simulator as S
+def play(scen, seed, honest, scale=1.0):
+    from src import alerts as AL, simulator as S
     from src.hardware import Board
     from src.live import LivePipeline, replay
     from src.receiver import Stream
@@ -269,8 +279,11 @@ def play(scen, seed, honest):
     pool = S.ClipPool(groups=hold or None, seed=seed)
     segs = []
     pk = [p for _, p in S.packets(S.cycles(steps, pool, seed, segments=segs), Board(seed=seed))]
-    pipe = LivePipeline(clf)
+    pipe = LivePipeline(clf, rules=AL.Rules().scaled(scale))
     msgs = replay(pk, pipe, printer=None)
+    eps = [{"başlangıç": e.start, "süre_s": e.elapsed(e.end or 0), "döngü": e.cycles, "açık_s": e.on_total,
+            "kWh": e.energy_wh / 1000, "davranış": AL.behavior(e, e.end or 0, pipe.watch.rules)}
+           for e in pipe.watch.episodes]
     sess = list(pipe.sessions)
     if (o := pipe.open_session()) is not None:
         sess.append(o)
@@ -279,55 +292,100 @@ def play(scen, seed, honest):
         stm.add(q)
     ii, _, _ = stm.arrays()
     m = len(ii) // 256
-    return msgs, segs, np.sqrt(np.mean(ii[: m * 256].reshape(m, 256) ** 2, 1)), sess
+    return msgs, segs, np.sqrt(np.mean(ii[: m * 256].reshape(m, 256) ** 2, 1)), sess, eps
 
 
 with tab_c:
-    c1, c2, c3 = st.columns([3, 1, 1])
-    scen = c1.text_input("Senaryo (sınıf:saniye, bos = priz boş)",
-                         "bos:2,laptop:6,bos:3,rezistif:6,bos:3,sac_kurutma:6,bos:3,vantilator:6,bos:2")
+    preset = st.selectbox("Hazır senaryo", list(PRESETS), help="Senaryo kutusunu doldurur; istersen sonra değiştir.")
+    p_scen, p_scale = PRESETS[preset]
+    c1, c2, c3, c4 = st.columns([3, 1, 1, 1.4])
+    scen = c1.text_input("Senaryo (sınıf:saniye, bos = priz boş; utu ve isitici termostatlı)", p_scen, key=f"scen_{preset}")
     seed = c2.number_input("Tohum", 0, 99, 0)
     honest = c3.checkbox("Görülmemiş cihazlar", True, help="Her sınıftan 2 cihaz eğitimden çıkarılır, simülatör yalnızca onları gösterir (T-04).")
+    scale = c4.radio("Uyarı süreleri", [1.0, 0.1], index=0 if p_scale == 1.0 else 1, key=f"scale_{preset}",
+                     format_func=lambda x: "gerçek (10 / 30 dk)" if x == 1.0 else "demo: 10 kat kısa (1 / 3 dk)",
+                     help="Isıtıcı uyarıları: kesintisiz çalışma ve termostatla açık kalma süresi (T-08). "
+                          "Demo seçeneği yalnızca uyarı eşiklerini kısaltır; termostatın kendisi değişmez.")
     if st.button("Oynat", type="primary"):
-        st.session_state["demo"] = (scen, int(seed), bool(honest))
+        st.session_state["demo"] = (scen, int(seed), bool(honest), float(scale))
     if "demo" in st.session_state:
-        scen, seed, honest = st.session_state["demo"]
+        scen, seed, honest, scale = st.session_state["demo"]
         with st.spinner("Model hazırlanıyor (ilk seferde ~1 dk), simülatör akışı üretiyor, canlı hat işliyor…"):
             try:
-                res = play(scen, seed, honest)
+                res = play(scen, seed, honest, scale)
             except FileNotFoundError as e:
                 st.error(str(e))
                 st.stop()
         if res is None:
             st.error("Senaryo okunamadı. Biçim: laptop:6,bos:3,…")
             st.stop()
-        msgs, segs, rms, sess = res
+        msgs, segs, rms, sess, eps = res
         m = len(rms)
+        long_ = m / 50 > 300                                 # 5 dk'dan uzun akış: eksen dakika
+        u = 60.0 if long_ else 1.0
         fig, ax = plt.subplots(figsize=(11, 3.2))
-        tt = np.arange(m) / 50
+        tt = np.arange(m) / 50 / u
+        prev_tag = None
         for sgm in segs:
             if sgm.label != "bos":
-                ax.axvspan(sgm.start / 12800, sgm.end / 12800, color=CO, alpha=0.08)
-                ax.text(sgm.start / 12800 + 0.1, rms.max() * 1.05, NAMES.get(sgm.label, sgm.label), fontsize=9, color=CO)
-        ax.plot(tt, rms, color="black", lw=1)
+                ax.axvspan(sgm.start / 12800 / u, sgm.end / 12800 / u, color=CO, alpha=0.08)
+                if not sgm.tag or sgm.tag != prev_tag:       # termostat döngülerinde yalnızca ilk bant
+                    ax.text(sgm.start / 12800 / u + 0.1 / u, rms.max() * 1.05,
+                            TRUTH_NAMES.get(sgm.tag, NAMES.get(sgm.label, sgm.label)), fontsize=9, color=CO)
+                prev_tag = sgm.tag
+        ax.plot(tt, rms, color="black", lw=1 if not long_ else 0.5)
+        last_ans = None
         for mm in msgs:
-            col = OR if mm.kind == "cikarildi" else CO
-            ax.axvline(mm.t, color=col, lw=1.2, ls="--")
-            if mm.kind in ("takildi", "degisti"):
-                ax.text(mm.t + 0.15, rms.max() * 0.80, "→ " + short(mm.label), fontsize=8, color="black",
+            if mm.kind in ("takildi", "degisti", "cikarildi"):
+                ax.axvline(mm.t / u, color=OR if mm.kind == "cikarildi" else CO, lw=1.2 if not long_ else 0.5, ls="--")
+            if mm.kind in ("takildi", "degisti") and short(mm.label) != last_ans:
+                ax.text(mm.t / u + 0.15 / u, rms.max() * 0.80, "→ " + short(mm.label), fontsize=8, color="black",
                         bbox=dict(facecolor="white", edgecolor="none", alpha=0.85, pad=1))
-        ax.set_xlabel("s")
+                last_ans = short(mm.label)
+            if mm.kind == "cikarildi" and not long_:
+                last_ans = None
+            if mm.kind == "uyari":
+                ax.axvline(mm.t / u, color="#c00000", lw=2)
+                ax.text(mm.t / u, rms.max() * 1.12, " ⚠ uyarı", color="#c00000", fontsize=9, fontweight="bold")
+        ax.set_xlabel("dakika" if long_ else "s")
         ax.set_ylabel("akım RMS [A]")
         ax.set_ylim(0, rms.max() * 1.15)
         ax.spines[["top", "right"]].set_visible(False)
         ax.set_title("Mavi bant ve mavi yazı = gerçekte takılı cihaz · kesikli çizgi ve siyah yazı (→) = canlı hattın kararı",
                      fontsize=10)
         st.pyplot(fig, clear_figure=True)
-        st.dataframe(pd.DataFrame([{"zaman [s]": round(x.t, 1), "mesaj": x.text,
+        # --- ısıtıcı güvenliği (T-08) ---
+        warns = [x for x in msgs if x.kind == "uyari"]
+        infos = [x for x in msgs if x.kind == "bilgi"]
+        mmss = lambda t: f"{int(t // 60):02d}:{int(t % 60):02d}"  # noqa: E731
+        if warns or eps:
+            st.markdown("#### Isıtıcı güvenliği")
+            for x in warns:
+                st.error(f"**{mmss(x.t)}** · {x.text}")
+            if not warns:
+                st.success("Uyarı yok: ısıtıcılar olağan sürelerde çalıştı.")
+            if eps:
+                st.dataframe(pd.DataFrame([{"başlangıç": mmss(e["başlangıç"]), "süre": mmss(e["süre_s"]),
+                                            "döngü": e["döngü"], "toplam açık": mmss(e["açık_s"]),
+                                            "enerji [kWh]": round(e["kWh"], 3), "davranış": e["davranış"]}
+                                           for e in eps]), hide_index=True)
+            if scale != 1.0:
+                st.caption("Uyarı süreleri demo için 10 kat kısaltıldı (kesintisiz: 1 dk, termostatla açık: 3 dk). "
+                           "Gerçek değerler 10 dk ve 30 dk.")
+            st.caption("Uyarılar cihazın adına değil davranışına bakar: sınıflandırıcı 'ısıtıcı' dese de, fizik "
+                       "'direnç' dese de (PF ≥ 0.97, THD ≤ %10, P ≥ 500 W) ısıtıcı sayılır. Termostatın kapatması ile "
+                       "fişin çekilmesi elektriksel olarak aynı görünür; aynı güç 3 dk içinde geri gelirse aynı "
+                       "cihazın döngüsü sayılır (T-08). Simülasyondaki ütü ve ısıtıcı, bir rezistif kaydın termostat "
+                       "desenine göre açılıp kapatılmasıyla taklit ediliyor.")
+        st.dataframe(pd.DataFrame([{"zaman": mmss(x.t), "mesaj": x.text,
                                     "gecikme [s]": None if np.isnan(x.latency_s) else round(x.latency_s, 2)}
-                                   for x in msgs]), hide_index=True)
-        truth = [{"gerçek": NAMES.get(s.label, s.label), "kayıt": s.group, "açılış [s]": round(s.onset / 12800, 1)}
-                 for s in segs if s.label != "bos"]
+                                   for x in msgs if x.kind != "bilgi"]), hide_index=True)
+        if infos:
+            with st.expander(f"Bilgi mesajları ({len(infos)})"):
+                for x in infos:
+                    st.write(f"{mmss(x.t)} · {x.text}")
+        truth = [{"gerçek": TRUTH_NAMES.get(s.tag, NAMES.get(s.label, s.label)), "kayıt": s.group,
+                  "açılış [s]": round(s.onset / 12800, 1)} for s in segs if s.label != "bos"]
         with st.expander("Gerçekte olan"):
             st.dataframe(pd.DataFrame(truth), hide_index=True)
 
@@ -387,6 +445,8 @@ with tab_t:
         "Simülatör → alıcı → olay tespiti (T-03)": lambda: __import__("src.simulator", fromlist=["x"]).self_test(),
         "Kalibrasyon, kusurlu sanal kartla (T-06)": lambda: __import__("src.calibrate", fromlist=["x"]).main(
             ["--sim", "--otomatik", "--cikti", str(ROOT / "kalibrasyon" / "kal_panel_sim.json")]),
+        "Güç ve enerji hesabı (T-07)": lambda: __import__("src.energy", fromlist=["x"]).self_test(),
+        "Isıtıcı güvenliği kuralları (T-08)": lambda: __import__("src.alerts", fromlist=["x"]).self_test(),
     }
     done = st.session_state.setdefault("testler", {})
     for name, fn in tests.items():

@@ -1594,6 +1594,70 @@ Denediğimiz her şey, olumsuz sonuç verse bile buraya yazılıyor. Amaç, rapo
 
 ---
 
+### T-08 · Isıtıcı güvenliği: davranışa dayalı uyarılar (`alerts.py`)
+
+- **Basitçe:** Önerideki "Ölç · Tanı · **Uyar**" üçlüsünün uyarı ayağı. En tehlikeli cihazlar ısıtıcılar: açık unutulan ütü, gece boyu çalışan oda ısıtıcısı. Sistem bir ısıtıcının ne kadar süredir açık olduğunu ve termostatla açılıp kapanıp kapanmadığını izliyor. Olağan dışı bir durumda uyarı veriyor: "Bir ısıtıcı 30 dakikadır termostatla açılıp kapanıyor (ütüye benziyor). Ütü açık mı unutuldu?"
+- **Tarih:** 7–8 Aralık 2026
+
+> **Sezgi: Cihazı adından değil huyundan tanımak.** Kettle, ütü ve oda ısıtıcısı üçü de bir dirençtir; prizden bakınca dalgaları neredeyse aynı (D-10, D-16). Ama huyları farklı. Kettle bir kez 2–5 dakika çalışıp susar. Ütü fişte kaldıkça termostatıyla yarım dakika açık, yarım dakika kapalı, durmadan tekrar eder. Oda ısıtıcısı dakikalarca açık kalır. Tehlikeli olan da cihazın adı değil bu huy: kesintisiz uzun çalışma ya da saatlerce süren termostat döngüsü. Bu yüzden uyarı için ismi kesin bilmek gerekmiyor, "ısıtıcı" olduğunu bilmek yetiyor.
+
+- **Nasıl çalışıyor:**
+  1. **Isıtıcı mı?** Sınıflandırıcı "kettle / saç kurutma / rezistif ısıtıcı" dediyse ya da fizik "direnç" diyorsa (güç faktörü ≥ 0.97, THD ≤ %10, güç ≥ 500 W). İkinci yol sınıflandırıcıdan bağımsız: güvenlik katmanı sınıflandırıcının hatasına bel bağlamasın.
+  2. **Oturum ve döngü:** Termostatın kapatması ile fişin çekilmesi elektriksel olarak aynı görünür; ikisinde de akım sıfıra iner. Ayırt eden, aynı gücün (±%25) kısa süre içinde (≤ 3 dk) geri gelmesi. Bu olursa aynı cihazın bir sonraki döngüsü sayılır.
+  3. **Kurallar:**
+     - R1: Bir ısıtıcı 10 dk'dan uzun süre hiç kapanmadan çalışıyor. Kettle bu kadar uzun çalışmaz.
+     - R2: En az 3 döngü yaptı ve oturum 30 dk'yı geçti; açık unutulmuş ütü ya da ısıtıcı.
+     - Aynı uyarı en erken 10 dk sonra tekrarlanır.
+     - "Tanımadım" ayrıca bilgi mesajı olarak gösterilir.
+  4. **Davranış tahmini (yalnızca ısıtıcı ailesinde):**
+     - ≥ 3 döngü ve ortalama açık kalma ≤ 90 s: "ütüye benziyor".
+     - ≥ 2 döngü ve daha uzun açık kalma: "oda ısıtıcısına benziyor".
+     - Tek seferlik çalışma ≤ 6 dk: "kettle'a benziyor".
+     - Eşikler tipik değerler; kendi uzun kayıtlarımızla (ütü, kettle, varsa ısıtıcı) güncellenecek.
+- **Fizik kuralının sınanması** (05 tablosu ve hiç görülmemiş 60 tiplik yabancı havuzu, D-11):
+  - Proje sınıflarında işaretlenen oran:
+
+    | Sınıf | Oran |
+    | --- | --- |
+    | kettle | %98 |
+    | saç kurutma | %64 (düşük kademede motor öne çıkıyor; onları sınıflandırıcı tanıyor) |
+    | akkor ampul, laptop, vantilatör, süpürge | **%0** |
+
+  - Görülmemiş yabancılarda 60 tipten 11'i işaretlendi, hepsi ısıtan cihaz:
+    - %100: kahve makinesi, fritöz, fanlı ısıtıcı, tost makinesi, ocak, sandviç makinesi, su ısıtıcısı, boya sökücü.
+    - %80: ütü.
+    - %40: lazer yazıcı (içinde ısıtıcı var).
+    - %2: klima.
+- **Doğrulama** (`scripts/17_uyari.py`; 7 senaryo × 3 tohum, görülmemiş cihazlar):
+  - **Uyarı beklenen 9 koşunun 9'unda uyarı tam eşikte geldi** (R1 10.1. dk, R2 30.1. dk).
+  - **Uyarı beklenmeyen 12 koşuda yanlış uyarı 0.** Bu koşular: kettle'ı 5 dk arayla iki kez kaynatmak, 7 dk saç kurutma, 5 dk ütü (bir gömlek), 25 dk laptop + vantilatör + süpürge.
+  - **Döngü sayısı her koşuda gerçeğiyle birebir aynı** (ütüde 34–37, ısıtıcıda 8).
+  - **Davranış tahmini 21/21 doğru.**
+  - Simülatörde ütü ve ısıtıcı yok: bir rezistif kayıt, termostat desenine göre açılıp kapatılıyor (ütü 15–45 s açık / 20–60 s kapalı; ısıtıcı 2–5 dk / 1–3 dk). Gerçek davranış kendi kayıtlarımızla doğrulanacak.
+- **Yol üstünde bulunan hata (canlı hat, T-04'ü ilgilendiriyor):**
+  - **Belirti:** İlk ölçümde 9 koşunun 1'inde uyarı gelmedi. ABD'den bir oda ısıtıcısı (PLAID/house32) **iki kademeli açılıyor**: fişe takılınca 0.07 A'lik bekleme akımı (fan ya da lamba), ~1 s sonra ısıtıcı (10 A'e kadar yükselen). Sınıflandırıcı yalnızca 0.07 A'lik kısma baktı ve "tanımadım" dedi.
+  - **Sebep 1:** Olay dedektörü ikinci adımı tasarım gereği ilk olaya birleştiriyor (`events.merge`, "önce fan, sonra ısıtıcı"). Ama canlı hat bu birleştirmeyi izlemiyordu.
+  - **Sebep 2:** Akımı oturmadan yükseldiği için kararlı blok araması geriye, sıfıra yakın bekleme akımına kadar gidiyordu.
+  - **Düzeltme:**
+    - `live._follow_merge`: birleştirme olunca sınıflandırma ertelenir; çoktan yapıldıysa yeniden yapılır ve "DEĞİŞTİ" yazılır.
+    - `preprocess.steady_state_slice(min_level_frac=0.5)`: yalnızca canlı hatta; kararlı blok penceredeki en yüksek akımın yarısından düşük olamaz.
+    - Veri seti tablosunun (05) hesabı değişmedi.
+  - **Etki:** T-04 ölçümü (300 takma) yeniden koşuldu, **300 satırın hepsi birebir aynı**. Bu hata o ölçümde hiç ortaya çıkmamıştı.
+- **Bilinen sınırlamalar:**
+  - İki farklı ısıtıcı benzer güçte 3 dk içinde art arda takılırsa tek oturum sayılır. Elektriksel olarak ayırt edilemiyor; uyarı üretmiyor, özet "belirsiz" diyor.
+  - Fişin çekilmesi ile termostatın kapatması ayırt edilemediği için "ÇIKARILDI" mesajı termostatta da çıkıyor.
+  - Uyarılar şimdilik ekranda. Telefona bildirim (ESP32, Wi-Fi) baharda.
+- **Panel:**
+  - Canlı demoda hazır senaryolar: "Isıtıcı güvenliği · kısaltılmış süreler", "Ütü açık unutuldu · gerçek süre", "Oda ısıtıcısı".
+  - "Uyarı süreleri" seçeneği: gerçek (10/30 dk) ya da demo için 10 kat kısa.
+  - Uyarı kutuları, ısıtıcı oturumları tablosu ve Testler sekmesinde kural testi.
+- **Dosyalar:**
+  - Yeni: `src/alerts.py`, `scripts/17_uyari.py`.
+  - Değişen: `src/live.py` (izleyici, `finish`, `_follow_merge`), `src/simulator.py` (`THERMO`: `utu`, `isitici`), `src/preprocess.py` (`min_level_frac`), `panel.py`.
+  - Sonuçlar: `results/17_uyari.csv`, `17_uyari.png`, `17_log.txt`, `17_direnc_kurali_yabancilar.csv`, `17_canli_degerlendirme_yeni.csv`.
+
+---
+
 ## Kaynakça
 
 1. Hart, G. W. (1992). Nonintrusive appliance load monitoring. *Proceedings of the IEEE*, 80(12), 1870–1891.

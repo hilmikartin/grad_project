@@ -64,6 +64,8 @@
 | 7 Ara | Kalibrasyon aracı (gerçek karta bağlantı) | Sanal kusurlu kartlarda ofsetler LSB'sine, ×8 kazancı 4 haneye kadar bulunuyor; referans kusursuzsa P hatası %0.00, multimetre ±%0.5 ile %0.1–3.2. Canlı hatta faz düzeltmesi eksikti, eklendi | `src/calibrate.py` | T-06 | R4 |
 | 7 Ara | Kontrol paneli ve proje durum sayfası | Eğitim, tek kayıt, canlı demo ve testler tarayıcıdan çalıştırılıyor; durum sayfası zinciri ve sonuçları tek yerde gösteriyor | `panel.py`, claude.ai artifact "Akıllı Priz Durumu" | — | R7 (demo) |
 | 7 Ara | Panel kullanım kılavuzu; canlı demo akış grafiği yorumlandı | 4 cihazlık senaryoda 4/4 takma ve 4/4 çıkarma doğru, boşta yanlış alarm yok, isim ~1.2 s sonra; kettle ve saç kurutma aynı akım seviyesinde (~12 A) | `panel-kullanim.md`, `results/13_canli_akis.png` | T-04 | R7 |
+| 8 Ara | Isıtıcı güvenliği: davranışa dayalı uyarılar (10 dk kesintisiz, 30 dk termostatla açık), aynı cihazın döngülerini birleştiren oturum, sınıflandırıcıdan bağımsız "direnç" kuralı | Simülasyonda (7 senaryo × 3 tohum) uyarı 9/9 zamanında, yanlış uyarı 0/12, döngü sayısı birebir, davranış tahmini 21/21. Direnç kuralı görülmemiş 60 tipten yalnızca 11 ısıtan cihazı işaretliyor (ütü %80), ampul/laptop/vantilatör/süpürgeyi %0 | `src/alerts.py`, `scripts/17_uyari.py`, `results/17_uyari.png` | T-08 | R7, R8 |
+| 8 Ara | Canlı hatta hata bulundu ve düzeltildi: iki kademeli açılan ısıtıcıda sınıflandırıcı yalnızca ilk küçük adıma bakıyordu | Dedektörün birleştirmesi artık izleniyor; kararlı blok en yüksek akımın yarısının altında seçilmiyor. T-04 ölçümü yeniden koşuldu: 300/300 satır aynı | `src/live.py` (`_follow_merge`), `src/preprocess.py`, `results/17_canli_degerlendirme_yeni.csv` | T-08 | R7 |
 | 7 Ara | Gerilim karışıklığı: model cihazı mı, şebekeyi mi öğreniyor? Başka veri seti araması | Yalnız 230 V kayıtlarda makro F1 **0.843** (bütün veride 0.900); saç kurutma 0.95 → 0.83. Şebeke izi şekil özniteliklerinde de var (sınıf içinde 0.90). g = P/V² ve diğer setler makro F1'i değiştirmedi; ana model aynı. BLOND ve TDHA25/HIFDA/FIRED/LILAC kettle ↔ saç kurutma açığını kapatmıyor | `scripts/16_gerilim.py`, `results/16_gerilim.png`, `16_fark.csv` | D-16 | R6, R8 |
 | 7 Ara | Güç, enerji ve aylık fatura (canlı hat + panel) | Ölçülen enerji gerçeğinden ±%0.01 sapıyor (kırpılma yoksa). 2 turda 120 V ısıtıcılar ve süpürgeler ×1 aralığını aşıyor: 30 oturumun 8'inde −%0.3…−3.6; 1 turla en büyük −%0.44. Tarife 3.24 TL/kWh (EPDK, Nisan 2026) | `src/energy.py`, `results/13_enerji_dogrulama_2tur.csv`, `_1tur.csv` | T-07 | R7, R4 (sensör aralığı) |
 
@@ -83,6 +85,7 @@
 | `results/08_esik_egrisi.png` | "Tanımadım" eşiği: yakalanan yabancı ↔ bilinen doğruluk | R6 |
 | `results/09_ornekler.png` | Olay tespiti örnekleri | R7 |
 | `results/12_blond.png` | 11 Alman laptopunun tanınması; ofis cihazlarında "tanımadım" | R6 |
+| `results/17_uyari.png` | Açık unutulmuş ütü ve oda ısıtıcısı: termostat döngüleri ve 30. dakikadaki uyarı | R7 |
 | `results/16_gerilim.png` | Yalnız 230 V kayıtlarda puan ve şebeke sızıntısı | R6 |
 | `results/13_canli_akis.png` | Canlı hattın bir senaryoya tepkisi: olaylar, gerçek cihaz ↔ sistemin cevabı, gecikme | R7 |
 | Panel ekran görüntüsü: "Aylık faturaya etkisi" | Cihaz başına aylık kWh ve TL | R7 (demo) |
@@ -117,6 +120,7 @@ Her şekil için rapora neredeyse olduğu gibi girebilecek kısa yorum. Sayılar
 - D-10: saç kurutma kademe etiketi etkisiz; rezistif artık ikili ayrımı yalnızca 0.84'e çıkarabildi.
 - D-12: CUSUM basit eşikten iyi değil (olaylar çok büyük).
 - D-14: faz düzeltmesini akıma uygulamak öznitelikleri bozdu; doğrusu gerilime uygulamak.
+- T-08: Uyarıların ilk sürümü yalnızca sınıflandırıcıya güveniyordu; sınıflandırıcı "tanımadım" deyince açık unutulmuş ütü uyarısı kaçtı. Ders: güvenlik katmanı sınıflandırıcıdan bağımsız bir yol (fizik kuralı) içermeli. Aynı inceleme canlı hatta iki kademeli açılışla ilgili bir hatayı ortaya çıkardı.
 - D-16: g = P/V² ile gerilimden bağımsızlaştırma işe yaramadı (cihazlar kendi şebekesine göre tasarlanıyor; benzer olan güç). Şebeke izi öznitelik seçerek silinemiyor.
 - T-07: 2 turla sensörün ×1 kanalı 16.5 A tepede kırpıyor; 120 V ısıtıcılarda ve süpürge açılışlarında enerji %3.6'ya kadar eksik ölçüldü. 1 tur seçeneği bunun için var.
 - D-15: D-12'nin sabit "kapalı" eşiği (0.03 A) gürültülü veride açılışları kaçırdı; eşik ölçülen tabana göre olmalı. Monitör ve PC'yi laptoptan ayıramıyoruz (aynı fizik).

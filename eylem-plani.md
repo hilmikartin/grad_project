@@ -272,7 +272,7 @@ Güzde zorunlu değil. Yapılırsa basit, açıklanabilir kurallar yeter:
 - **Güç anomalisi:** ölçülen P, o sınıfın kendi kayıtlarımızdaki aralığının dışında (ör. ±%20) → "cihaz alışılmadık çalışıyor".
 - **Bilinmeyen cihaz** de bir uyarı türü.
 - Arayüzde anlık W, oturum kWh, TL (birim fiyat düzenlenebilir, `todo.md`'de zaten karar var).
-- [ ] `alerts.py` + arayüze bir kutu (Hafta 3).
+- [x] `alerts.py` + arayüze bir kutu (8 Aralık, T-08): ısıtıcı ailesi için "10 dk kesintisiz" ve "30 dk termostatla açık" uyarıları, "tanımadım" bilgisi. kWh ve TL 7 Aralık'ta eklendi (T-07). Güç anomalisi kuralı kendi kayıtlarımızdan sonra.
 
 ### 4.5 Düşük güç alt sınırı
 Telefon şarjı ~5 W ≈ 0.02 A, LED lamba ~9 W ≈ 0.04 A. Tasarımın alt sınırı 0.1 A. 2 tur ve ×8 ile 0.02 A → ~16 mV rms ≈ 20 LSB rms: güç ölçülebilir ama harmonik şekli gürültülü.

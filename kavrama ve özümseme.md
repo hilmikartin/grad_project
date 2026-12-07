@@ -508,6 +508,24 @@ Kart olmadan, kusurları bilinen sanal bir kartla (~20 s):
 
 **Jüri sorusu:** "0.90 gerçek prizde de geçerli mi?" → Hayır, dürüst sayı 0.84. Eğitim verisinin yarısı ABD'den (120 V); yalnız 230 V kayıtlarda ölçünce 0.84 çıkıyor. Şebekenin izi dalga şeklinde bile var, bu yüzden öznitelik seçerek silinemiyor. Bunu kapatmak için kendi prizimizde farklı kettle ve saç kurutmalardan kayıt topladık [kayıtlardan sonra: … sonucu].
 
+### 3.19 Isıtıcı güvenliği — `src/alerts.py` (teori.md T-08)
+
+| # | Dene | Önce tahmin et | Neye bak |
+|---|---|---|---|
+| 1 | Panel → Canlı demo → "Isıtıcı güvenliği · kısaltılmış süreler" → Oynat | İlk ısıtıcı 80 s kesintisiz çalışıyor, ütü 4 dk açılıp kapanıyor. Hangi uyarı hangi dakikada çıkar? | "Isıtıcı güvenliği" kutuları ve oturum tablosu |
+| 2 | `src/alerts.py`'de `Rules.gap_s`'yi 180'den 15'e indir, `python scripts/17_uyari.py` | Ütü senaryosunda ne bozulur? | `utu_unutulmus` satırlarında `oturum` ve `dongu_toplam` |
+| 3 | `results/17_direnc_kurali_yabancilar.csv` | Sınıflandırıcının hiç görmediği hangi cihazlar "direnç" kuralına takılıyor? Hiç ısıtmayan bir cihaz var mı? | `orig_label` sütunu |
+
+<details><summary><b>Kontrol</b> (8 Aralık'ta ölçüldü)</summary>
+
+1. **01:04'te "1 dk 01 s süredir hiç kapanmadan çalışıyor" (R1); 04:34'te "3 dk 01 s süredir termostatla açılıp kapanıyor (3 döngü, ütüye benziyor)" (R2); 05:34'te R2'nin tekrarı.** Oturum tablosu: ilk ısıtıcı 1 döngü, "uzun süre kesintisiz çalıştı (kettle değil)"; ütü 4 döngü, "ütüye benziyor". Demo seçeneği yalnızca uyarı sürelerini 10 kat kısaltıyor (1 dk / 3 dk); termostatın kendi süreleri gerçek.
+2. **Uyarı hiç gelmez.** 40 dakikalık ütüde (tohum 0, yalnız bu senaryo): `gap_s` = 180 iken 1 oturum, 35 döngü, 2 uyarı; `gap_s` = 15 iken **35 ayrı oturum, her biri 1 döngü, 0 uyarı**. Ütünün kapalı kaldığı süreler 20–60 s olduğu için her döngü yeni bir oturum sayılıyor ve hiçbiri 30 dakikaya ulaşamıyor. `gap_s` termostatın en uzun kapalı kalma süresinden büyük olmalı. Gerçek ütünün bu süresini kendi kaydımızdan ölçeceğiz. (Denedikten sonra değeri 180'e geri al.)
+3. **11 tipin hepsi ısıtan bir cihaz:** kahve makinesi, fritöz, fanlı ısıtıcı, tost makinesi, ocak, sandviç makinesi, su ısıtıcısı, boya sökücü (%100), ütü (%80), lazer yazıcı (%40; içinde ısıtıcı var), klima (%2). Ampul, laptop, vantilatör ve süpürgede oran %0. Kural fiziksel olduğu için sınıflandırıcının hiç görmediği ısıtıcıları da yakalıyor.
+
+</details>
+
+**Jüri sorusu:** "Ütüyü kettle'dan ayıramıyorsanız 'ütü açık kaldı' uyarısını nasıl veriyorsunuz?" → İsme değil davranışa bakıyoruz. Dalga şekilleri aynı ama ütü termostatıyla yarım dakikada bir açılıp kapanıyor, kettle bir kez çalışıp susuyor. Aynı güç 3 dakika içinde geri gelirse aynı cihazın döngüsü sayıyoruz. Bir ısıtıcı 30 dakikadır döngü yapıyorsa uyarıyoruz. "Isıtıcı mı?" sorusunu da iki yoldan cevaplıyoruz: sınıflandırıcı ve fizik (güç faktörü ~1, harmonik yok, güç yüksek). Simülasyonda 9/9 uyarı zamanında, 0 yanlış alarm.
+
 ---
 
 ## 4. Sıfırdan yazma alıştırmaları

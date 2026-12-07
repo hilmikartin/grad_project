@@ -95,14 +95,16 @@ Kod, kartının yaptığı işi bilgisayarda taklit ediyor:
  src/protocol.py          ──▶ (yalnızca numpy; C karşılığı firmware/protocol.h)
  src/receiver.py          ──▶ config, protocol, calibration, hardware (+ pyserial)
  src/simulator.py         ──▶ config, loader, preprocess, protocol, hardware (+ 05'in tablosu)
- panel.py                 ──▶ train, live, simulator, receiver, calibrate, features, preprocess, energy (+ streamlit)
+ panel.py                 ──▶ train, live, simulator, receiver, calibrate, features, preprocess, energy, alerts (+ streamlit)
  scripts/12_blond         ──▶ loader (BLOND), preprocess, features, train, openset
  scripts/16_gerilim       ──▶ train (05'in tablosu ve periyotları), features
+ scripts/17_uyari         ──▶ simulator, live, train, hardware, receiver
  src/calibrate.py         ──▶ calibration, preprocess, protocol, receiver, hardware (+ simulator, --sim için)
  src/collect.py           ──▶ config, events, protocol, receiver, calibration, hardware (+ simulator, --sim için)
- src/live.py              ──▶ config, energy, events, features, preprocess, protocol, train, openset, receiver,
+ src/live.py              ──▶ alerts, config, energy, events, features, preprocess, protocol, train, openset, receiver,
                               calibration, hardware (+ simulator, sim ve degerlendir için)
  src/energy.py            ──▶ (yalnızca numpy)
+ src/alerts.py            ──▶ config, energy, openset (UNKNOWN)
 
  src/preprocess.py        ──▶ config
  src/features.py          ──▶ config
@@ -205,6 +207,7 @@ Hiçbir alıştırma `data/` klasörünü okumaz.
 | `receiver.py` | Seri porttan paketleri okur, denetler, volta/ampere çevirir, kaydeder. `python -m src.receiver test / izle / kaydet / oku`. | `to_physical`, `Stream`, `save_recording`, `load_recording`, `read_packets` | seri port, canlı denetim, ham kayıt |
 | `simulator.py` | Kartın yerine geçer: veri setindeki kayıtlardan bir senaryo ("laptop:10,bos:3,…") kurar, kartın göndereceği paketlerin aynısını üretir (dosyaya ya da gerçek zamanlı `SimSerial`). | `ClipPool`, `cycles`, `packets`, `SimSerial`, `simulate_to_file` | senaryo, doğruluk tablosu, B planı |
 | `calibrate.py` | Kalibrasyon aracı: kartla üç kayıt (sıfır yük, lamba, kettle + multimetre), `calibration.py`'nin hesabı, sonuç `kalibrasyon/kal_<tarih>.json`. Kalibrasyon modu yoksa yedek yol. | `run`, `measure`, `report`, `SimSource`, `Replay` | ofset, ×8 kazancı, faz, referans hatası |
+| `alerts.py` | Isıtıcı güvenliği: aynı cihazın termostat döngülerini birleştiren oturum, "10 dk kesintisiz" ve "30 dk termostatla açık" uyarıları, sınıflandırıcıdan bağımsız "direnç" kuralı, kettle/ütü/ısıtıcı davranış tahmini. Canlı hat kullanır (T-08). | `HeaterWatch`, `Rules`, `behavior`, `looks_resistive` | termostat, oturum, döngü, güvenlik uyarısı, davranış |
 | `energy.py` | Güç, enerji ve aylık fatura: periyot gücü (ortalama v·i), kWh ve TL hesabı, tarife ve varsayılan günlük kullanım. Canlı hat ve panel kullanır. | `cycle_power`, `monthly`, `default_hours`, `TARIFE_TL_KWH` | aktif güç, enerji (Wh, kWh), birim fiyat, aylık etki, kırpılma |
 | `collect.py` | Veri toplama: prototipten (ya da simülatörden) cihaz takma/çıkarma kayıtları; her tekrarda TAK/ÇIKAR, kontrol, düzenli dosya adı ve `kayitlar/kayitlar.csv`. | `record_once`, `check`, `iter_records`, `show_index` | kendi verimiz, sıfır yük, tekrar, uyarı |
 | `live.py` | Canlı hat: paketlerden olay tespiti, öznitelik ve "tanımadım" kapılı sınıflandırmayla ekrana "TAKILDI → laptop" / "ÇIKARILDI"; çıkarılınca açık kalma süresi, ortalama güç ve harcanan enerji (T-07). Simülatörle, gerçek kartla ya da kayıttan çalışır. | `LivePipeline`, `train_model`, `holdout_groups`, `run`, `replay`, `evaluate` | canlı demo, gecikme, dürüst demo (görülmemiş cihaz) |
@@ -229,6 +232,7 @@ Hiçbir alıştırma `data/` klasörünü okumaz.
 | `10_donanim_benzetimi.py` | Kartımızın 12 bitlik ölçümü sınıflandırmayı bozar mı? Ne kadar küçük akım ölçülebilir? (D-13) | 05'in periyotları + ham kayıtlar | `10_seviye.png`, `10_kart_ozet.csv`, `10_kanal.csv` |
 | `12_blond.py` | 14 Alman laptopu (50 Hz) model tarafından tanınıyor mu? Ofis cihazları "tanımadım"a ne yapıyor? (D-15) | BLOND-50 parçası | `12_blond.png`, `12_blond_egitim.csv`, `12_blond_tanimadim*.csv` |
 | `16_gerilim.py` | Model cihazı mı öğreniyor, şebekeyi mi? Yalnız 230 V kayıtlarda puan, şebeke sızıntısı, gerilimden bağımsız öznitelikler (D-16). `sekil` yalnızca şekli yeniden çizer. | 05'in tablosu ve periyotları | `16_gerilim.png`, `16_siniflandirma.csv`, `16_fark.csv`, `16_sizinti.csv` |
+| `17_uyari.py` | Isıtıcı uyarıları doğru zamanda geliyor mu, yanlış alarm var mı? Ütü/ısıtıcı/kettle davranışı tanınıyor mu? (T-08) | simülatör (termostatlı senaryolar) + canlı hat | `17_uyari.png`, `17_uyari.csv`, `17_log.txt` |
 | `blond_indir.py` | BLOND-50'den yalnızca gereken ünite ve saatleri indirir (`deneme`, `liste`, `plan1–3`). | TUM sunucusu | `data/blond/` |
 | `11_kalibrasyon.py` | Kusurlu bir kart üç kayıtla (sıfır yük, lamba, kettle + wattmetre) ne kadar iyi kalibre edilir? Güç hatası ≤ %3? (D-14) | 05'in periyotları + sanal kusurlu kartlar | `11_hatalar.png`, `11_faz_ornek.png`, `11_ozet.csv` |
 

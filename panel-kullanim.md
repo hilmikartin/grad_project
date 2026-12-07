@@ -78,18 +78,26 @@ Ekranda şunlar çıkar:
 
 Simülatör kartın yerine geçer; canlı hat sunumdaki gibi çalışır (T-03, T-04).
 
-1. **Senaryo** kutusuna sırayla ne olacağını yaz: `sınıf:saniye`, virgülle ayrılmış. `bos` = priz boş.
+1. **Hazır senaryo** seç (senaryo kutusunu doldurur):
+   - **Dört cihaz:** laptop, kettle, saç kurutma, vantilatör.
+   - **Isıtıcı güvenliği · kısaltılmış süreler:** uyarıları birkaç dakikada görmek için.
+   - **Ütü açık unutuldu** / **Oda ısıtıcısı:** gerçek sürelerle 40 dakikalık akış, ~1 dakikada işlenir.
+2. **Senaryo** kutusunda istediğin değişikliği yap: `sınıf:saniye`, virgülle ayrılmış. `bos` = priz boş.
    Örnek: `bos:2,laptop:6,bos:3,rezistif:6,bos:2`
-   Sınıf adları: `rezistif` (kettle), `sac_kurutma`, `laptop`, `vantilator`, `akkor_ampul`, `supurge`.
-2. **Tohum:** Aynı tohum her seferinde aynı kayıtları seçer; farklı tohum farklı cihazlar getirir.
-3. **Görülmemiş cihazlar:** İşaretliyse her sınıftan 2 cihaz eğitimden çıkarılır ve simülatör yalnızca onları gösterir. Dürüst demo budur; işaretini kaldırırsan sonuç olduğundan iyi görünür.
-4. **Oynat**'a bas.
+   Sınıf adları: `rezistif` (kettle), `sac_kurutma`, `laptop`, `vantilator`, `akkor_ampul`, `supurge`. Termostatlı ısıtıcılar: `utu`, `isitici` (bir kettle kaydı termostat desenine göre açılıp kapanır).
+3. **Tohum:** Aynı tohum her seferinde aynı kayıtları seçer; farklı tohum farklı cihazlar getirir.
+4. **Uyarı süreleri:** Gerçek (10 dk / 30 dk) ya da demo için 10 kat kısa (1 dk / 3 dk).
+5. **Görülmemiş cihazlar:** İşaretliyse her sınıftan 2 cihaz eğitimden çıkarılır ve simülatör yalnızca onları gösterir. Dürüst demo budur; işaretini kaldırırsan sonuç olduğundan iyi görünür.
+6. **Oynat**'a bas.
 
 Grafik şöyle okunur:
 - **Siyah çizgi:** akımın RMS'i,
 - **mavi bant ve mavi yazı:** gerçekte takılı olan cihaz ve süresi,
 - **mavi kesikli çizgi ve siyah yazı (→):** sistemin "takıldı, bu X" kararı,
-- **turuncu kesikli çizgi:** "çıkarıldı" kararı.
+- **turuncu kesikli çizgi:** "çıkarıldı" kararı,
+- **kırmızı kalın çizgi:** güvenlik uyarısı.
+
+**Isıtıcı güvenliği kutusu** (T-08): kırmızı kutular uyarılar. Altındaki tabloda her ısıtıcı oturumu var: kaç döngü yaptığı, toplam ne kadar açık kaldığı ve davranışının neye benzediği (kettle / ütü / oda ısıtıcısı). Uyarılar cihazın adına değil davranışına bakar: bir ısıtıcı 10 dakikadan uzun hiç kapanmadan çalışırsa ya da 30 dakikadır termostatla açılıp kapanıyorsa. Termostatın kapatması ile fişin çekilmesi aynı göründüğü için aynı güç 3 dakika içinde geri gelirse aynı cihazın döngüsü sayılır. Ara bilgi mesajları "Bilgi mesajları" bölümünde.
 
 Mavi yazı ile siyah yazıyı karşılaştırarak sistemin doğru bilip bilmediğini görürsün. "ısıtıcı (muht. kettle)" gibi bir cevap, kettle ve saç kurutma için doğru sayılır.
 
@@ -108,15 +116,17 @@ Hesap: güç [W] × günlük saat × gün ÷ 1000 = kWh, kWh × birim fiyat = TL
 
 ### 3.4 Testler
 
-Kart gerektirmeyen üç kendini sınama testi. Her biri **GEÇTİ** ya da **KALDI** der; çıktısı altında.
+Kart gerektirmeyen beş kendini sınama testi. Her biri **GEÇTİ** ya da **KALDI** der; çıktısı altında.
 
 | Test | Neyi sınar |
 |---|---|
 | Alıcı ve paket formatı (T-02) | Bozuk, kayıp ve çöp baytlar arasında paketler doğru çözülüyor mu? |
 | Simülatör → alıcı → olay tespiti (T-03) | %1 kayıp ve bozulmayla bütün takma/çıkarma olayları doğru periyotta bulunuyor mu? |
 | Kalibrasyon (T-06) | Kusurları bilinen sanal bir kart doğru kalibre ediliyor mu? |
+| Güç ve enerji hesabı (T-07) | Bir direncin gücü, bobinde sıfır güç, aylık kWh hesabı doğru mu? |
+| Isıtıcı güvenliği kuralları (T-08) | Kettle'da uyarı yok, 11 dk kesintisizde ve 40 dk ütüde uyarı zamanında, "tanımadım" denen dirençte de uyarı, laptopta uyarı yok |
 
-Kodda bir şey değiştiğinde önce bu üçünü çalıştır. Üçü de GEÇTİ ise temel zincir sağlam demektir.
+Kodda bir şey değiştiğinde önce bunları çalıştır. Hepsi GEÇTİ ise temel zincir sağlam demektir.
 
 ### 3.5 Kayıtlar
 
@@ -168,6 +178,10 @@ Kart gelmeden bu sekme boştur.
 | **Aktif güç (W)** | Cihazın gerçekten harcadığı güç: bir periyotta gerilim × akımın ortalaması. Faturaya giren bu. |
 | **Enerji (Wh, kWh)** | Güç × süre. 1000 W'lık cihaz 1 saatte 1 kWh harcar. Fatura kWh ile ödenir. |
 | **Birim fiyat (TL/kWh)** | 1 kWh'in fiyatı, vergiler dahil. Mesken için ~3.24 TL (Nisan 2026). |
+| **Güç faktörü (PF)** | Aktif gücün, gerilim × akıma oranı. Saf dirençte 1, laptop adaptöründe ~0.5. |
+| **THD** | Akımın ne kadar "bozuk" olduğu: harmoniklerin temel bileşene oranı. Dirençte ~0, laptopta ~1.4. |
+| **Termostat döngüsü** | Ütü ya da ısıtıcının sıcaklığı korumak için kendini açıp kapatması. Prizden bakınca "kapandı, yine açıldı" görünür. |
+| **Oturum** | Bir ısıtıcının açıldığı andan son döngüsünün bitmesine kadar geçen süre (aradaki termostat kapanmaları dahil). |
 | **Kırpılma** | Akım sensörün ölçebileceğinden büyük olunca tepesinin kesilmesi. Güç eksik ölçülür. Sensörden 1 tur geçirmek aralığı iki katına çıkarır (T-07). |
 
 Ayrıntılı açıklamalar: `teori.md` (kayıt numaralarıyla, ör. D-11), `kodlar nasıl çalışıyor.md` (13p: panelin kendisi).

@@ -1,0 +1,22 @@
+senaryo,seed,gercek_acilma,gercek_isitici_acilma,oturum,dongu_toplam,ilk_R1_dk,ilk_R2_dk,uyari_sayisi,davranis,cihaz,cevaplar
+kettle_normal,0,2,2,2,2,,,0,kettle'a benziyor (tek seferlik kısa çalışma) | kettle'a benziyor (tek seferlik kısa çalışma),"PLAID/house13, PLAID/house34","rezistif, rezistif ısıtıcı (muhtemelen sac_kurutma, %52)"
+sac_kurutma,0,1,1,1,1,,,0,uzun süre kesintisiz çalıştı (kettle değil; ısıtıcı ya da saç kurutma?),PLAID/house34,"rezistif ısıtıcı (muhtemelen rezistif, %61)"
+utu_kisa,0,5,5,1,5,,,0,ütüye benziyor (kısa termostat döngüleri),PLAID/house10,"rezistif ısıtıcı (muhtemelen sac_kurutma, %63), rezistif ısıtıcı (muhtemelen sac_kurutma, %64)"
+utu_unutulmus,0,37,37,1,37,,30.1,2,ütüye benziyor (kısa termostat döngüleri),PLAID/house13,"rezistif ısıtıcı (muhtemelen sac_kurutma, %66), rezistif ısıtıcı (muhtemelen sac_kurutma, %67), sac_kurutma"
+isitici,0,8,8,1,8,,30.1,2,oda ısıtıcısına benziyor (uzun termostat döngüleri),PLAID/house10,sac_kurutma
+kesintisiz,0,1,1,1,1,10.1,,1,uzun süre kesintisiz çalıştı (kettle değil; ısıtıcı ya da saç kurutma?),PLAID/house10,sac_kurutma
+isitici_degil,0,3,0,0,0,,,0,,"PLAID/house10, PLAID/house13, PLAID/house54","laptop, supurge, vantilator"
+kettle_normal,1,2,2,2,2,,,0,kettle'a benziyor (tek seferlik kısa çalışma) | kettle'a benziyor (tek seferlik kısa çalışma),WHITED/Kettle/IdeenWelt,rezistif
+sac_kurutma,1,1,1,1,1,,,0,uzun süre kesintisiz çalıştı (kettle değil; ısıtıcı ya da saç kurutma?),PLAID/house39,sac_kurutma
+utu_kisa,1,5,5,1,5,,,0,ütüye benziyor (kısa termostat döngüleri),WHITED/Kettle/WKF-818B,"rezistif ısıtıcı (muhtemelen sac_kurutma, %66), rezistif ısıtıcı (muhtemelen sac_kurutma, %67), sac_kurutma"
+utu_unutulmus,1,34,34,1,34,,30.1,2,ütüye benziyor (kısa termostat döngüleri),PLAID/house32,sac_kurutma
+isitici,1,8,8,1,8,,30.1,2,oda ısıtıcısına benziyor (uzun termostat döngüleri),PLAID/house32,sac_kurutma
+kesintisiz,1,1,1,1,1,10.1,,1,uzun süre kesintisiz çalıştı (kettle değil; ısıtıcı ya da saç kurutma?),WHITED/Kettle/WKF-818B,"rezistif ısıtıcı (muhtemelen sac_kurutma, %65)"
+isitici_degil,1,3,0,0,0,,,0,,"PLAID/house23, PLAID/house4, WHITED/VacuumCleaner/Maximus","laptop, supurge, vantilator"
+kettle_normal,2,2,2,2,2,,,0,kettle'a benziyor (tek seferlik kısa çalışma) | kettle'a benziyor (tek seferlik kısa çalışma),"PLAID/house34, PLAID/house7","rezistif ısıtıcı (muhtemelen rezistif, %67), rezistif ısıtıcı (muhtemelen sac_kurutma, %66)"
+sac_kurutma,2,1,1,1,1,,,0,uzun süre kesintisiz çalıştı (kettle değil; ısıtıcı ya da saç kurutma?),PLAID/house7,sac_kurutma
+utu_kisa,2,5,5,1,5,,,0,ütüye benziyor (kısa termostat döngüleri),PLAID/house7,"rezistif ısıtıcı (muhtemelen sac_kurutma, %66)"
+utu_unutulmus,2,37,37,1,37,,30.1,2,ütüye benziyor (kısa termostat döngüleri),PLAID/house13,"rezistif ısıtıcı (muhtemelen rezistif, %49), rezistif ısıtıcı (muhtemelen rezistif, %50), rezistif ısıtıcı (muhtemelen rezistif, %51), rezistif ısıtıcı (muhtemelen rezistif, %52), rezistif ısıtıcı (muhtemelen rezistif, %53)"
+isitici,2,8,8,1,8,,30.1,2,oda ısıtıcısına benziyor (uzun termostat döngüleri),PLAID/house34,"rezistif, rezistif ısıtıcı (muhtemelen rezistif, %67)"
+kesintisiz,2,1,1,1,1,10.1,,1,uzun süre kesintisiz çalıştı (kettle değil; ısıtıcı ya da saç kurutma?),PLAID/house13,"rezistif ısıtıcı (muhtemelen rezistif, %67)"
+isitici_degil,2,3,0,0,0,,,0,,"COOLL/Vacuum_cleaner_4, PLAID/house24, PLAID/house7","laptop, supurge, vantilator"

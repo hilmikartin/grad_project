@@ -30,7 +30,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import config, energy as EN, events as E, features as ft, preprocess as pp, protocol as P, train as T
+from . import alerts as AL, config, energy as EN, events as E, features as ft, preprocess as pp, protocol as P, train as T
 from .calibration import Calibration, correct_phase, load_json
 from .hardware import Board
 from .openset import HEATERS, UNKNOWN, OpenSetClassifier
@@ -97,7 +97,7 @@ def train_model(exclude_groups=(), seed=0, cache=True) -> OpenSetClassifier:
 @dataclass
 class Message:
     t: float                    # akışın başından saniye
-    kind: str                   # "takildi", "cikarildi", "degisti", "durum"
+    kind: str                   # "takildi", "cikarildi", "degisti", "durum", "uyari", "bilgi" (T-08)
     text: str
     label: str = ""             # sınıflandırıcının ham çıktısı
     p: float = np.nan           # en olası sınıfın olasılığı
@@ -109,6 +109,8 @@ class Message:
     energy_wh: float = np.nan       # çıkarıldı: cihazın harcadığı enerji (T-07)
     duration_s: float = np.nan      # çıkarıldı: açık kalma süresi
     vrms: float = np.nan
+    pf: float = np.nan              # takıldı: güç faktörü ve THD (T-08: "direnç mi?" kuralı)
+    thd: float = np.nan
 
 
 @dataclass
@@ -118,6 +120,8 @@ class LivePipeline:
     cal: Calibration | None = None
     keep_s: float = 30.0
     status_every_s: float = 0.0             # > 0 ise bu aralıkla "durum" mesajı
+    rules: AL.Rules | None = None           # ısıtıcı güvenliği kuralları (T-08); None → varsayılan
+    alerts: bool = True
 
     def __post_init__(self):
         if self.cal is None:
@@ -133,6 +137,9 @@ class LivePipeline:
         self.total_j = 0.0                                      # akışın başından beri toplam enerji [J]
         self.sess: dict | None = None                           # şu an takılı cihazın enerji sayacı
         self.sessions: list[dict] = []                          # biten oturumlar (cihaz, süre, güç, enerji)
+        self.watch = AL.HeaterWatch(self.rules or AL.Rules()) if self.alerts else None
+        self._det_last, self._det_state = None, None            # dedektörün birleştirmesini izlemek için
+        self._classified: set[int] = set()                      # sınıflandırılmış olayların açılış periyodu
 
     # --- paket girişi ---
     def feed(self, packets) -> list[Message]:
@@ -183,14 +190,30 @@ class LivePipeline:
                     self._open_session(onset)
                 due = max(settled + config.N_STEADY_CYCLES + 2, onset + MIN_AFTER)
                 self.pending.append((E.Event(ev.alarm, onset, settled, ev.kind, ev.before, ev.after), due))
+        self._follow_merge(k)
         for ev, due in list(self.pending):
             if k >= due:
                 self.pending.remove((ev, due))
                 out.append(self._classify(ev, k, k0))
+                self._classified.add(ev.onset)
         if self.status_every_s and k - self._last_status >= self.status_every_s * F:
             self._last_status = k
             out.append(self._status(k))
+        if self.watch is not None:                              # ısıtıcı güvenliği (T-08)
+            extra = []
+            for m in out:
+                if m.kind in ("takildi", "degisti", "cikarildi"):
+                    extra += self.watch.on_message(m)
+            if k % int(F) == 0:
+                extra += self.watch.tick(k / F)
+            out += [Message(t, kind, txt) for t, kind, txt in extra]
         return out
+
+    def finish(self) -> list[Message]:
+        """Akış bittiğinde: süren ısıtıcı oturumunun özeti (varsa)."""
+        if self.watch is None or self.k_next is None:
+            return []
+        return [Message(t, kind, txt) for t, kind, txt in self.watch.finish(self.k_next / F)]
 
     # --- enerji sayacı (T-07) ---
     def _open_session(self, onset):
@@ -222,6 +245,29 @@ class LivePipeline:
                 "p_w": self.sess["j"] / dur, "wh": self.sess["j"] / 3600,
                 "vrms": float(np.sqrt(self.sess["v2"] / max(self.sess["n"], 1))), "acik": True}
 
+    def _follow_merge(self, k):
+        """
+        Dedektör, bir açılıştan sonraki 3 s içinde gelen ikinci adımı ayrı olay saymaz, ilk olaya
+        birleştirir (events.CusumDetector.merge: önce fan/lamba, sonra ısıtıcı). Canlı hat bunu
+        izlemezse sınıflandırma yalnızca ilk küçük adıma bakar (T-08'de bulundu: iki kademeli
+        açılan bir ısıtıcı "tanımadım" oldu). Birleştirme olunca:
+          - olay henüz sınıflandırılmadıysa sınıflandırma ikinci adımın oturmasına ertelenir;
+          - sınıflandırıldıysa yeniden sınıflandırılır ve "DEĞİŞTİ" mesajı çıkar.
+        """
+        last = self.det.events[-1] if self.det.events else None
+        state = (last.settled, last.after) if last is not None else None
+        if last is not None and last is self._det_last and state != self._det_state and last.kind != "kapama":
+            off = self._det_offset(k)
+            onset = last.onset + off
+            settled = (last.settled + off) if last.settled >= 0 else k
+            due = max(settled + config.N_STEADY_CYCLES + 2, onset + MIN_AFTER, k + 1)
+            waiting = [(e, d) for e, d in self.pending if e.onset == onset]
+            for item in waiting:
+                self.pending.remove(item)
+            kind = "acma" if waiting or onset not in self._classified else "degisim"
+            self.pending.append((E.Event(last.alarm + off, onset, settled, kind, last.before, last.after), due))
+        self._det_last, self._det_state = last, state
+
     def _det_offset(self, k):
         # dedektörün periyot sayacı ile akışın periyot numarası arasındaki fark (akış 0'dan başlamayabilir)
         return k - self.det.k
@@ -233,7 +279,7 @@ class LivePipeline:
     def _classify(self, ev: E.Event, k, k0) -> Message:
         a = max(ev.onset - PRE, k0)
         v, i = self._window(a, k)
-        p = pp.process_record(v, i, FS, F, apply_hw_filter=False)
+        p = pp.process_record(v, i, FS, F, apply_hw_filter=False, min_level_frac=0.5)   # T-08
         v_cycle = correct_phase(p.v_cycle, self.cal)          # kalibrasyonun faz düzeltmesi (D-14)
         fv = ft.feature_vector(v_cycle, p.i_cycle)
         fv.update(ft.transient_features(p.I, p.steady, p.f_est))
@@ -251,7 +297,7 @@ class LivePipeline:
             txt += f" (%{100 * proba.max():.0f})"
         txt += f"  · {fv['irms']:.2f} A, {fv['p']:.0f} W"
         return Message(k / F, kind, txt, label, float(proba.max()), z, ev.onset, (k - ev.onset) / F,
-                       float(fv["irms"]), float(fv["p"]))
+                       float(fv["irms"]), float(fv["p"]), pf=float(fv["pf"]), thd=float(fv["thd"]))
 
     def _status(self, k) -> Message:
         last = list(self.cyc)[-int(F):]
@@ -290,6 +336,10 @@ def replay(packets, pipe: LivePipeline, printer=print):
             msgs.append(m)
             if printer:
                 printer(f"[{m.t:6.1f} s] {m.text}")
+    for m in pipe.finish():                                  # süren ısıtıcı oturumunun özeti (T-08)
+        msgs.append(m)
+        if printer:
+            printer(f"[{m.t:6.1f} s] {m.text}")
     return msgs
 
 
