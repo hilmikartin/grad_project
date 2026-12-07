@@ -224,7 +224,7 @@ Aşağıdaki haftalık liste (Bölüm 3) ayrıntı ve geçmiş için duruyor. Ç
 ### Hafta 3 · 14 – 20 Aralık · Canlı akış ve olay tespiti
 - [x] MCU→PC veri paketi formatı (6 Aralık): `src/protocol.py` ve C karşılığı `firmware/protocol.h` (sistem.md 6.1). Firmware bunu birebir göndermeli.
 - [x] `receiver.py`: USB/seri porttan paketleri oku, kayıp paket kontrolü yap (6 Aralık; `python -m src.receiver test | izle | kaydet | oku`)
-- [ ] `simulator.py`: veri setinden aynı formatta, gerçek zamanlı sahte akış üret
+- [x] `simulator.py`: veri setinden aynı formatta, gerçek zamanlı sahte akış üret (7 Aralık, T-03; `python -m src.simulator test`)
 - [x] `events.py`: RMS veya P serisinde CUSUM ile açma/kapama tespiti (D-12)
 - [ ] Uçtan uca canlı akış: simülatör → alıcı → olay tespiti → öznitelik → sınıflandırma → ekrana sonuç
 - **Çıktı:** Donanımsız çalışan canlı demo. Aynı zamanda B planı.
@@ -287,3 +287,4 @@ Hafta 3'teki simülatörlü canlı demo ve veri setleri üzerindeki sonuçlar su
 | 6 Ara 2026 | Durak 8'in ilk işi (C) tamam (D-13): kartımızın benzetimi. Kart darboğaz değil (F1 aynı); ölçülebilir alt sınır gürültüye bağlı, varsayılanla ~50–100 mA. Sıradaki: H (kalibrasyon). |
 | 6 Ara 2026 | H tamam (D-14): kalibrasyon yazılımı, sanal kusurlu kartlarda P hatası %0.6 (medyan), "≤ %3" tutuyor; sınır wattmetre. Düzeltme gerilime uygulanmalı (ilk deneme yanlıştı). Durak 8'de kalan: D (V-I öznitelikleri). |
 | 6 Ara 2026 | Paket formatı (sürüm 1) ve `receiver.py` yazıldı; C tarafı `firmware/protocol.h` Python ile bayt bayt aynı. Firmware ilk çalıştığında `python -m src.receiver izle --port COMx` ile denetlenecek. Sunum 28 Aralık'a alındı. |
+| 7 Ara 2026 | BLOND-50 seçildi ve okuyucusu yazıldı (indirme evden). `simulator.py` tamam (T-03): senaryo → kartın paketleri; %1 kayıp ve bozulmayla olaylar doğru bulunuyor, öznitelikler tablodakiyle aynı. Canlı hat için kural: pencere açılıştan ≥ 10 periyot önce başlamalı. Sıradaki: canlı hat. |

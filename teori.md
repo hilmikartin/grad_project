@@ -1383,6 +1383,27 @@ Denediğimiz her şey, olumsuz sonuç verse bile buraya yazılıyor. Amaç, rapo
 
 ---
 
+### T-03 · Kartın yerine geçen benzetici: `simulator.py`
+
+- **Basitçe:** Kart henüz yok, ama canlı demoyu şimdiden kurmak istiyoruz. `simulator.py` veri setlerindeki kayıtları alıp kartımızın USB'den göndereceği baytların aynısını üretiyor: "laptop takıldı, 10 s çalıştı, çıkarıldı, kettle takıldı…" gibi bir senaryoyu saniyede 50 paket olarak akıtıyor. Alıcı (`receiver.py`) ile olay tespiti (D-12) bu akışı gerçek karttan geliyormuş gibi işliyor. Kart gelince yalnızca veri kaynağı değişecek. Kart son anda çalışmazsa sunumdaki B planı da bu.
+- **Tarih:** 7 Aralık 2026
+
+> **Sezgi: Uçuş simülatörü.** Pilotlar uçağa binmeden önce simülatörde uçar: kokpit aynı, düğmeler aynı, yalnızca camın dışındaki dünya gerçek değil. Bizim simülatörde de "kokpit" (alıcı, olay tespiti, sınıflandırıcı) gerçek kodun kendisi. Değişen tek şey, verinin karttan değil kayıtlardan gelmesi. Bu yüzden simülatörde çalışan hat, kart gelince değişmeden çalışmalı. Fark çıkarsa sorun büyük ihtimalle karttadır, kodda değil: hata aramayı yarıya indirir.
+
+- **Nasıl çalışıyor:**
+  1. Senaryodaki her cihaz için 05 tablosundan bir kayıt seçilir, RC filtreden geçirilir ve gerilimin sıfır geçişlerinden 256'şar örneklik periyotlara bölünür (ön işlemedekiyle aynı adımlar).
+  2. Kayıtlar 2–6 s. Daha uzun çalışma için kararlı 10 periyot, periyot başına %0.2 rastgele oynamayla tekrar edilir. Tamamen aynı tekrar, gerçek bir cihazdan daha "sakin" olurdu.
+  3. Priz boşken akım sıfır, gerilim bir önceki kaydın son periyodu. Her periyot sıfır geçişinden başladığı için birleşme yerlerinde faz kopmuyor.
+  4. Her periyot kartın benzetiminden geçer (D-13: 12 bit, gürültü, ×1/×8) ve bir paket olur (T-02). Bir periyot = 256 örnek = bir paket.
+- **Kararlar:**
+  - **Gerilim kaydın kendisinden:** PLAID 120 V. Bunu 230 V'a çevirseydik P ve I_rms eğitimdekinden farklı çıkardı. Simülatörün işi kartı taklit etmek, veriyi değiştirmek değil.
+  - **Doğruluk tablosu:** Her cihazın gerçekten açıldığı periyot da yazılıyor. Kayıtlar açılıştan biraz önce başlıyor; örneğin bir PLAID laptop kaydında açılış 2.3 s sonra. Olay tespiti bu tabloyla karşılaştırılarak sınanıyor.
+- **Doğrulama (`python -m src.simulator test`):** 26 saniyelik bir senaryo (laptop, kettle, saç kurutma, aralarında boşluk). Paketlerin %1'i kayboldu, %1'i bozuldu, akış seri port gibi rastgele parçalarla verildi. 3 farklı tohumda 6 olayın 6'sı da doğru türde ve doğru periyotta bulundu. Simülatörden geçen 12 kaydın öznitelikleri tablodakiyle aynı çıktı (I_rms, PF, THD, crest en fazla %0.3 farkla).
+- **Yan bulgu (canlı hat için kural):** `process_record` ilk ~4 periyodu sıfır geçişini oturtmak için harcıyor. Canlı hatta açılıştan yalnızca 3 periyot önce başlayan bir pencere alınırsa açılış tepesi kayboluyor: akkor ampulde 3.38 yerine 1.57. **Pencere açılıştan en az 10 periyot önce başlamalı.**
+- **Dosyalar:** `src/simulator.py`
+
+---
+
 ## Kaynakça
 
 1. Hart, G. W. (1992). Nonintrusive appliance load monitoring. *Proceedings of the IEEE*, 80(12), 1870–1891.

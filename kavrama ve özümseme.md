@@ -332,6 +332,46 @@ p = P.Parser(); pk = p.feed(data); print(len(pk), p.stats)
 
 </details>
 
+### 3.12 Simülatör — `src/simulator.py` (teori.md T-03)
+
+Başlangıç kodu (her deneme ~10–30 s):
+
+```python
+import numpy as np, pandas as pd
+from src import simulator as S, events as E, receiver as R
+pool = S.ClipPool(seed=1)
+def dene(senaryo, jitter=0.002, drop=0.0):
+    segs, pk = [], []
+    rng = np.random.default_rng(9)
+    for _, p in S.packets(S.cycles(S.parse_scenario(senaryo), pool, seed=1, jitter=jitter, segments=segs), S.Board(seed=1)):
+        if not (drop and rng.random() < drop):
+            pk.append(p)
+    b = R.Board(); c = R.Calibration.nominal(b)
+    rms = np.full((pk[-1].sample_index + 256) // 256, np.nan)
+    for p in pk:
+        i, _ = R.to_physical(p, b, c); rms[p.sample_index // 256] = np.sqrt(np.mean((i - i.mean())**2))
+    rms = pd.Series(rms).ffill().bfill().to_numpy()
+    return S.truth_events(segs), [(e.onset, e.kind) for e in E.ThresholdDetector(h=0.8).run(E.to_log(rms))]
+```
+
+| # | Dene | Önce tahmin et | Neye bak |
+|---|---|---|---|
+| 1 | `dene("bos:2,laptop:20,bos:2", jitter=0.05)` ve `jitter=0.2` | Kararlı bölümdeki oynama büyüyünce sahte olay çıkar mı? | bulunan olaylar |
+| 2 | `dene("bos:2,rezistif:5,bos:3,laptop:5,bos:2", drop=0.2)` | Paketlerin %20'si kaybolsa olaylar yine bulunur mu? | beklenen ↔ bulunan |
+| 3 | `dene("bos:2,laptop:5,rezistif:5,bos:2")`: arada boşluk yok | Laptoptan kettle'a geçiş ne olarak görülür? | olay türü |
+| 4 | Simülatörden geçen bir akkor ampul kaydında `process_record`'a açılıştan 3, 10 ve 50 periyot önce başlayan pencere ver | `acilis_tepe` üçünde de aynı mı? | `transient_features` |
+
+<details><summary><b>Kontrol</b> (7 Aralık'ta ölçüldü)</summary>
+
+1. **%5 oynamada hâlâ doğru (açma 100, kapama 1100), %20'de kapama 48 periyot erken (1052).** %20 oynamada RMS bazı periyotlarda çok düşük çıkıyor ve dedektör bunu kapanış sanıyor. Gerçek cihazlar %5'ten çok daha sakin; ama mikrodalga ya da çamaşır makinesi gibi gerçekten dalgalanan yükler (D-12'deki zayıf nokta) tam bu durum.
+2. **4 olayın 4'ü bulunuyor, en fazla 1 periyot farkla.** Kayıp periyotlar bir öncekinin değeriyle dolduruluyor. Olaylar 10–1000 kat büyük olduğu için birkaç eksik periyot fark etmiyor.
+3. **"degisim" değil "acma" olarak görülüyor (350. periyot).** Laptop 0.7 A, kettle 11 A: 15 kat artış, dedektörün 5× kuralı bunu yeni bir açılış sayıyor. Tek priz, tek cihaz varsayımında doğru davranış: gerçekte cihaz değiştirmek için fişi çekip takmak gerekir.
+4. **Hayır: 3 periyotta 1.57, 10 ve 50 periyotta 3.38.** `process_record` ilk ~4 periyodu sıfır geçişini oturtmak için kullanıyor, açılış periyodu pencerenin dışında kalıyor. Canlı hatta pencere açılıştan en az 10 periyot önce başlamalı.
+
+</details>
+
+**Jüri sorusu:** "Simülatörde çalışması gerçekte çalışacağını gösterir mi?" → Hayır, ama hatanın nerede aranacağını gösterir. Simülatör veriyi kartın benzetiminden (D-13) geçiriyor; gerçek kartın gürültüsü daha büyükse ilk sıfır yük kaydı bunu söyleyecek ve aynı testler ölçülen gürültüyle yeniden çalıştırılacak.
+
 ---
 
 ## 4. Sıfırdan yazma alıştırmaları

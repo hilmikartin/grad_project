@@ -683,6 +683,19 @@ Canlı akışta "cihaz şimdi takıldı / çıkarıldı / kademesi değişti" di
 
 **`firmware/protocol.h`: C tarafı.** `pkt_crc16`, `pkt_choose_gain` ve `pkt_build_normal`; dosyanın başında DMA geri çağırmalarına nasıl bağlanacağı yazılı. Kalibrasyon paketi aynı mantıkla, örnek başına 3 kanal.
 
+## 13k. `src/simulator.py` — kartın yerine geçen benzetici (T-03)
+
+- `make_clip(record)`: ham kaydı RC filtreden geçirir, sıfır geçişlerinden 256 örneklik periyotlara böler (`V`, `I`). Kararlı bloktan sonrasını atar, cihazın gerçekten açıldığı periyodu (`onset`) bulur.
+- `ClipPool`: 05 tablosundan sınıfa göre rastgele kayıt seçer. Veri seti ve grup filtresi alır (`groups` ya da `exclude_groups`; canlı demoda modelin görmediği cihazları seçmek için). Okunanları bellekte tutar.
+- `parse_scenario("laptop:10,bos:3")` → `[("laptop", 10.0), ("bos", 3.0)]`
+- `cycles(adımlar, havuz)` (üreteç): her adımı periyotlara çevirir. Cihaz adımında önce kaydın kendisi, sonra kararlı 10 periyot küçük oynamayla. `bos` adımında akım 0. `segments` listesine doğruluk tablosunu yazar.
+- `packets(periyotlar, board)`: her periyodu `Board.codes` ile ADC kodlarına çevirir, `choose_gain` ile kanal seçer, `protocol.encode` ile paketler. `cal_mode=True` ise 3 kanallı kalibrasyon paketi.
+- `stream_bytes(...)`: baytlar; `drop` ve `corrupt` ile kayıp ve bozulma eklenebilir.
+- `SimSerial`: pyserial'in `read(n)` arayüzünü taklit eder. O ana kadar gönderilmiş olması gereken baytları verir (gerçek zamanlı ya da `speed` kat hızlı). Canlı hat port yerine bunu alacak.
+- `simulate_to_file(yol, ...)`: alıcının kayıt biçiminde (`.npz`) yazar, doğruluk tablosu `meta["gercek"]`'te.
+- `truth_events(segments)`: senaryodan beklenen olaylar (`acma`, `kapama`, `degisim`).
+- `self_test()`: senaryo → bayt → `Parser` → `Stream` → olay tespiti → doğruluk tablosuyla karşılaştırma.
+
 ---
 
 ## 14. Çalıştırma sırası ve bağımlılıklar
@@ -703,6 +716,7 @@ python scripts/09_olay_tespiti.py                                 # bağımsız 
 python scripts/10_donanim_benzetimi.py                            # 05'ten sonra; D-13 kart benzetimi
 python scripts/11_kalibrasyon.py                                  # 05'ten sonra; D-14 kalibrasyon (sanal kusurlu kartlar)
 python -m src.receiver test                                       # bağımsız; paket formatı ve alıcının kendini sınaması (T-02)
+python -m src.simulator test                                      # 05'ten sonra; simülatör → alıcı → olay tespiti (T-03)
 ```
 
 Komutlar `sinyal işleme` klasörünün içinden çalıştırılmalı. Scriptler `src`'yi bulmak için kendi konumlarından bir üst klasörü Python yoluna ekliyor.
@@ -787,3 +801,5 @@ Komutlar `sinyal işleme` klasörünün içinden çalıştırılmalı. Scriptler
 | Sync | Paketin başını gösteren sabit bayt dizisi (bizde `A5 5A`); kaybolan hizayı yeniden bulmak için |
 | CRC | Paketin baytlarından hesaplanan 16 bitlik sağlama; tek bir bayt bozulsa tutmaz |
 | Örnek indeksi | Paketin ilk örneğinin açılıştan beri sırası; iki paket arasındaki boşluk = kaybolan örnek sayısı |
+| Senaryo | Simülatörde cihazların sırası ve süreleri, örn. `laptop:10,bos:3,rezistif:8` |
+| Doğruluk tablosu | Simülatörün yazdığı "gerçekte ne oldu" listesi; tespit edilen olaylar bununla karşılaştırılır |
