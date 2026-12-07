@@ -85,6 +85,7 @@
 | `results/08_esik_egrisi.png` | "Tanımadım" eşiği: yakalanan yabancı ↔ bilinen doğruluk | R6 |
 | `results/09_ornekler.png` | Olay tespiti örnekleri | R7 |
 | `results/12_blond.png` | 11 Alman laptopunun tanınması; ofis cihazlarında "tanımadım" | R6 |
+| `results/17_iki_kademe.png` | Problem çözme örneği: iki kademeli açılışta eski (bekleme akımı) ve yeni (ısıtıcı) kararlı blok seçimi | R7 |
 | `results/17_uyari.png` | Açık unutulmuş ütü ve oda ısıtıcısı: termostat döngüleri ve 30. dakikadaki uyarı | R7 |
 | `results/16_gerilim.png` | Yalnız 230 V kayıtlarda puan ve şebeke sızıntısı | R6 |
 | `results/13_canli_akis.png` | Canlı hattın bir senaryoya tepkisi: olaylar, gerçek cihaz ↔ sistemin cevabı, gecikme | R7 |
@@ -93,6 +94,43 @@
 ## Şekil yorumları (rapor metnine taslak)
 
 Her şekil için rapora neredeyse olduğu gibi girebilecek kısa yorum. Sayılar ölçülmüş değerler.
+
+### Problem çözme örneği: iki kademeli açılan ısıtıcı ve sınıflandırıcıdan bağımsız güvenlik katmanı (R7)
+
+Şekil: `results/17_iki_kademe.png` (üretmek için: `python scripts/17b_iki_kademe_sekil.py`). Ayrıntılar: teori.md T-08.
+
+**Taslak metin:**
+
+**Gözlem.** Isıtıcı güvenliği uyarıları simülatörde 7 senaryo ve 3 tohumla sınandığında, uyarı beklenen 9 koşudan biri sessiz kaldı. 40 dakika boyunca termostatla açılıp kapanan bir ısıtıcı için "açık unutuldu" uyarısı hiç gelmedi. Uyarı mantığı doğru çalışıyordu; sorun, o cihazın hiç "ısıtıcı" olarak tanınmamasıydı. Sınıflandırıcı cihazın her açılışına "tanımadım" demişti.
+
+**Teşhis.** Sorun adım adım daraltıldı:
+1. **Kayıt sağlam.** Veri setindeki kayıt (PLAID, bir ABD oda ısıtıcısı) tabloda 1134 W, güç faktörü 0.995 görünüyordu. Hata canlı hattın içindeydi.
+2. **Hattın baktığı yer yanlış.** Canlı hattın sınıflandırma anında bu cihaz için hesapladığı güç −2 W, güç faktörü −0.26 çıktı: hat cihazın yanlış kısmına bakıyordu.
+3. **Cihaz iki aşamada açılıyor.** Sınıflandırma penceresi periyot periyot incelendi. Fişe takılınca önce ~0.07 A'lik bir bekleme akımı (fan ya da gösterge lambası), ~0.8 s sonra ısıtıcı devreye giriyor. Isıtıcının akımı ısındıkça oturmadan yükselmeye devam ediyor (Şekil).
+4. **İki modül birbirini izlemiyordu.** Olay dedektörünün kaydı incelendi. Dedektör ikinci adımı tasarım gereği ayrı bir olay saymıyor, ilk olaya birleştiriyor (D-12: "önce fan, sonra ısıtıcı" durumları için). Ama canlı hat bu birleştirmeyi izlemiyordu ve sınıflandırmayı ilk küçük adıma göre zamanlıyordu.
+5. **Yalnızca zamanlamayı düzeltmek yetmedi.** Sınıflandırma ertelense bile, ön işleme "akımı %3 içinde sabit kalan en son blok"u ararken ısıtıcının yükselen akımında böyle bir blok bulamadı ve geriye, sabit duran bekleme akımına kadar gitti (Şekil, kırmızı bölge).
+
+**Kök neden.** İki etken birlikte: (i) dedektör ile canlı hat arasında bir arayüz eksikliği (birleştirilen olay sınıflandırıcıya bildirilmiyordu) ve (ii) kararlı blok aramasının, sıfıra yakın bir bekleme akımını "kararlı çalışma" sayabilmesi.
+
+**Çözüm.**
+1. **Birleştirme izleniyor.** Canlı hat dedektörün birleştirmesini izliyor. Sınıflandırma henüz yapılmadıysa ikinci adımın oturmasına erteleniyor; yapıldıysa yeniden yapılıp "DEĞİŞTİ" olarak düzeltiliyor.
+2. **Kararlı blok için alt sınır.** Canlı hatta kararlı blok, penceredeki en yüksek akımın en az yarısı seviyesinde olmak zorunda (Şekil, yeşil bölge). Bu değişiklik yalnızca canlı hatta geçerli; veri seti tablosunun hesabı değiştirilmedi.
+3. **Güvenlik katmanı sınıflandırıcıya bağımlı değil.** "Isıtıcı mı?" sorusu artık iki yoldan cevaplanıyor: sınıflandırıcının kararı ya da fizik. Fiziksel kural: güç faktörü ≥ 0.97, harmonik bozulma ≤ %10, güç ≥ 500 W; saf direncin imzası. Bu kural modelin hiç görmediği 60 cihaz tipinden yalnızca 11'ini işaretliyor ve hepsi ısıtan cihaz (ütü, tost makinesi, ocak, su ısıtıcısı…). Ampul, laptop, vantilatör ve süpürgeyi hiç işaretlemiyor.
+
+**Doğrulama.**
+- Düzeltmeden sonra uyarılar 9/9 koşuda zamanında geldi, yanlış uyarı 0/12. Aynı cihaz artık ısıtıcı ailesinde tanınıyor: 706 W, "saç kurutma". Bu fanlı bir ısıtıcı, yani fiziksel olarak bir saç kurutmayla aynı yapıda.
+- Canlı hattın çekirdeği değiştiği için önceki değerlendirme (T-04, 300 takma) yeniden koşuldu. **300 satırın hepsi birebir aynı.** O ölçümde bu kayıt hiç seçilmemişti; aynı evden yalnızca saç kurutma kayıtları gelmişti. Hatanın daha önce görünmemesinin sebebi bu.
+- Bütün kendini sınama testleri (alıcı, simülatör, kalibrasyon, enerji, uyarı kuralları) yeniden geçti.
+
+**Çıkarılan dersler.**
+1. Güvenlik amaçlı bir karar, tek bir öğrenen modele bağlı kalmamalı. Fiziğe dayanan bağımsız bir yol, modelin hata yaptığı durumda da çalışır.
+2. Hatayı ortaya çıkaran şey, sistemin uçtan uca ve gerçekçi sürelerle (40 dk) sınanmasıydı. Kısa (8 s) senaryolarla yapılan ölçüm bu durumu yakalamamıştı.
+3. Modüller arası varsayımlar açık olmalı. Dedektör "birleştiriyorum" diyordu, ama onu kullanan modül bunu bilmiyordu.
+4. Çekirdek bir değişiklikten sonra eski ölçümler yeniden koşulup değişmediği gösterilmeli (regresyon testi).
+
+**Jüri sorarsa:** "Sisteminiz hiç yanıldı mı, nasıl buldunuz?" → Bu örnek doğrudan anlatılabilir: belirti, teşhis adımları, iki parçalı kök neden, çözüm ve regresyon testi.
+
+---
 
 ### `results/13_canli_akis.png`: canlı hattın bir senaryoya tepkisi (R7)
 
