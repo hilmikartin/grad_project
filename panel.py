@@ -1,8 +1,8 @@
 """
-Kontrol paneli: testleri, eğitimi ve canlı demoyu tarayıcıdan çalıştır.
+Kontrol paneli: testleri, eğitimi ve canlı demoyu tarayıcıdan çalıştır. Kullanım kılavuzu: panel-kullanim.md
 
 Kurulum (bir kez):   pip install streamlit
-Çalıştırma:          streamlit run panel.py        (sinyal işleme klasöründen; tarayıcıda kendiliğinden açılır)
+Çalıştırma:          python -m streamlit run panel.py   (sinyal işleme klasöründen; tarayıcıda kendiliğinden açılır)
 
 Sekmeler:
   Eğitim ve değerlendirme   model, öznitelik seti ve bölme seç → cihaz bazlı F1, sınıf F1'leri, karışıklık matrisi

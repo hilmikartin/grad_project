@@ -298,4 +298,5 @@ Bunlar varsa ilgili scriptler ham veriyi hiç okumuyor. Kodu değiştirip sonucu
 | Donanım nasıl? | `sistem.md` |
 | Sırada ne var? | `todo.md`, `eylem-plani.md` |
 | Ne zaman ne yaptık, rapora ne girecek? | `kayit-defteri.md` |
+| Kontrol paneli nasıl kullanılır? | `panel-kullanim.md` |
 | Bunu nasıl öğrenirim? | `kavrama ve özümseme.md`, `exercises/README.md` |
