@@ -62,6 +62,7 @@
 | 7 Ara | Kendi kayıtlarımız git'te; GitHub'da private depo (yedek) | Kayıtlar yeniden üretilemez, artık uzakta da duruyor | `.gitignore`, GitHub | — | — |
 | 7 Ara | BLOND-50: hiç görülmemiş Alman laptopları ve ofis cihazları | 11 laptopun hepsi RF'de laptop (demo çıktısı %83–96); eğitime eklenince F1 0.900 → 0.905 (gürültü içinde), 50 Hz laptop cihazı 1 → 8. Monitör/PC "laptop" sanılıyor (aynı SMPS fiziği). **Olumsuz ilk deneme:** D-12'nin sabit "kapalı" eşiği BLOND gürültüsünde açılışları kaçırdı (1 → 221) | `scripts/12_blond.py`, `results/12_blond.png` | D-15 | R6 |
 | 7 Ara | Kalibrasyon aracı (gerçek karta bağlantı) | Sanal kusurlu kartlarda ofsetler LSB'sine, ×8 kazancı 4 haneye kadar bulunuyor; referans kusursuzsa P hatası %0.00, multimetre ±%0.5 ile %0.1–3.2. Canlı hatta faz düzeltmesi eksikti, eklendi | `src/calibrate.py` | T-06 | R4 |
+| 7 Ara | Kontrol paneli ve proje durum sayfası | Eğitim, tek kayıt, canlı demo ve testler tarayıcıdan çalıştırılıyor; durum sayfası zinciri ve sonuçları tek yerde gösteriyor | `panel.py`, claude.ai artifact "Akıllı Priz Durumu" | — | R7 (demo) |
 
 ---
 

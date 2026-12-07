@@ -751,6 +751,17 @@ Canlı akışta "cihaz şimdi takıldı / çıkarıldı / kademesi değişti" di
 - Kaynaklar: `PortSource` (seri port, komut gönderir), `SimSource` (kusurları bilinen sanal kart; saf dirençli 2 kW kettle), `Replay` (daha önce kaydedilmiş `sifir/lamba/kettle.npz`).
 - `main`: sonucu `kalibrasyon/kal_<tarih>.json`'a yazar (`calibration.save_json`). Ham kayıtlar `kalibrasyon/<tarih>/`'e gider; `--kayitlar` ile yeniden hesaplanabilir.
 
+## 13p. `panel.py` — kontrol paneli (Streamlit)
+
+Bütün araçları tarayıcıdan düğmeyle çalıştırmak için. Kendi hesabı yok; yalnızca `src/` içindeki fonksiyonları çağırıyor. Kurulum `pip install streamlit`, çalıştırma `streamlit run panel.py`.
+
+- **Eğitim ve değerlendirme:** `train.evaluate` + `summarize`. Model (RF/XGB), öznitelik seti, bölme (cihaz/rastgele) ve seed sayısı seçilir. Makro F1'i T-01'le karşılaştırır, sınıf F1'lerini ve karışıklık matrisini çizer.
+- **Tek kayıt:** Kayıt seçilir, `simulator._records` ile ham kayıt okunur, `process_record` + öznitelikler çıkarılır. `live.train_model([o cihaz])` ile model o cihaz hariç eğitilir (dürüst). Açılış anı, temsilci periyot, V-I eğrisi, sınıf olasılıkları ve yabancılık skoru gösterilir.
+- **Canlı demo:** `simulator` + `live.LivePipeline` + `replay`. Senaryo yazılır; akımın RMS'i, gerçekte takılı olduğu bantlar ve canlı hattın kararları tek grafikte, mesajlar tabloda.
+- **Testler:** `receiver.self_test`, `simulator.self_test`, `calibrate --sim`. Çıktıyı yakalayıp GEÇTİ ya da KALDI gösterir.
+- **Kayıtlar:** `kayitlar/kayitlar.csv` özeti (T-05) ve `kalibrasyon/kal_*.json` dosyaları (T-06).
+- Streamlit her tıklamada betiği baştan çalıştırır. Sonuçların kaybolmaması için seçimler `st.session_state`'te tutulur; ağır hesaplar `st.cache_data` / `st.cache_resource` ile önbellekte.
+
 ---
 
 ## 14. Çalıştırma sırası ve bağımlılıklar
@@ -773,6 +784,7 @@ python scripts/11_kalibrasyon.py                                  # 05'ten sonra
 python -m src.receiver test                                       # bağımsız; paket formatı ve alıcının kendini sınaması (T-02)
 python -m src.simulator test                                      # 05'ten sonra; simülatör → alıcı → olay tespiti (T-03)
 python -m src.live sim                                            # 05'ten sonra; canlı demo, simülatörle (T-04)
+streamlit run panel.py                                            # 05'ten sonra; kontrol paneli (her şey tek yerden)
 python -m src.live degerlendir --n 60                              # canlı hattın doğruluğu ve gecikmesi
 python scripts/12_blond.py kes && python scripts/12_blond.py analiz  # BLOND indirildikten sonra; D-15
 ```

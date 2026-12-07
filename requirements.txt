@@ -7,3 +7,4 @@ xgboost
 soundfile
 pyserial
 h5py
+streamlit

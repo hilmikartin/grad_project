@@ -95,6 +95,7 @@ Kod, kartının yaptığı işi bilgisayarda taklit ediyor:
  src/protocol.py          ──▶ (yalnızca numpy; C karşılığı firmware/protocol.h)
  src/receiver.py          ──▶ config, protocol, calibration, hardware (+ pyserial)
  src/simulator.py         ──▶ config, loader, preprocess, protocol, hardware (+ 05'in tablosu)
+ panel.py                 ──▶ train, live, simulator, receiver, calibrate, features, preprocess (+ streamlit)
  scripts/12_blond         ──▶ loader (BLOND), preprocess, features, train, openset
  src/calibrate.py         ──▶ calibration, preprocess, protocol, receiver, hardware (+ simulator, --sim için)
  src/collect.py           ──▶ config, events, protocol, receiver, calibration, hardware (+ simulator, --sim için)
@@ -213,6 +214,7 @@ Hiçbir alıştırma `data/` klasörünü okumaz.
 
 | Dosya | Sorduğu soru | Veri | Ana çıktı |
 |---|---|---|---|
+| `panel.py` (kökte) | Hepsini tarayıcıdan çalıştır: eğitim ve değerlendirme, tek kayıt, canlı demo, testler, kayıtlar. `streamlit run panel.py` | 05'in tablosu + ham kayıtlar | tarayıcıda panel |
 | `01_onisleme.py` | Ön işleme doğru çalışıyor mu? | PLAID | `01_temsilci_periyot.png`, `01_ozet.csv` |
 | `02_ortusme_deneyi.py` | RC filtre örtüşmeyi engellemeye yetiyor mu? | PLAID | `02_ortusme_hata.png`, `02_ortusme_ozet.csv` |
 | `03_aktarim_deneyi.py` | 60 Hz'de eğitilen model 50 Hz'de çalışır mı? | PLAID + WHITED | `03_oznitelikler.csv`, `03_aktarim_sonuclar.csv` |

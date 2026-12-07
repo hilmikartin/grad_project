@@ -305,3 +305,4 @@ Hafta 3'teki simülatörlü canlı demo ve veri setleri üzerindeki sonuçlar su
 | 7 Ara 2026 | Veri toplama aracı (`collect.py`, T-05) hazır: TAK/ÇIKAR, otomatik kontrol, `kayitlar.csv`. Kayıt planı Hafta 4'e yazıldı. |
 | 7 Ara 2026 | D-15 (BLOND): 50 Hz'de 11 hiç görülmemiş laptopun hepsi tanındı, "tek laptop" endişesi kapandı. Monitör/PC "laptop" sanılıyor (aynı fizik). GitHub'a yedek (private repo) bağlandı. |
 | 7 Ara 2026 | Kalibrasyon aracı (`calibrate.py`, T-06): sanal kartlarda referansı birebir tutturuyor, güç doğruluğu multimetreyle sınırlı. Canlı hatta eksik olan faz düzeltmesi eklendi. Firmware'e `'C'`/`'N'` komutu eklenmeli. |
+| 7 Ara 2026 | Kontrol paneli (`panel.py`, Streamlit): eğitim/değerlendirme, tek kayıt, canlı demo, testler ve kayıtlar tarayıcıdan. Proje durum sayfası (claude.ai artifact) da hazır. |

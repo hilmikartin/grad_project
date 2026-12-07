@@ -1,0 +1,346 @@
+"""
+Kontrol paneli: testleri, eğitimi ve canlı demoyu tarayıcıdan çalıştır.
+
+Kurulum (bir kez):   pip install streamlit
+Çalıştırma:          streamlit run panel.py        (sinyal işleme klasöründen; tarayıcıda kendiliğinden açılır)
+
+Sekmeler:
+  Eğitim ve değerlendirme   model, öznitelik seti ve bölme seç → cihaz bazlı F1, sınıf F1'leri, karışıklık matrisi
+  Tek kayıt                 bir kaydı seç → dalga şekli, V-I eğrisi, öznitelikler, modelin cevabı ("tanımadım" dahil)
+  Canlı demo                senaryo yaz → simülatörden geçen akış, bulunan olaylar ve kararlar
+  Testler                   alıcı, simülatör ve kalibrasyonun kendini sınaması (kart gerekmez)
+  Kayıtlar                  prototipten alınan kayıtlar ve kalibrasyon dosyaları
+"""
+from __future__ import annotations
+
+import contextlib
+import io
+import json
+import sys
+from pathlib import Path
+
+import matplotlib
+import numpy as np
+import pandas as pd
+import streamlit as st
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT))
+from src import features as ft, preprocess as pp, train as T  # noqa: E402
+from src.openset import UNKNOWN  # noqa: E402
+
+st.set_page_config(page_title="Akıllı Priz · Kontrol Paneli", layout="wide")
+NAMES = {"rezistif": "kettle / ısıtıcı", "sac_kurutma": "saç kurutma", "laptop": "laptop",
+         "vantilator": "vantilatör", "akkor_ampul": "akkor ampul", "supurge": "süpürge"}
+CO, OR, GR = "#1240e0", "#e8410a", "#9aa3b8"
+
+
+def nice(lbl: str) -> str:
+    from src.live import pretty
+    return pretty(lbl)
+
+
+@st.cache_data(show_spinner=False)
+def table():
+    return T.load_table()
+
+
+def run_captured(fn, *a, **kw):
+    """Bir fonksiyonu çalıştır, ekrana yazdıklarını yakala."""
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
+        try:
+            out = fn(*a, **kw)
+        except SystemExit as e:
+            out = e.code
+        except Exception as e:                                 # noqa: BLE001
+            out = e
+            print(f"HATA: {type(e).__name__}: {e}")
+    return out, buf.getvalue()
+
+
+# ---------------------------------------------------------------------------
+st.title("Akıllı priz · kontrol paneli")
+df = table()
+st.caption(f"6 sınıflı tablo: {len(df)} kayıt, {df.group.nunique()} cihaz · "
+           f"veri: PLAID, WHITED, COOLL · temel çizgi (T-01): RF, hepsi, cihaz bazlı F1 0.900 ± 0.018")
+tab_e, tab_k, tab_c, tab_t, tab_r = st.tabs(["Eğitim ve değerlendirme", "Tek kayıt", "Canlı demo", "Testler", "Kayıtlar"])
+
+
+# --- 1. Eğitim ve değerlendirme -------------------------------------------
+@st.cache_data(show_spinner=False)
+def evaluate(model, fset, split, n_seeds):
+    r = T.evaluate(table(), T.FEATURE_SETS[fset], model, split, seeds=range(n_seeds), feature_set=fset)
+    return T.summarize(r), r.confusion, r.classes, r.per_seed
+
+
+with tab_e:
+    c1, c2, c3, c4 = st.columns(4)
+    model = c1.selectbox("Model", ["RF", "XGB"])
+    fset = c2.selectbox("Öznitelik seti", list(T.FEATURE_SETS), index=list(T.FEATURE_SETS).index("hepsi"))
+    split = c3.selectbox("Bölme", ["cihaz", "rastgele"],
+                         help="cihaz: test cihazı eğitimde hiç yok (dürüst). rastgele: aynı cihazın kayıtları iki tarafta da olabilir.")
+    n_seeds = c4.slider("Seed sayısı", 1, 10, 3, help="T-01'de 10. Az seed hızlıdır ama sonuç daha çok oynar.")
+    if st.button("Eğit ve değerlendir", type="primary"):
+        st.session_state["egitim"] = (model, fset, split, n_seeds)
+    if "egitim" in st.session_state:
+        model, fset, split, n_seeds = st.session_state["egitim"]
+        st.caption(f"Gösterilen: {model}, {fset}, {split} bölme, {n_seeds} seed")
+        with st.spinner("5 katlı çapraz doğrulama…"):
+            s, cm, classes, per_seed = evaluate(model, fset, split, n_seeds)
+        m1, m2, m3 = st.columns(3)
+        m1.metric("Makro F1", f"{s['makro_f1_ort']:.3f}", f"{s['makro_f1_ort'] - 0.900:+.3f} (T-01'e göre)")
+        m2.metric("± std (seed'ler arası)", f"{s['makro_f1_std']:.3f}" if n_seeds > 1 else "—")
+        m3.metric("50 Hz doğruluğu", f"{s['dogruluk_50hz_ort']:.3f}")
+        if split == "rastgele":
+            st.warning("Rastgele bölme: aynı cihazın kayıtları hem eğitimde hem testte. Sonuç iyimser (T-01'de 0.997).")
+        a, b = st.columns(2)
+        f1 = pd.Series({NAMES[c]: s[f"f1_{c}"] for c in classes}).sort_values()
+        fig, ax = plt.subplots(figsize=(5.5, 3.2))
+        ax.barh(f1.index, f1.values, color=[OR if v < 0.8 else CO for v in f1.values])
+        for y, v in enumerate(f1.values):
+            ax.text(v + 0.01, y, f"{v:.2f}", va="center", fontsize=9)
+        ax.set_xlim(0, 1.1)
+        ax.set_title("Sınıf bazında F1")
+        ax.spines[["top", "right"]].set_visible(False)
+        a.pyplot(fig, clear_figure=True)
+        cmn = cm / cm.sum(1, keepdims=True)
+        fig, ax = plt.subplots(figsize=(5.5, 4.2))
+        ax.imshow(cmn, cmap="Blues", vmin=0, vmax=1)
+        lab = [NAMES[c] for c in classes]
+        ax.set_xticks(range(len(lab)), lab, rotation=40, ha="right", fontsize=8)
+        ax.set_yticks(range(len(lab)), lab, fontsize=8)
+        for i in range(len(lab)):
+            for j in range(len(lab)):
+                if cmn[i, j] >= 0.01:
+                    ax.text(j, i, f"{cmn[i, j]:.2f}", ha="center", va="center", fontsize=8,
+                            color="white" if cmn[i, j] > 0.5 else "black")
+        ax.set_xlabel("tahmin")
+        ax.set_ylabel("gerçek")
+        ax.set_title("Karışıklık matrisi (satır oranı)")
+        b.pyplot(fig, clear_figure=True)
+        with st.expander("Seed başına sonuçlar"):
+            st.dataframe(per_seed.round(3), hide_index=True)
+    else:
+        st.info("Ayarları seç, sonra **Eğit ve değerlendir**. RF, hepsi, cihaz bazlı ve 3 seed ~30–60 s sürer.")
+
+
+# --- 2. Tek kayıt ---------------------------------------------------------
+@st.cache_resource(show_spinner=False)
+def model_without(group):
+    from src.live import train_model
+    return train_model([group], seed=0, cache=False)
+
+
+@st.cache_data(show_spinner=False)
+def load_clip(dataset, rid, orig_label):
+    from src.simulator import _records
+    for r in _records(dataset, [orig_label]):
+        if int(r.rid) == int(rid):
+            return r.v, r.i, r.fs, r.f_grid
+    return None
+
+
+with tab_k:
+    c1, c2, c3 = st.columns([1, 1, 2])
+    ds = c1.selectbox("Veri seti", sorted(df.dataset.unique()))
+    sub = df[df.dataset == ds]
+    lab = c2.selectbox("Sınıf", sorted(sub.label.unique()), format_func=lambda x: NAMES.get(x, x))
+    sub = sub[sub.label == lab]
+    pick = c3.selectbox("Kayıt", sub.index, format_func=lambda k: f"{sub.loc[k, 'group']} · rid {sub.loc[k, 'rid']}")
+    if st.button("Kaydı aç ve modele sor", type="primary"):
+        st.session_state["kayit"] = int(pick)
+    if "kayit" in st.session_state:
+        row = df.loc[st.session_state["kayit"]]
+        with st.spinner("Kayıt okunuyor…"):
+            rec = load_clip(row.dataset, int(row.rid), row.orig_label)
+        if rec is None:
+            st.error("Ham kayıt bulunamadı (data/ klasöründe bu veri seti var mı?).")
+        else:
+            v, i, fs, fg = rec
+            p = pp.process_record(v, i, fs, fg)
+            fv = ft.feature_vector(p.v_cycle, p.i_cycle)
+            fv.update(ft.transient_features(p.I, p.steady, p.f_est))
+            with st.spinner(f"Model, bu cihaz ({row.group}) hariç eğitiliyor…"):
+                clf = model_without(row.group)
+            x = np.array([[fv.get(c, np.nan) for c in T.FEATURE_SETS["hepsi"]]])
+            x[0, ~np.isfinite(x[0])] = clf.median_[~np.isfinite(x[0])]
+            out = clf.predict(x)[0]
+            proba = clf.rf_.predict_proba(x)[0]
+            z = float(clf.unknown_score(x)[0])
+            ok = out == row.label or (out.startswith("rezistif ısıtıcı") and row.label in ("rezistif", "sac_kurutma"))
+            m1, m2, m3 = st.columns(3)
+            m1.metric("Gerçek", NAMES[row.label])
+            m2.metric("Modelin cevabı", nice(out), "doğru" if ok else "yanlış",
+                      delta_color="normal" if ok else "inverse")
+            m3.metric("Yabancılık skoru", f"{z:+.2f}", f"eşik {clf.threshold_:+.2f}", delta_color="off")
+            a, b, c = st.columns(3)
+            n = int(round(fs / fg))
+            on = np.argmax(np.sqrt(np.mean(p.I ** 2, 1)) > 0.1 * np.median(np.sqrt(np.mean(p.I[p.steady] ** 2, 1))))
+            fig, ax = plt.subplots(figsize=(4.6, 3))
+            k0 = max(0, int(p.zc[on]) - 2 * n) if len(p.zc) > on else 0
+            seg = slice(k0, k0 + 8 * n)
+            t = np.arange(len(i))[seg] / fs * 1000
+            ax.plot(t, i[seg], color=CO, lw=1)
+            ax.set_xlabel("ms")
+            ax.set_ylabel("A")
+            ax.set_title("Açılış anı (ham akım)")
+            ax.spines[["top", "right"]].set_visible(False)
+            a.pyplot(fig, clear_figure=True)
+            fig, ax = plt.subplots(figsize=(4.6, 3))
+            ph = np.arange(256) / 256 * 360
+            ax2 = ax.twinx()
+            ax.plot(ph, p.v_cycle, color=GR, lw=1)
+            ax2.plot(ph, p.i_cycle, color=CO, lw=1.6)
+            ax.set_xlabel("periyot içinde açı [°]")
+            ax.set_ylabel("V", color=GR)
+            ax2.set_ylabel("A", color=CO)
+            ax.set_title("Temsilci periyot (10 periyot ortalaması)")
+            b.pyplot(fig, clear_figure=True)
+            fig, ax = plt.subplots(figsize=(4.6, 3))
+            ax.plot(p.v_cycle, p.i_cycle, color=CO, lw=1.4)
+            ax.set_xlabel("V")
+            ax.set_ylabel("A")
+            ax.set_title("V-I eğrisi")
+            ax.spines[["top", "right"]].set_visible(False)
+            c.pyplot(fig, clear_figure=True)
+            a, b = st.columns(2)
+            pr = pd.Series(proba, index=[NAMES[c] for c in clf.classes]).sort_values(ascending=False)
+            fig, ax = plt.subplots(figsize=(5, 2.8))
+            ax.barh(pr.index[::-1], pr.values[::-1], color=CO)
+            ax.set_xlim(0, 1)
+            ax.set_title("Sınıf olasılıkları (Random Forest)")
+            ax.spines[["top", "right"]].set_visible(False)
+            a.pyplot(fig, clear_figure=True)
+            b.write("**Öznitelikler**")
+            keys = ["irms", "p", "pf", "thd", "crest", "h3_oran", "h5_oran", "acilis_tepe", "oturma_s", "kayma_25"]
+            b.dataframe(pd.DataFrame({"değer": [round(float(fv[k]), 4) for k in keys]}, index=keys))
+            st.caption("Model bu cihazın hiçbir kaydını görmeden eğitildi (cihaz bazlı, dürüst). "
+                       "Yabancılık skoru eşiği aşarsa cevap 'tanımadım' olur (D-11).")
+
+
+# --- 3. Canlı demo ---------------------------------------------------------
+@st.cache_resource(show_spinner=False)
+def live_model(holdout: bool, seed: int):
+    from src.live import holdout_groups, train_model
+    hold = holdout_groups(table(), 2, seed) if holdout else []
+    return train_model(hold, seed), hold
+
+
+@st.cache_data(show_spinner=False, max_entries=8)
+def play(scen, seed, honest):
+    from src import simulator as S
+    from src.hardware import Board
+    from src.live import LivePipeline, replay
+    from src.receiver import Stream
+    clf, hold = live_model(honest, seed)
+    try:
+        steps = S.parse_scenario(scen)
+    except ValueError:
+        return None
+    pool = S.ClipPool(groups=hold or None, seed=seed)
+    segs = []
+    pk = [p for _, p in S.packets(S.cycles(steps, pool, seed, segments=segs), Board(seed=seed))]
+    msgs = replay(pk, LivePipeline(clf), printer=None)
+    stm = Stream()
+    for q in pk:
+        stm.add(q)
+    ii, _, _ = stm.arrays()
+    m = len(ii) // 256
+    return msgs, segs, np.sqrt(np.mean(ii[: m * 256].reshape(m, 256) ** 2, 1))
+
+
+with tab_c:
+    c1, c2, c3 = st.columns([3, 1, 1])
+    scen = c1.text_input("Senaryo (sınıf:saniye, bos = priz boş)",
+                         "bos:2,laptop:6,bos:3,rezistif:6,bos:3,sac_kurutma:6,bos:3,vantilator:6,bos:2")
+    seed = c2.number_input("Tohum", 0, 99, 0)
+    honest = c3.checkbox("Görülmemiş cihazlar", True, help="Her sınıftan 2 cihaz eğitimden çıkarılır, simülatör yalnızca onları gösterir (T-04).")
+    if st.button("Oynat", type="primary"):
+        st.session_state["demo"] = (scen, int(seed), bool(honest))
+    if "demo" in st.session_state:
+        scen, seed, honest = st.session_state["demo"]
+        with st.spinner("Model hazırlanıyor (ilk seferde ~1 dk), simülatör akışı üretiyor, canlı hat işliyor…"):
+            res = play(scen, seed, honest)
+        if res is None:
+            st.error("Senaryo okunamadı. Biçim: laptop:6,bos:3,…")
+            st.stop()
+        msgs, segs, rms = res
+        m = len(rms)
+        fig, ax = plt.subplots(figsize=(11, 3.2))
+        tt = np.arange(m) / 50
+        for sgm in segs:
+            if sgm.label != "bos":
+                ax.axvspan(sgm.start / 12800, sgm.end / 12800, color=CO, alpha=0.08)
+                ax.text(sgm.start / 12800 + 0.1, rms.max() * 1.05, NAMES.get(sgm.label, sgm.label), fontsize=9, color=CO)
+        ax.plot(tt, rms, color="black", lw=1)
+        for mm in msgs:
+            col = OR if mm.kind == "cikarildi" else CO
+            ax.axvline(mm.t, color=col, lw=1.2, ls="--")
+        ax.set_xlabel("s")
+        ax.set_ylabel("akım RMS [A]")
+        ax.set_ylim(0, rms.max() * 1.15)
+        ax.spines[["top", "right"]].set_visible(False)
+        ax.set_title("Akış: mavi bant = gerçekte takılı, kesikli çizgi = canlı hattın kararı")
+        st.pyplot(fig, clear_figure=True)
+        st.dataframe(pd.DataFrame([{"zaman [s]": round(x.t, 1), "mesaj": x.text,
+                                    "gecikme [s]": None if np.isnan(x.latency_s) else round(x.latency_s, 2)}
+                                   for x in msgs]), hide_index=True)
+        truth = [{"gerçek": NAMES.get(s.label, s.label), "kayıt": s.group, "açılış [s]": round(s.onset / 12800, 1)}
+                 for s in segs if s.label != "bos"]
+        with st.expander("Gerçekte olan"):
+            st.dataframe(pd.DataFrame(truth), hide_index=True)
+
+
+# --- 4. Testler ------------------------------------------------------------
+with tab_t:
+    st.write("Kart gerekmeyen kendini sınama testleri. Her biri birkaç saniye ile 1 dakika arası sürer.")
+    tests = {
+        "Alıcı ve paket formatı (T-02)": lambda: __import__("src.receiver", fromlist=["x"]).self_test(),
+        "Simülatör → alıcı → olay tespiti (T-03)": lambda: __import__("src.simulator", fromlist=["x"]).self_test(),
+        "Kalibrasyon, kusurlu sanal kartla (T-06)": lambda: __import__("src.calibrate", fromlist=["x"]).main(
+            ["--sim", "--otomatik", "--cikti", str(ROOT / "kalibrasyon" / "kal_panel_sim.json")]),
+    }
+    done = st.session_state.setdefault("testler", {})
+    for name, fn in tests.items():
+        if st.button(name):
+            with st.spinner(f"{name}…"):
+                out, log = run_captured(fn)
+            done[name] = (not isinstance(out, Exception) and out is not False and "KALDI" not in log
+                          and "HATA" not in log, log)
+        if name in done:
+            passed, log = done[name]
+            (st.success if passed else st.error)("GEÇTİ" if passed else "KALDI ya da hata: çıktıya bak")
+            with st.expander("Çıktı", expanded=not passed):
+                st.code(log or "(çıktı yok)", language=None)
+
+
+# --- 5. Kayıtlar ------------------------------------------------------------
+with tab_r:
+    idx = ROOT / "kayitlar" / "kayitlar.csv"
+    if idx.exists():
+        k = pd.read_csv(idx)
+        ok = k.uyari.isna() | (k.uyari == "")
+        st.metric("Prototip kayıtları", f"{len(k)}", f"{int(ok.sum())} sorunsuz", delta_color="off")
+        st.dataframe(k.assign(sorunsuz=ok).groupby(["sinif", "cihaz", "kademe"]).agg(
+            kayit=("dosya", "size"), sorunsuz=("sorunsuz", "sum"), i_rms_a=("i_rms_a", "median"),
+            p_w=("p_w", "median")).reset_index(), hide_index=True)
+        with st.expander("Bütün kayıtlar"):
+            st.dataframe(k, hide_index=True)
+    else:
+        st.info("Henüz prototip kaydı yok. Kart gelince: python -m src.collect --port COMx --cihaz … --sinif … (T-05)")
+    cals = sorted((ROOT / "kalibrasyon").glob("kal_*.json"))
+    st.subheader("Kalibrasyon dosyaları")
+    if cals:
+        f = st.selectbox("Dosya", cals, format_func=lambda p: p.name)
+        d = json.loads(Path(f).read_text(encoding="utf-8"))
+        info = d.pop("_bilgi", {})
+        a, b = st.columns(2)
+        a.json(d)
+        if info:
+            b.json(info)
+    else:
+        st.info("Henüz kalibrasyon yok. Kart gelince: python -m src.calibrate --port COMx (T-06)")
