@@ -280,4 +280,5 @@ Bunlar varsa ilgili scriptler ham veriyi hiç okumuyor. Kodu değiştirip sonucu
 | Neden böyle yapılmış? (teori, deney günlüğü D-01…, temel çizgi T-01) | `teori.md` |
 | Donanım nasıl? | `sistem.md` |
 | Sırada ne var? | `todo.md`, `eylem-plani.md` |
+| Ne zaman ne yaptık, rapora ne girecek? | `kayit-defteri.md` |
 | Bunu nasıl öğrenirim? | `kavrama ve özümseme.md`, `exercises/README.md` |

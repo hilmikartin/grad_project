@@ -20,7 +20,8 @@
 2. `kodlar nasıl çalışıyor.md`: yeni dosyanın ya da fonksiyonun içi adım adım.
 3. `kod haritası.md`: dosya kartı, `import` haritası, önbellek ve "şunu değiştirirsem" satırı.
 4. `kavrama ve özümseme.md`: 3–5 boz-gör denemesi ve **ölçülmüş Kontrol cevapları** (çalıştırmadan tahminini karşılaştırabilmen için), Bölüm 10'a jüri sorusu.
-5. Git kaydı ve proje kopyalarının eşitlenmesi.
+5. `kayit-defteri.md`: tarih, ne yapıldı, ana sonuç, kanıt dosyası, raporun hangi bölümüne girdiği (tek satır).
+6. Git kaydı ve proje kopyalarının eşitlenmesi.
 
 ### 0.1 Taban: hattı tanı (5–8 Aralık, 2 oturum)
 - [x] `iz_surme.ipynb` Durak 1–6 (6 Aralık, Projedeki ayrı bir sohbette): tek bir laptop ve bir ısıtıcı kaydı boru hattında adım adım. Her duraktaki ❓ soruyu teori.md'ye bakmadan cevapla, sonra karşılaştır. Alıştırmaları (ex02–ex06) yalnızca takılınan durakta aç.

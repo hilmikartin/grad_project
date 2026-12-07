@@ -1,0 +1,82 @@
+# Proje kayıt defteri
+
+**Ne için:** Projede yapılan her işin tarih sırasıyla tek satırlık kaydı. Raporu yazarken "ne yaptık, hangi sayıyı bulduk, kanıtı hangi dosyada, raporun hangi bölümüne girer?" sorularının cevabı burada.
+
+**Nasıl tutuluyor:**
+- Her iş bitince tabloya bir satır eklenir (Claude ekler, sen de ekleyebilirsin).
+- Ayrıntı burada değil: deneyler `teori.md`'de (D-xx, T-xx), yapılacaklar `todo.md`'de. Bu defter onlara işaret eder.
+- **Olumsuz sonuçlar da yazılır.** Raporda "denedik, işe yaramadı, çünkü…" demek, hiç denememiş görünmekten iyidir.
+- "Raporda" sütunu aşağıdaki taslak bölüm kodlarını kullanır.
+
+---
+
+## Rapor bölümleri (taslak)
+
+| Kod | Bölüm | İçerik |
+| --- | --- | --- |
+| R1 | Giriş | Problem (NILM, akıllı priz), amaç, kapsam: tek priz, tek cihaz |
+| R2 | Literatür | Hart 1992, PLAID/WHITED/COOLL/BLOND, V-I ve harmonik öznitelikleri, açık küme |
+| R3 | Sistem tasarımı | Blok diyagram, sensörler, filtre, kart, veri yolu, güvenlik |
+| R4 | Sinyal işleme | Örnekleme, örtüşme, sıfır geçişi, periyot ortalaması, kart benzetimi, kalibrasyon |
+| R5 | Öznitelikler | Harmonikler, THD, PF, crest, açılış, rezistif artık |
+| R6 | Sınıflandırma ve değerlendirme | Veri setleri, cihaz bazlı doğrulama, F1, aktarım, "tanımadım" |
+| R7 | Canlı sistem | Paket formatı, alıcı, olay tespiti, simülatör, canlı hat, demo |
+| R8 | Sonuç ve gelecek çalışma | Bulgular, sınırlar, bahar dönemi |
+
+---
+
+## Kayıtlar
+
+| Tarih | Ne yapıldı | Ana sonuç | Kanıt (dosya / şekil) | Kayıt | Raporda |
+| --- | --- | --- | --- | --- | --- |
+| Kas 2026 | Konu, danışman (Prof. Koray Kayabol), konu bildirim formu | Konu kesinleşti | `resmi/` | — | R1 |
+| Kas 2026 | Donanım kararları: STM32G474RE, 12.8 kHz, SCT-013 + ZMPT101B, ×1/×8 kazanç, RC 2.3 kHz | 256 örnek/periyot, 0.1–12 A | `sistem.md` 1–6 | — | R3 |
+| Kas 2026 | Literatür taraması | V-I ve harmonik öznitelikleri öne çıktı (Gao 2015) | Claude Doc (literatür) | — | R2 |
+| Kas 2026 | Malzeme siparişi | RCBO, NUCLEO-G474RE, ZMPT101B, SCT-013-020, AC1020, ESP32-C3 | `donanim/Akilli_Priz_Alinacak_Malzemeler.pdf` | — | R3 |
+| 29 Kas | FFT alıştırması: senkron olmayan pencerede sızıntı | Pencere fonksiyonu yetmiyor → sıfır geçiş senkronizasyonu | `exercises/ex01_*`, `results/ex01_sizinti.png` | D-01 | R4 |
+| 29 Kas | Doğrusal ↔ spline interpolasyon | **Olumsuz:** fark yok, hipotez yanlış | `src/preprocess.py` | D-02 | R4 |
+| 29 Kas | Sıfır geçiş filtresinin kenar etkisi | Periyot uzunluğu std 0.47 → 0.04 örnek, 5. harmonik hatası giderildi | `src/preprocess.py` | D-03 | R4 |
+| 29 Kas | RC filtre benzetiminin doğrulanması | Teorik kazançla %0.1 içinde uyum | `src/preprocess.py` | D-04 | R4 |
+| 29 Kas | Örtüşme deneyi: RC 2.3 kHz yeterli mi? | Yeterli, 2. derece filtre eklenmiyor | `results/02_ortusme_*.png` | D-05 | R4 |
+| 29 Kas | Filtre benzetimi şebeke frekansına göre ölçeklendi | 60 Hz veri donanımı periyot cinsinden taklit ediyor | `results/01_*` | D-06 | R4 |
+| 29 Kas | PLAID → WHITED aktarımı (60 → 50 Hz) | Laptop ~%100 aktarılıyor; asıl sorun kettle ↔ saç kurutma | `results/03_aktarim_f1.png`, `03_aktarim_karisiklik.png` | D-07 | R6 |
+| 29 Kas | Açılış öznitelikleri | PLAID içi XGB F1 0.71 → 0.94 | `results/03_*` | D-08 | R5, R6 |
+| 29 Kas | COOLL ile 50 Hz doğrulaması, açılış fazı | Hat 840 kaydın hepsinde çalıştı; **olumsuz:** açılış özniteliği COOLL'da kırılgan (%92.5 → %75) | `results/04_*.png` | D-09 | R5, R6 |
+| 29 Kas | Filtre devresi ZMPT'ye göre yeniden tasarlandı, `sistem.md` yazıldı | 5 V + bölücü, yalnız akım kanalında diyot | `sistem.md`, `teori.md` 2.7 | — | R3 |
+| 2–6 Ara | Alınacaklar listesi v2: veri yolu USART → CP2102 → izolatör | STLINK-V3 Full-Speed izolatörle çalışmıyor | `sistem.md` 2.1, 6 | — | R3 |
+| 6 Ara | Klasör düzeni, git reposu, öğrenme haritası, `iz_surme.ipynb` Durak 1–7 | Hat tek kayıtla adım adım izlendi | `Ogrenme_Haritam.pdf`, `iz_surme.ipynb` | — | — |
+| 6 Ara | 6 sınıflı tablo ve ölçüm aracı (`train.py`) | 1279 kayıt, 96 cihaz; cihaz bazlı makro F1 **0.900 ± 0.018** (rastgele bölme 0.997) | `results/06_temel_f1.png`, `06_temel_karisiklik.png` | T-01 | R6 |
+| 6 Ara | Saç kurutma kademe etiketi; rezistif artık (en küçük kareler) | **Olumsuz:** kademe etiketi etkisiz (0.900 → 0.898); ikili ayrım 0.84 → hiyerarşik çıktı. Yan bulgu: PLAID/WHITED'da ~4° faz hatası | `results/07_*.png` | D-10 | R5, R6 |
+| 6 Ara | "Tanımadım" kapısı (Mahalanobis) ve hiyerarşik çıktı | Yabancıların ~%40'ı yakalanıyor (≤ 5 puan kayıpla); "emin ama yanlış isim" %14.6 → %5 | `results/08_esik_egrisi.png`, `08_hiyerarsik.png` | D-11 | R6 |
+| 6 Ara | Olay tespiti (CUSUM ve eşik) | Takma anı %99, aynı periyotta; **olumsuz:** CUSUM basit eşikten iyi değil | `results/09_takas.png`, `09_ornekler.png` | D-12 | R7 |
+| 6 Ara | Kart benzetimi: 12 bit, ×1/×8 | Kart darboğaz değil (F1 0.886 → 0.894); alt sınır ~50–100 mA | `results/10_seviye.png` | D-13 | R4 |
+| 6 Ara | Kalibrasyon yazılımı (sanal kusurlu kartlarda) | P hatası %7.6 → %0.6 (medyan); **olumsuz ilk deneme:** faz düzeltmesi akıma uygulanınca kötüleştirdi, gerilime uygulanıyor | `results/11_hatalar.png`, `11_faz_ornek.png` | D-14 | R4 |
+| 6 Ara | İlk şebeke testi kontrol listesi (izolasyon trafosu olmadan) | Adım adım güvenlik prosedürü | `sistem.md` 8.1 | — | R3 |
+| 6 Ara | Paket formatı (sürüm 1) ve `receiver.py` | Kayıp ve bozuk paketler doğru yakalanıyor; C tarafı Python ile bayt bayt aynı | `src/protocol.py`, `firmware/protocol.h` | T-02 | R7 |
+| 6 Ara | Plan değişikliği: sunum 28 Aralık; wattmetre alınmayacak | "%3 doğruluk" iddiası kaldırıldı | `todo.md` | — | R8 |
+| 7 Ara | Ek veri seti araştırması; BLOND-50 seçildi, indirme scripti ve okuyucu | 50 Hz'de 14 farklı laptop; fariddinar ve k-nut listesi uygun değil (dalga şekli yok) | `scripts/blond_indir.py`, `src/loader.py` | (D-15 bekliyor) | R2, R6 |
+| 7 Ara | Kartın yerine geçen simülatör | %1 kayıp/bozulmayla 6/6 olay doğru; öznitelikler tablodakiyle aynı. Kural: pencere açılıştan ≥ 10 periyot önce başlamalı | `src/simulator.py` | T-03 | R7 |
+
+---
+
+## Rapora girecek şekiller (aday)
+
+| Şekil | Ne gösteriyor | Bölüm |
+| --- | --- | --- |
+| `sistem.md` blok diyagram (`blok_diyagram.png`) | Kutunun tamamı | R3 |
+| `results/01_temsilci_periyot.png` | Ön işlemenin çıktısı: temsilci periyotlar ve V-I | R4 |
+| `results/02_ortusme_hata.png` | Örtüşmenin harmoniklere etkisi | R4 |
+| `results/10_seviye.png` | Akım seviyesine göre ölçüm hatası, ×1/×8 | R4 |
+| `results/11_hatalar.png` | Kalibrasyon öncesi/sonrası hata | R4 |
+| `results/04_acilis_tepe_karsilastirma.png` | Açılış tepesinin cihazlara göre dağılımı | R5 |
+| `results/06_temel_karisiklik.png` | 6 sınıflı karışıklık matrisi | R6 |
+| `results/08_esik_egrisi.png` | "Tanımadım" eşiği: yakalanan yabancı ↔ bilinen doğruluk | R6 |
+| `results/09_ornekler.png` | Olay tespiti örnekleri | R7 |
+
+## Olumsuz sonuçlar (raporda "denenen ama işe yaramayan" bölümü için)
+
+- D-02: interpolasyon yöntemi farkı yok; hatanın kaynağı başka yerdeydi (D-03).
+- D-09: açılış özniteliğinin kettle ↔ saç kurutma ayrımı üçüncü veri setinde tutmadı.
+- D-10: saç kurutma kademe etiketi etkisiz; rezistif artık ikili ayrımı yalnızca 0.84'e çıkarabildi.
+- D-12: CUSUM basit eşikten iyi değil (olaylar çok büyük).
+- D-14: faz düzeltmesini akıma uygulamak öznitelikleri bozdu; doğrusu gerilime uygulamak.
