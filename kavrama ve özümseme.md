@@ -372,6 +372,46 @@ def dene(senaryo, jitter=0.002, drop=0.0):
 
 **Jüri sorusu:** "Simülatörde çalışması gerçekte çalışacağını gösterir mi?" → Hayır, ama hatanın nerede aranacağını gösterir. Simülatör veriyi kartın benzetiminden (D-13) geçiriyor; gerçek kartın gürültüsü daha büyükse ilk sıfır yük kaydı bunu söyleyecek ve aynı testler ölçülen gürültüyle yeniden çalıştırılacak.
 
+### 3.13 Canlı hat — `src/live.py` (teori.md T-04)
+
+Önce bir kez izle (gerçek zamanlı; `--hiz 5` beş kat hızlı):
+
+```
+python -m src.live sim
+```
+
+Denemeler için başlangıç kodu (her biri ~40 s; tek tohum, 60 takma):
+
+```python
+from src import live as L
+def dene(**ayar):
+    eski = {k: getattr(L, k) for k in ayar}
+    for k, v in ayar.items(): setattr(L, k, v)
+    r, ozet = L.evaluate(60, seed=0)
+    for k, v in eski.items(): setattr(L, k, v)
+    return {k: ozet[k] for k in ("dogru", "dogru_veya_hiyerarsik", "yanlis_isim", "tanimadim", "gecikme_medyan_s")}
+```
+
+| # | Dene | Önce tahmin et | Neye bak |
+|---|---|---|---|
+| 1 | `dene(MIN_AFTER=15)`: karar 1.2 s yerine ~0.3 s'de | Daha hızlı karar neye mal olur? | doğru, yanlış isim, gecikme |
+| 2 | `dene(PRE=3)`: pencere açılıştan yalnızca 3 periyot önce başlasın | T-03'teki açılış tepesi kaybı doğruluğu düşürür mü? | doğru |
+| 3 | Aynı senaryoyu, dışarıda tutulan cihazları da görmüş bir modelle (`L.train_model([], 0)`) çalıştır | "Dürüst" ve "ezberlemiş" model arasında kaç puan fark var? | doğru isim oranı |
+| 4 | `python -m src.live sim --durum 1` | Priz boşken akım ve güç ne gösterir? Laptop takılınca gerilim değişir mi? | durum satırları |
+
+<details><summary><b>Kontrol</b> (7 Aralık'ta ölçüldü, tohum 0)</summary>
+
+Karşılaştırma için varsayılan: doğru 0.767, hiyerarşik dahil 0.917, yanlış isim 0.083, gecikme 1.2 s.
+
+1. **Gecikme 1.2 → 0.36 s, ama doğru 0.767 → 0.717, yanlış isim 0.083 → 0.117, hiyerarşik dahil 0.917 → 0.833.** Erken karar verilince `kayma_25` (25 periyot sonrası) ve kararlı blok, akım daha oturmadan ölçülüyor. Eğitimdeki kayıtlarla aynı koşullar sağlanmadığı için öznitelikler kayıyor. Demo için 1.2 s'lik bekleme makul bir bedel: insan bunu "anında" algılar.
+2. **Değişmedi (0.767).** Bu sette açılış tepesi kararı belirleyen öznitelik değil; laptop, vantilatör ve akkor ampul kararlı durumdan da ayrılıyor. T-03'teki kural yine de doğru: öznitelik değerinin kendisi bozuluyor (akkor ampulde 3.38 → 1.57), yalnızca bu sette sonucu değiştirmiyor. Kendi kettle/saç kurutma kayıtlarımızda açılış özniteliği önemli olabilir (D-09), o yüzden kural kalıyor.
+3. **Ezberlemiş model 0.883, dürüst model 0.767: ~12 puan fark.** Model, eğitimde gördüğü cihazı tanıyor. Simülatörde eğitimde olan kayıtları gösterseydik demo olduğundan iyi görünürdü. Bu, rastgele bölme ile cihaz bazlı bölme farkının (T-01: 0.997 ↔ 0.900) canlı hattaki karşılığı.
+4. **Priz boşken 0.00 A, 0 W; laptop takılınca gerilim 230 V'tan 120 V'a iniyor.** Boşta ×8 kanal seçiliyor ve ADC gürültüsü (~0.6 LSB ≈ 0.6 mA) ekrana yansımayacak kadar küçük. Gerçek kartın gürültüsü daha büyükse sıfır yük kaydı bunu söyleyecek. Gerilimin 120 V'a inmesi bir hata değil: laptop kaydı PLAID'den (ABD) ve simülatör kaydın kendi gerilimini kullanıyor (T-03 kararı; öznitelikler eğitimdekiyle aynı kalsın diye). Gerçek kartta gerilim hep ~230 V olacak.
+
+</details>
+
+**Jüri sorusu:** "Demodaki cihazı model daha önce görmüş müydü?" → Simülatörlü demoda hayır: her sınıftan 2 cihaz eğitimden çıkarılıp yalnızca onlar gösteriliyor (`holdout_groups`). Görmüş olsaydı doğruluk ~12 puan yüksek ve yanıltıcı olurdu (Kontrol 3).
+
 ---
 
 ## 4. Sıfırdan yazma alıştırmaları

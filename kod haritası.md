@@ -93,6 +93,8 @@ Kod, kartının yaptığı işi bilgisayarda taklit ediyor:
  src/protocol.py          ──▶ (yalnızca numpy; C karşılığı firmware/protocol.h)
  src/receiver.py          ──▶ config, protocol, calibration, hardware (+ pyserial)
  src/simulator.py         ──▶ config, loader, preprocess, protocol, hardware (+ 05'in tablosu)
+ src/live.py              ──▶ config, events, features, preprocess, protocol, train, openset, receiver,
+                              calibration, hardware (+ simulator, sim ve degerlendir için)
 
  src/preprocess.py        ──▶ config
  src/features.py          ──▶ config
@@ -194,6 +196,7 @@ Hiçbir alıştırma `data/` klasörünü okumaz.
 | `protocol.py` | Kart ile bilgisayarın paket formatı: kodlama, kanal seçimi, CRC ve bayt akışından paket çıkaran `Parser`. C karşılığı `firmware/protocol.h`. | `encode`, `choose_gain`, `crc16`, `Parser` | sync, CRC, örnek indeksi, kayıp paket |
 | `receiver.py` | Seri porttan paketleri okur, denetler, volta/ampere çevirir, kaydeder. `python -m src.receiver test / izle / kaydet / oku`. | `to_physical`, `Stream`, `save_recording`, `load_recording`, `read_packets` | seri port, canlı denetim, ham kayıt |
 | `simulator.py` | Kartın yerine geçer: veri setindeki kayıtlardan bir senaryo ("laptop:10,bos:3,…") kurar, kartın göndereceği paketlerin aynısını üretir (dosyaya ya da gerçek zamanlı `SimSerial`). | `ClipPool`, `cycles`, `packets`, `SimSerial`, `simulate_to_file` | senaryo, doğruluk tablosu, B planı |
+| `live.py` | Canlı hat: paketlerden olay tespiti, öznitelik ve "tanımadım" kapılı sınıflandırmayla ekrana "TAKILDI → laptop" / "ÇIKARILDI". Simülatörle, gerçek kartla ya da kayıttan çalışır. | `LivePipeline`, `train_model`, `holdout_groups`, `run`, `replay`, `evaluate` | canlı demo, gecikme, dürüst demo (görülmemiş cihaz) |
 | `calibration.py` | Kartın ham kodlarını volt ve ampere çevirir; üç kalibrasyon kaydından (sıfır yük, lamba, kettle + wattmetre) ofset, ölçek, ×8 kazancı ve harmonik başına faz düzeltmesini çıkarır. | `Calibration`, `convert`, `correct_phase`, `step_offsets`, `step_gain8`, `step_kettle` | ofset, ölçek, PGA kazancı, faz öncülüğü, a/h + b + c·h |
 | `hardware.py` | Kartımızın sayısal benzetimi: SCT-013 (2 tur), ×1/×8 kanal ve seçimi, ZMPT, 12 bit ADC ve gürültüsü. Açık veri kaydını "bizim kart ölçseydi" haline getirir. | `Board` (`record`, `measure_current`, `measure_voltage`) | kuantalama, LSB, ENOB, kazanç, kanal seçimi, taşma |
 | `events.py` | Canlı akışta "cihaz takıldı / çıkarıldı / kademe değişti" anını ve akımın oturduğu anı bulur. Demoda `ThresholdDetector(h=0.8)`. | `CusumDetector`, `ThresholdDetector`, `cycle_rms_blocks`, `oracle_events` | olay tespiti, CUSUM, değişim noktası, oturma, yanlış alarm |
@@ -251,6 +254,8 @@ Rehber: `exercises/README.md`, cevaplar: `exercises/CEVAPLAR.md`.
 | `loader.py` | Veri okuyan scriptler (01–05) | Önbelleğe gerek yok, ama PLAID okuma değiştiyse `data/6170897_*.npz`'yi, sınıf eşlemesi değiştiyse `results/05_oznitelikler_6sinif.csv`'yi sil |
 | `protocol.py` | `receiver.py` ve **firmware** | `firmware/protocol.h`'yi de aynı şekilde değiştir; `python -m src.receiver test` ile sına |
 | `simulator.py` | Canlı hat testleri | `python -m src.simulator test` |
+| `live.py` | Canlı demo | `python -m src.live degerlendir`; model değiştiyse `results/canli_modeller/`'i sil |
+| `openset.py`, `train.py`, `features.py` | Canlı demonun modeli de | `results/canli_modeller/`'i sil (yeniden eğitilir) |
 | `calibration.py` | 11'in sonuçları | `python scripts/11_kalibrasyon.py` |
 | `hardware.py` | 10 ve 11'in sonuçları | `python scripts/10_donanim_benzetimi.py --yeniden` |
 | `events.py` | 09'un sonuçları | `python scripts/09_olay_tespiti.py` (RMS önbelleğine dokunma) |
@@ -266,6 +271,7 @@ Rehber: `exercises/README.md`, cevaplar: `exercises/CEVAPLAR.md`.
 - `results/09_rms.npz`: 09 oluşturur (3253 kaydın periyot RMS'i). git'e girmez; `--yeniden` ile üretilir.
 - `results/08_bilinmeyen_havuz.csv`: 08 oluşturur (60 tip, 1964 kayıt). `preprocess`/`features` değişirse `--yeniden` ile baştan çıkar.
 - `data/6170897_<sınıflar>.npz`: `loader.load_plaid` oluşturur.
+- `results/canli_modeller/model_*.joblib`: `live.train_model` oluşturur (dışarıda tutulan cihaz seti başına bir model).
 
 Bunlar varsa ilgili scriptler ham veriyi hiç okumuyor. Kodu değiştirip sonucun değişmediğini görüyorsan sebebi büyük ihtimalle bu.
 

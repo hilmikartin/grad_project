@@ -1404,6 +1404,38 @@ Denediğimiz her şey, olumsuz sonuç verse bile buraya yazılıyor. Amaç, rapo
 
 ---
 
+### T-04 · Canlı hat: takınca tanıyan zincir (`live.py`)
+
+- **Basitçe:** Projenin bütün parçaları ilk kez tek zincirde çalıştı. Kart ya da simülatör paket gönderiyor. Her 20 ms'lik periyodun akımı olay dedektörüne gidiyor (D-12). Cihaz takılınca akımın oturması bekleniyor, sonra o pencere eğitimdeki ön işleme ve özniteliklerden geçiyor. "Tanımadım" kapılı sınıflandırıcı (D-11) karar veriyor ve ekrana "TAKILDI → laptop (%100) · 0.73 A, 44 W" yazılıyor. Cihaz çıkarılınca "ÇIKARILDI (laptop)".
+- **Tarih:** 7 Aralık 2026
+
+> **Sezgi: Kapıdaki görevli.** Bir binanın kapısında, içeri girenleri tanıyan bir görevli düşün. Kapı sürekli açılıp kapanmıyor, görevli de her saniye yüzlere bakmıyor. Kapı açılınca (olay) bakıyor, kişinin içeri girip durmasını bekliyor (oturma), sonra yüzüne bakıp "Ahmet geldi" diyor. Yüzü tanımıyorsa isim uydurmuyor: "tanımadığım biri" diyor (D-11). Bizim hatta kapı = olay dedektörü, yüze bakmak = öznitelikler, görevlinin hafızası = eğitilmiş model.
+
+- **Nasıl çalışıyor (`LivePipeline`):**
+  1. Her paket volta ve ampere çevrilir. Paket kaybolduysa yeri bir öncekinin kopyasıyla doldurulur, zaman ekseni kaymasın diye.
+  2. Periyodun RMS'i `ThresholdDetector(h=0.8)`'e gider. Dedektör olayı akım oturunca bildirir.
+  3. Karar için en az 60 periyot (1.2 s) beklenir: `kayma_25` açılıştan 25 periyot sonrasını istiyor ve kararlı blok için 10 periyot gerekiyor.
+  4. Pencere açılıştan 10 periyot önce başlar (T-03 kuralı). `process_record` + `feature_vector` + `transient_features`: eğitimdekinin aynısı.
+  5. `OpenSetClassifier` (31 öznitelik, RF 300 ağaç, "tanımadım" eşiği, `heater_p` = 0.67).
+- **Dürüst demo:** Simülatörün seçtiği cihazlar eğitimde olmamalı; yoksa model ezberlediği kaydı tanır. `holdout_groups` her sınıftan 2 cihazı (toplam 12) eğitimden çıkarır ve simülatör yalnızca onlardan seçer. Bu, cihaz bazlı çapraz doğrulamanın (T-01) canlı hattaki karşılığı.
+- **Sonuç (`python -m src.live degerlendir`; 5 farklı dışarıda tutulan cihaz seti × 60 takma = 300 olay):**
+
+| Ölçü | Değer |
+| --- | --- |
+| Takma olayı bulundu | 300 / 300, fazladan olay 0, "çıkarıldı" mesajı 300 / 300 |
+| Doğru isim | **0.817 ± 0.041** |
+| Doğru isim ya da doğru "rezistif ısıtıcı (muhtemelen …)" | **0.943 ± 0.070** |
+| Emin ama yanlış isim | 0.017 ± 0.037 |
+| "Tanımadım" | 0.040 ± 0.072 |
+| Takmadan karara gecikme | 1.2 s (beklenen süreyle sınırlı) |
+
+  Sınıf bazında: laptop, vantilatör ve akkor ampul %100. Kettle'ların %77'si "rezistif ısıtıcı (muhtemelen …)" çıktısıyla dürüstçe işaretleniyor (D-10'un bilinen sınırı). Saç kurutmaların %85'i doğru, 5 takma kendinden emin şekilde "kettle" sanıldı. Süpürgelerin %21'i "tanımadım": model yanlış isim söylemek yerine çekiniyor.
+- **T-01 ile tutarlı:** Çevrimdışı cihaz bazlı F1 0.90 idi. Canlı hatta doğru isim 0.82, hiyerarşik çıktı sayılınca 0.94. Zincire eklenen parçalar (paketler, olay tespiti, pencere seçimi) doğruluğu bozmuyor.
+- **Sınırlar:** Simülatör kayıtları tekrar ederek uzatıyor ve kartın gürültüsü varsayım (D-13). Gerçek kartla aynı değerlendirme kendi kayıtlarımızla tekrarlanacak.
+- **Dosyalar:** `src/live.py`; `results/12_canli_degerlendirme.csv`
+
+---
+
 ## Kaynakça
 
 1. Hart, G. W. (1992). Nonintrusive appliance load monitoring. *Proceedings of the IEEE*, 80(12), 1870–1891.

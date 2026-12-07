@@ -76,7 +76,9 @@
 - [x] Açılış için kenar atmayan bölütleme: olay anı ile oturma anı arası (D-08 görevinin canlı hat karşılığı).
 
 **D-12'den çıkan görevler:**
-- [ ] Canlı hat (uçtan uca): akış → `events` → oturunca 10 periyot → öznitelik → `OpenSetClassifier` → ekran. Açılış öznitelikleri olay anından hesaplansın. Simülatörle (veri setinden akış) sına.
+- [x] Canlı hat (uçtan uca), T-04: görülmemiş cihazlarda 300/300 olay, doğru isim 0.82 ± 0.04, hiyerarşik dahil 0.94 ± 0.07, gecikme 1.2 s.
+- [ ] Canlı hat için ekran (demo arayüzü): "yük tipi · muhtemelen cihaz (%p)", anlık W, son olaylar.
+- [ ] Kart gelince: `python -m src.live port --port COMx` ve aynı değerlendirmeyi kendi kayıtlarımızla tekrarla.
 - [ ] Kendi uzun kaydımızla (≥ 1 saat; laptop, buzdolabı) saatte yanlış alarmı doğrula. Açık veri kayıtları 2–6 s.
 - [ ] İş C ile birlikte: < 50 mA bandında, ölçülmüş donanım gürültüsüyle CUSUM ↔ eşik yeniden.
 
@@ -227,7 +229,7 @@ Aşağıdaki haftalık liste (Bölüm 3) ayrıntı ve geçmiş için duruyor. Ç
 - [x] `receiver.py`: USB/seri porttan paketleri oku, kayıp paket kontrolü yap (6 Aralık; `python -m src.receiver test | izle | kaydet | oku`)
 - [x] `simulator.py`: veri setinden aynı formatta, gerçek zamanlı sahte akış üret (7 Aralık, T-03; `python -m src.simulator test`)
 - [x] `events.py`: RMS veya P serisinde CUSUM ile açma/kapama tespiti (D-12)
-- [ ] Uçtan uca canlı akış: simülatör → alıcı → olay tespiti → öznitelik → sınıflandırma → ekrana sonuç
+- [x] Uçtan uca canlı akış: simülatör → alıcı → olay tespiti → öznitelik → sınıflandırma → ekrana sonuç (7 Aralık, T-04; `python -m src.live sim`)
 - **Çıktı:** Donanımsız çalışan canlı demo. Aynı zamanda B planı.
 
 ### Hafta 4 · 21 – 27 Aralık · Donanım entegrasyonu *(donanım gelmiş olmalı)*
@@ -289,3 +291,4 @@ Hafta 3'teki simülatörlü canlı demo ve veri setleri üzerindeki sonuçlar su
 | 6 Ara 2026 | H tamam (D-14): kalibrasyon yazılımı, sanal kusurlu kartlarda P hatası %0.6 (medyan), "≤ %3" tutuyor; sınır wattmetre. Düzeltme gerilime uygulanmalı (ilk deneme yanlıştı). Durak 8'de kalan: D (V-I öznitelikleri). |
 | 6 Ara 2026 | Paket formatı (sürüm 1) ve `receiver.py` yazıldı; C tarafı `firmware/protocol.h` Python ile bayt bayt aynı. Firmware ilk çalıştığında `python -m src.receiver izle --port COMx` ile denetlenecek. Sunum 28 Aralık'a alındı. |
 | 7 Ara 2026 | BLOND-50 seçildi ve okuyucusu yazıldı (indirme evden). `simulator.py` tamam (T-03): senaryo → kartın paketleri; %1 kayıp ve bozulmayla olaylar doğru bulunuyor, öznitelikler tablodakiyle aynı. Canlı hat için kural: pencere açılıştan ≥ 10 periyot önce başlamalı. Sıradaki: canlı hat. |
+| 7 Ara 2026 | Canlı hat tamam (T-04): simülatör → olay → öznitelik → "tanımadım" kapılı sınıflandırıcı → ekran. Görülmemiş cihazlarda doğru isim 0.82, hiyerarşik dahil 0.94, gecikme 1.2 s. Proje kayıt defteri (`kayit-defteri.md`) başladı. Sıradaki: kalibrasyon aracı ve kayıt aracı (kart haftası için), demo ekranı. |

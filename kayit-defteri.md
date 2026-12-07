@@ -56,6 +56,8 @@
 | 6 Ara | Plan değişikliği: sunum 28 Aralık; wattmetre alınmayacak | "%3 doğruluk" iddiası kaldırıldı | `todo.md` | — | R8 |
 | 7 Ara | Ek veri seti araştırması; BLOND-50 seçildi, indirme scripti ve okuyucu | 50 Hz'de 14 farklı laptop; fariddinar ve k-nut listesi uygun değil (dalga şekli yok) | `scripts/blond_indir.py`, `src/loader.py` | (D-15 bekliyor) | R2, R6 |
 | 7 Ara | Kartın yerine geçen simülatör | %1 kayıp/bozulmayla 6/6 olay doğru; öznitelikler tablodakiyle aynı. Kural: pencere açılıştan ≥ 10 periyot önce başlamalı | `src/simulator.py` | T-03 | R7 |
+| 7 Ara | Proje kayıt defteri başladı | Tarih, sonuç, kanıt ve rapor bölümü tek tabloda | `kayit-defteri.md` | — | — |
+| 7 Ara | Canlı hat: paket → olay → öznitelik → "tanımadım" kapılı sınıflandırıcı → ekran | Görülmemiş 12 cihazla 5 tekrar × 60 takma: 300/300 olay bulundu; doğru isim **0.82 ± 0.04**, hiyerarşik dahil **0.94 ± 0.07**, yanlış isim 0.02; gecikme 1.2 s | `src/live.py`, `results/12_canli_degerlendirme.csv` | T-04 | R7 |
 
 ---
 

@@ -1,0 +1,352 @@
+"""
+Canlı hat: kart (ya da simülatör) → paketler → olay tespiti → öznitelik → "tanımadım" kapılı sınıflandırıcı → ekran.
+
+Komut satırı (sinyal işleme klasöründen):
+  python -m src.live sim                       # simülatörle, modelin hiç görmediği cihazlarla canlı demo
+  python -m src.live sim --senaryo "bos:2,laptop:8,bos:3,rezistif:8,bos:2" --hiz 5
+  python -m src.live port --port COM5          # gerçek kart
+  python -m src.live dosya kayitlar/x.npz      # alıcının ya da simülatörün kaydını yeniden oynat
+  python -m src.live degerlendir --n 40        # simülatörde toplu doğruluk ve gecikme (rapor için)
+
+Akış, periyot periyot:
+  1. Her paket (256 örnek = 20 ms) volta ve ampere çevrilir. Kayıp paketin yeri bir öncekinin kopyasıyla doldurulur.
+  2. Periyodun RMS'i olay dedektörüne (D-12, ThresholdDetector h=0.8) verilir.
+  3. Dedektör "açma" ya da "değişim" bildirip akım oturunca, yeterince kararlı periyot birikmesi beklenir.
+     Sonra açılıştan 10 periyot önceden başlayan pencere (T-03 kuralı) eğitimdeki ön işleme ve özniteliklerden geçer.
+  4. OpenSetClassifier (D-11) karar verir: sınıf, "rezistif ısıtıcı (muhtemelen …)" ya da "tanımadım".
+  5. "Kapama" gelince "çıkarıldı". Saniyede bir anlık akım, gerilim ve güç de yazılabilir.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+import time
+from collections import deque
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from . import config, events as E, features as ft, preprocess as pp, protocol as P, train as T
+from .calibration import Calibration
+from .hardware import Board
+from .openset import HEATERS, UNKNOWN, OpenSetClassifier
+from .receiver import to_physical
+
+N = config.SAMPLES_PER_CYCLE
+FS = config.FS_HW
+F = config.F_GRID
+COLS = T.FEATURE_SETS["hepsi"]
+LOG_FEATS = ["thd", "crest", "irms", "acilis_tepe", "oturma_s"] + [f"h{h}_oran" for h in range(2, 16)]
+LOG_IDX = [COLS.index(c) for c in LOG_FEATS if c in COLS]
+HEATER_P = 0.67                 # D-11
+PRE = 10                        # açılıştan önce pencereye alınan periyot (T-03: ≥ 10)
+MIN_AFTER = 60                  # açılıştan sonra en az bu kadar periyot bekle (kayma_25 + kararlı blok)
+MODEL_DIR = T.ROOT / "results" / "canli_modeller"
+
+NAMES = {"rezistif": "kettle", "sac_kurutma": "saç kurutma", "laptop": "laptop",
+         "vantilator": "vantilatör", "akkor_ampul": "akkor ampul", "supurge": "süpürge", UNKNOWN: "TANIMADIM"}
+
+
+def pretty(label: str) -> str:
+    if label.startswith("rezistif ısıtıcı"):
+        inner = label[label.index("(") + 1: -1]                      # "muhtemelen sac_kurutma, %55"
+        for k, v in NAMES.items():
+            inner = inner.replace(k, v)
+        return f"rezistif ısıtıcı ({inner})"
+    return NAMES.get(label, label)
+
+
+# ---------------------------------------------------------------------------
+# 1. Model: 05 tablosuyla eğitilen OpenSetClassifier (dışarıda tutulan cihazlar hariç), önbellekli
+# ---------------------------------------------------------------------------
+def holdout_groups(df: pd.DataFrame, per_class=2, seed=0) -> list[str]:
+    """Her sınıftan rastgele `per_class` cihaz (grup): dürüst demo için eğitime girmezler."""
+    rng = np.random.default_rng(seed)
+    out = []
+    for lab, g in df.groupby("label"):
+        groups = sorted(g.group.unique())
+        out += list(rng.choice(groups, size=min(per_class, len(groups) - 1), replace=False))
+    return out
+
+
+def train_model(exclude_groups=(), seed=0, cache=True) -> OpenSetClassifier:
+    import joblib
+    df = T.load_table()
+    key = hashlib.md5(json.dumps(sorted(exclude_groups)).encode() + str(seed).encode()).hexdigest()[:10]
+    path = MODEL_DIR / f"model_{key}.joblib"
+    if cache and path.exists():
+        return joblib.load(path)
+    tr = df[~df.group.isin(exclude_groups)]
+    clf = OpenSetClassifier(sorted(df.label.unique()), LOG_IDX, heater_p=HEATER_P, seed=seed)
+    clf.fit(tr[COLS].values, tr.label.values, tr.group.values)
+    clf.median_ = tr[COLS].median().values                 # eksik öznitelik olursa yerine
+    clf.exclude_groups_ = list(exclude_groups)
+    if cache:
+        MODEL_DIR.mkdir(parents=True, exist_ok=True)
+        joblib.dump(clf, path)
+    return clf
+
+
+# ---------------------------------------------------------------------------
+# 2. Canlı hat
+# ---------------------------------------------------------------------------
+@dataclass
+class Message:
+    t: float                    # akışın başından saniye
+    kind: str                   # "takildi", "cikarildi", "degisti", "durum"
+    text: str
+    label: str = ""             # sınıflandırıcının ham çıktısı
+    p: float = np.nan           # en olası sınıfın olasılığı
+    z: float = np.nan           # yabancılık skoru (eşik: clf.threshold_)
+    onset: int = -1             # olayın periyodu
+    latency_s: float = np.nan   # açılıştan karara kadar geçen süre
+    irms: float = np.nan
+    p_w: float = np.nan
+
+
+@dataclass
+class LivePipeline:
+    clf: OpenSetClassifier
+    board: Board = field(default_factory=Board)
+    cal: Calibration | None = None
+    keep_s: float = 30.0
+    status_every_s: float = 0.0             # > 0 ise bu aralıkla "durum" mesajı
+
+    def __post_init__(self):
+        if self.cal is None:
+            self.cal = Calibration.nominal(self.board)
+        self.det = E.ThresholdDetector(h=0.8)
+        self.det.reset()
+        self.cyc: deque = deque(maxlen=int(self.keep_s * F))   # (k, v, i)
+        self.k_next = None
+        self.pending: list[tuple[E.Event, int]] = []
+        self.current = None                                     # şu an takılı cihazın etiketi
+        self.lost_cycles = 0
+        self._last_status = 0
+
+    # --- paket girişi ---
+    def feed(self, packets) -> list[Message]:
+        out = []
+        for p in packets:
+            if p.type != P.TYPE_NORMAL:
+                continue
+            k = p.sample_index // N
+            i, v = to_physical(p, self.board, self.cal)
+            if self.k_next is not None and k > self.k_next and self.cyc:
+                _, v0, i0 = self.cyc[-1]
+                for kk in range(self.k_next, k):                # kayıp: öncekinin kopyası
+                    self.lost_cycles += 1
+                    out += self._cycle(kk, v0, i0)
+            elif self.k_next is not None and k < self.k_next:
+                continue                                        # geç gelen / tekrar eden paket
+            out += self._cycle(k, v, i)
+            self.k_next = k + 1
+        return out
+
+    # --- periyot ---
+    def _cycle(self, k, v, i) -> list[Message]:
+        out = []
+        self.cyc.append((k, v, i))
+        rms = float(np.sqrt(np.mean((i - i.mean()) ** 2)))
+        ev = self.det.update(float(E.to_log(np.array([rms]))[0]))
+        k0 = self.cyc[0][0]
+        if ev is not None:
+            onset, settled = ev.onset + self._det_offset(k), ev.settled + self._det_offset(k)
+            if ev.kind == "kapama":
+                self.pending.clear()
+                what = f" ({pretty(self.current)})" if self.current else ""
+                out.append(Message(k / F, "cikarildi", f"ÇIKARILDI{what}", onset=onset))
+                self.current = None
+            else:
+                due = max(settled + config.N_STEADY_CYCLES + 2, onset + MIN_AFTER)
+                self.pending.append((E.Event(ev.alarm, onset, settled, ev.kind, ev.before, ev.after), due))
+        for ev, due in list(self.pending):
+            if k >= due:
+                self.pending.remove((ev, due))
+                out.append(self._classify(ev, k, k0))
+        if self.status_every_s and k - self._last_status >= self.status_every_s * F:
+            self._last_status = k
+            out.append(self._status(k))
+        return out
+
+    def _det_offset(self, k):
+        # dedektörün periyot sayacı ile akışın periyot numarası arasındaki fark (akış 0'dan başlamayabilir)
+        return k - self.det.k
+
+    def _window(self, a, b):
+        sel = [(v, i) for kk, v, i in self.cyc if a <= kk <= b]
+        return np.concatenate([s[0] for s in sel]), np.concatenate([s[1] for s in sel])
+
+    def _classify(self, ev: E.Event, k, k0) -> Message:
+        a = max(ev.onset - PRE, k0)
+        v, i = self._window(a, k)
+        p = pp.process_record(v, i, FS, F, apply_hw_filter=False)
+        fv = ft.feature_vector(p.v_cycle, p.i_cycle)
+        fv.update(ft.transient_features(p.I, p.steady, p.f_est))
+        x = np.array([[fv.get(c, np.nan) for c in COLS]], float)
+        bad = ~np.isfinite(x[0])
+        x[0, bad] = self.clf.median_[bad]
+        label = self.clf.predict(x)[0]
+        proba = self.clf.rf_.predict_proba(x)[0]
+        z = float(self.clf.unknown_score(x)[0])
+        kind = "takildi" if ev.kind == "acma" else "degisti"
+        self.current = label
+        word = "TAKILDI" if kind == "takildi" else "DEĞİŞTİ"
+        txt = f"{word} → {pretty(label)}"
+        if label != UNKNOWN and not label.startswith("rezistif ısıtıcı"):
+            txt += f" (%{100 * proba.max():.0f})"
+        txt += f"  · {fv['irms']:.2f} A, {fv['p']:.0f} W"
+        return Message(k / F, kind, txt, label, float(proba.max()), z, ev.onset, (k - ev.onset) / F,
+                       float(fv["irms"]), float(fv["p"]))
+
+    def _status(self, k) -> Message:
+        last = list(self.cyc)[-int(F):]
+        v = np.concatenate([c[1] for c in last])
+        i = np.concatenate([c[2] for c in last])
+        irms, vrms, pw = np.sqrt(np.mean(i ** 2)), np.sqrt(np.mean(v ** 2)), np.mean(v * i)
+        return Message(k / F, "durum", f"{irms:5.2f} A  {vrms:5.0f} V  {pw:6.0f} W", irms=irms, p_w=pw)
+
+
+# ---------------------------------------------------------------------------
+# 3. Kaynaklar ve çalıştırma
+# ---------------------------------------------------------------------------
+def run(source, pipe: LivePipeline, printer=print, until=None):
+    """source: read(n) → bytes (pyserial, SimSerial). Mesajları yazar, hepsini döndürür."""
+    parser, msgs = P.Parser(), []
+    t0 = time.time()
+    while True:
+        chunk = source.read(8192)
+        if chunk:
+            for m in pipe.feed(parser.feed(chunk)):
+                msgs.append(m)
+                if printer:
+                    printer(f"[{m.t:6.1f} s] {m.text}")
+        elif getattr(source, "done", False):
+            break
+        if until and time.time() - t0 > until:
+            break
+    return msgs, parser.stats
+
+
+def replay(packets, pipe: LivePipeline, printer=print):
+    msgs = []
+    for p in packets:
+        for m in pipe.feed([p]):
+            msgs.append(m)
+            if printer:
+                printer(f"[{m.t:6.1f} s] {m.text}")
+    return msgs
+
+
+# ---------------------------------------------------------------------------
+# 4. Simülatörde toplu değerlendirme (rapor için sayı)
+# ---------------------------------------------------------------------------
+def evaluate(n_steps=40, seed=0, per_class=2, printer=None):
+    """
+    Modelin görmediği cihazlarla rastgele senaryolar: her adım "bos:3, <sınıf>:8".
+    Ölçülen: olay bulundu mu, karar doğru mu (hiyerarşik çıktı ayrı), gecikme.
+    """
+    from . import simulator as S
+    df = T.load_table()
+    hold = holdout_groups(df, per_class, seed)
+    clf = train_model(hold, seed)
+    pool = S.ClipPool(groups=hold, seed=seed)
+    rng = np.random.default_rng(seed)
+    classes = sorted(pool.df.label.unique())
+    steps = []
+    for _ in range(n_steps):
+        steps += [("bos", 3.0), (str(rng.choice(classes)), 8.0)]
+    steps.append(("bos", 3.0))
+    segs: list[S.Segment] = []
+    pk = [p for _, p in S.packets(S.cycles(steps, pool, seed, segments=segs), Board(seed=seed))]
+    msgs = replay(pk, LivePipeline(clf), printer)
+    rows = []
+    for s in segs:
+        if s.label == S.OFF:
+            continue
+        m = [x for x in msgs if x.kind in ("takildi", "degisti") and s.start // N <= x.onset < s.end // N]
+        out = m[0].label if m else "(bulunamadı)"
+        rows.append(dict(gercek=s.label, cikti=out, grup=s.group, gecikme_s=m[0].latency_s if m else np.nan,
+                         tam_dogru=out == s.label,
+                         hiyerarsik=out.startswith("rezistif ısıtıcı") and s.label in HEATERS,
+                         tanimadim=out == UNKNOWN, ek_olay=max(0, len(m) - 1)))
+    r = pd.DataFrame(rows)
+    kap = [x for x in msgs if x.kind == "cikarildi"]
+    summary = {
+        "adim": len(r), "dogru": round(r.tam_dogru.mean(), 3),
+        "dogru_veya_hiyerarsik": round((r.tam_dogru | r.hiyerarsik).mean(), 3),
+        "tanimadim": round(r.tanimadim.mean(), 3),
+        "yanlis_isim": round((~r.tam_dogru & ~r.hiyerarsik & ~r.tanimadim & (r.cikti != "(bulunamadı)")).mean(), 3),
+        "bulunamadi": int((r.cikti == "(bulunamadı)").sum()), "ek_olay": int(r.ek_olay.sum()),
+        "cikarildi_mesaji": len(kap), "gecikme_medyan_s": round(r.gecikme_s.median(), 2),
+        "gecikme_p90_s": round(r.gecikme_s.quantile(0.9), 2), "disarida_tutulan_grup": len(hold),
+    }
+    return r, summary
+
+
+# ---------------------------------------------------------------------------
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="Canlı hat")
+    sub = ap.add_subparsers(dest="komut", required=True)
+    s = sub.add_parser("sim")
+    s.add_argument("--senaryo", default="bos:2,laptop:8,bos:3,rezistif:8,bos:3,sac_kurutma:8,bos:3,vantilator:8,bos:2")
+    s.add_argument("--hiz", type=float, default=1.0, help="1 = gerçek zaman, 5 = beş kat hızlı")
+    s.add_argument("--tohum", type=int, default=0)
+    s.add_argument("--hepsi", action="store_true", help="modelin eğitimde gördüğü cihazlar da seçilebilsin")
+    s.add_argument("--durum", type=float, default=0.0, help="bu kadar saniyede bir anlık A/V/W yaz")
+    po = sub.add_parser("port")
+    po.add_argument("--port", required=True)
+    po.add_argument("--baud", type=int, default=1_000_000)
+    po.add_argument("--kalibrasyon", default=None, help="kalibrasyon .json (yoksa nominal değerler)")
+    po.add_argument("--durum", type=float, default=1.0)
+    d = sub.add_parser("dosya")
+    d.add_argument("dosya")
+    e = sub.add_parser("degerlendir")
+    e.add_argument("--n", type=int, default=40)
+    e.add_argument("--tohum", type=int, default=0)
+    args = ap.parse_args(argv)
+
+    if args.komut == "sim":
+        from . import simulator as S
+        df = T.load_table()
+        hold = [] if args.hepsi else holdout_groups(df, 2, args.tohum)
+        print("Model hazırlanıyor (ilk seferde ~1 dk, sonra önbellekten)…", flush=True)
+        clf = train_model(hold, args.tohum)
+        pool = S.ClipPool(groups=hold or None, seed=args.tohum)
+        steps = S.parse_scenario(args.senaryo)
+        src = S.SimSerial(steps, pool, args.tohum, speed=args.hiz)
+        print(f"Senaryo: {args.senaryo}  ({'modelin görmediği ' + str(len(hold)) + ' cihazdan' if hold else 'bütün cihazlardan'})\n")
+        msgs, st = run(src, LivePipeline(clf, status_every_s=args.durum))
+        print("\nGerçekte olan:")
+        for g in src.segments:
+            if g.label != S.OFF:
+                print(f"  {g.onset / FS:6.1f} s  {pretty(g.label):16s} {g.group}")
+    elif args.komut == "port":
+        from .receiver import open_port
+        clf = train_model([], 0)
+        board = Board()
+        cal = Calibration(**json.load(open(args.kalibrasyon))) if args.kalibrasyon else None
+        with open_port(args.port, args.baud) as ser:
+            ser.reset_input_buffer()
+            run(ser, LivePipeline(clf, board, cal, status_every_s=args.durum))
+    elif args.komut == "dosya":
+        from .receiver import load_recording
+        packets, meta = load_recording(args.dosya)
+        replay(packets, LivePipeline(train_model([], 0)))
+        if "gercek" in meta:
+            print("\nGerçekte olan:", [(round(g["onset"] / FS, 1), g["label"]) for g in meta["gercek"] if g["label"] != "bos"])
+    elif args.komut == "degerlendir":
+        r, summ = evaluate(args.n, args.tohum)
+        print(r.groupby("gercek")[["tam_dogru", "hiyerarsik", "tanimadim"]].mean().round(2))
+        print(json.dumps(summ, ensure_ascii=False, indent=1))
+        out = T.ROOT / "results" / "12_canli_degerlendirme.csv"
+        r.to_csv(out, index=False)
+        print("→", out)
+
+
+if __name__ == "__main__":
+    main()

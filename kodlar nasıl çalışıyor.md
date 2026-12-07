@@ -696,6 +696,20 @@ Canlı akışta "cihaz şimdi takıldı / çıkarıldı / kademesi değişti" di
 - `truth_events(segments)`: senaryodan beklenen olaylar (`acma`, `kapama`, `degisim`).
 - `self_test()`: senaryo → bayt → `Parser` → `Stream` → olay tespiti → doğruluk tablosuyla karşılaştırma.
 
+## 13l. `src/live.py` — canlı hat (T-04)
+
+- `holdout_groups(df, per_class=2)`: her sınıftan rastgele 2 cihaz; dürüst demo için eğitime girmezler.
+- `train_model(exclude_groups)`: 05 tablosuyla `OpenSetClassifier` eğitir (31 öznitelik). `results/canli_modeller/`'e önbelleğe alır; ilk seferde ~1 dk, sonra anında.
+- `LivePipeline` (asıl iş burada):
+  - `feed(paketler)` → mesaj listesi. Paket kaybını öncekinin kopyasıyla doldurur, geç ya da tekrar gelen paketi atar.
+  - `_cycle(k, v, i)`: periyodu tampona (son 30 s) koyar, RMS'i dedektöre verir. "kapama" → `ÇIKARILDI` mesajı. "acma"/"degisim" → karar zamanını (`due`) bekleme listesine ekler.
+  - `_classify(olay)`: pencere = açılıştan 10 periyot önce … şimdi. `process_record` → `feature_vector` + `transient_features` → `clf.predict`. Eksik (NaN) öznitelik eğitim medyanıyla doldurulur.
+  - `_status`: son 1 s'nin I, V, P değeri (`--durum` ile).
+- `run(kaynak, hat)`: `read(n)` yapan her şeyle çalışır (pyserial ya da `SimSerial`).
+- `replay(paketler, hat)`: kayıtlı paketleri bekleme yapmadan oynatır.
+- `evaluate(n_steps)`: dışarıda tutulan cihazlarla rastgele senaryo; olay bulma, doğruluk, gecikme.
+- Komut satırı: `sim`, `port`, `dosya`, `degerlendir`.
+
 ---
 
 ## 14. Çalıştırma sırası ve bağımlılıklar
@@ -717,6 +731,8 @@ python scripts/10_donanim_benzetimi.py                            # 05'ten sonra
 python scripts/11_kalibrasyon.py                                  # 05'ten sonra; D-14 kalibrasyon (sanal kusurlu kartlar)
 python -m src.receiver test                                       # bağımsız; paket formatı ve alıcının kendini sınaması (T-02)
 python -m src.simulator test                                      # 05'ten sonra; simülatör → alıcı → olay tespiti (T-03)
+python -m src.live sim                                            # 05'ten sonra; canlı demo, simülatörle (T-04)
+python -m src.live degerlendir --n 60                              # canlı hattın doğruluğu ve gecikmesi
 ```
 
 Komutlar `sinyal işleme` klasörünün içinden çalıştırılmalı. Scriptler `src`'yi bulmak için kendi konumlarından bir üst klasörü Python yoluna ekliyor.
