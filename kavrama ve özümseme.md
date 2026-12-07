@@ -412,6 +412,24 @@ Karşılaştırma için varsayılan: doğru 0.767, hiyerarşik dahil 0.917, yanl
 
 **Jüri sorusu:** "Demodaki cihazı model daha önce görmüş müydü?" → Simülatörlü demoda hayır: her sınıftan 2 cihaz eğitimden çıkarılıp yalnızca onlar gösteriliyor (`holdout_groups`). Görmüş olsaydı doğruluk ~12 puan yüksek ve yanıltıcı olurdu (Kontrol 3).
 
+### 3.14 Veri toplama aracı — `src/collect.py` (teori.md T-05)
+
+Kart gelmeden, simülatörle (her biri ~10 s):
+
+| # | Dene | Önce tahmin et | Neye bak |
+|---|---|---|---|
+| 1 | `python -m src.collect --sim --cihaz bos --sinif bos --tekrar 1 --once 3 --acik 0 --sonra 0 --otomatik` | Sıfır yükte akım kaç mA çıkar? Bu kaç LSB eder? | özet satırındaki A |
+| 2 | `python -m src.collect --sim --cihaz kisa --sinif laptop --tekrar 1 --once 2 --acik 0.4 --sonra 2 --otomatik` | Cihaz yalnızca 0.4 s takılı kalırsa araç ne der? | UYARI satırı |
+| 3 | Aynı komutu `--acik 4` ile çalıştır, sonra `python -m src.collect ozet` | Özet tablo hangi sayıları gösterir? | `kayitlar/kayitlar.csv` |
+
+<details><summary><b>Kontrol</b> (7 Aralık'ta ölçüldü)</summary>
+
+1. **0.66 mA.** ×8 kanalda 1 LSB = 3.3 V / 4096 / (0.1 V/A × 8) ≈ 1.0 mA, yani ~0.66 LSB: tam olarak benzetime koyduğumuz ADC gürültüsü (D-13). Gerçek kartta bu sayı büyük ihtimalle daha büyük çıkacak. Sonuç 2–5 LSB ise D-13'e göre ölçülebilir en küçük akım ~100 mA olur.
+2. **"açılış görülmedi; kapanış görülmedi".** Simülatördeki bu laptop kaydında cihaz kaydın başından ~2 s sonra açılıyor; 0.4 s'lik pencerede açılış hiç olmuyor. Gerçek kayıtta da aynı uyarı çıkar, örneğin fiş tam oturmadıysa. Araç kaydetmeden önce sorar; tekrar almak bir Enter.
+3. **Cihaz başına kayıt sayısı, sorunsuz kayıt sayısı, medyan akım ve güç.** Laboratuvarda "laptoptan kaç tane aldık?" sorusunun cevabı burada. Uyarılı kayıtlar `iter_records()` tarafından varsayılan olarak atlanır.
+
+</details>
+
 ---
 
 ## 4. Sıfırdan yazma alıştırmaları

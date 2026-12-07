@@ -710,6 +710,16 @@ Canlı akışta "cihaz şimdi takıldı / çıkarıldı / kademesi değişti" di
 - `evaluate(n_steps)`: dışarıda tutulan cihazlarla rastgele senaryo; olay bulma, doğruluk, gecikme.
 - Komut satırı: `sim`, `port`, `dosya`, `degerlendir`.
 
+## 13m. `src/collect.py` — veri toplama aracı (T-05)
+
+- `main()`: her tekrar için Enter bekler, `record_once` ile kaydeder, `check` ile kontrol eder. Sorun varsa sorar, sonra `save_recording` + `append_index`.
+- `record_once(kaynak, once, acik, sonra)`: süre boyunca baytları okuyup `Parser`'a verir. Zamanı gelince ekrana (bip sesiyle) "TAK" ve "ÇIKAR" yazar, alt satırda geri sayım gösterir.
+- `check(paketler, istatistik, expect_on)`: `Stream` ile volta/ampere çevirir, periyot RMS'i → `ThresholdDetector`. Açılış ve kapanış anı, açıkken I ve P (açılıştan 25 periyot sonra, kapanıştan 5 periyot önce). Uyarılar: açılış/kapanış yok, birden fazla olay, veri kaybı, CLIP, OVERRUN. Sıfır yükte gürültü tabanı.
+- `PortSource` (pyserial) ve `SimSource` (her tekrarda simülatörden "boş → cihaz → boş").
+- `next_rep`: klasördeki son tekrar numarasından devam eder (araç kapanıp açılsa da numaralar çakışmaz).
+- `iter_records(root)`: `kayitlar.csv`'deki sorunsuz kayıtları `Record` olarak verir (`dataset="KENDI"`, grup `KENDI/<cihaz>`). 05 tablosuna eklemek için.
+- `python -m src.collect ozet`: sınıf, cihaz ve kademe başına kayıt sayısı, medyan I ve P.
+
 ---
 
 ## 14. Çalıştırma sırası ve bağımlılıklar

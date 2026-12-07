@@ -1436,6 +1436,24 @@ Denediğimiz her şey, olumsuz sonuç verse bile buraya yazılıyor. Amaç, rapo
 
 ---
 
+### T-05 · Veri toplama aracı (`collect.py`)
+
+- **Basitçe:** Kart gelince kendi kayıtlarımızı alacağız: her cihazı 20 kez takıp çıkaracağız. Bunu elle, dosya adlarını kâğıda yazarak yapmak hem yavaş hem hataya açık. `collect.py` her tekrarda kaydı başlatıyor, ekrana "TAK" ve "ÇIKAR" yazıyor, sonra kaydı kontrol ediyor (paket kaybı var mı, açılış ve kapanış görüldü mü). Kaydı düzenli bir klasöre yazıp özet tabloya bir satır ekliyor.
+- **Tarih:** 7 Aralık 2026
+
+> **Sezgi: Laboratuvar defteri tutan bir asistan.** Deney yaparken her ölçümü "hangi cihaz, hangi kademe, kaçıncı deneme, bir sorun oldu mu" diye deftere yazarsın. Unutulan tek bir not, o kaydı işe yaramaz yapabilir: kettle mıydı saç kurutma mı? Bu araç defteri senin yerine tutuyor ve kayıt bozuksa hemen söylüyor. Laboratuvardayken söylemesi önemli, çünkü eve dönünce tekrar almak mümkün değil.
+
+- **Kararlar:**
+  - **Kayıt cihaz takılmadan önce başlar** (`--once`, varsayılan 3 s). D-08'in dersi: açılış anı kaçarsa açılış öznitelikleri hesaplanamaz.
+  - **Takma elle yapılır.** Elle takmak açılış anını gerilim periyodunun rastgele bir yerine düşürür. COOLL'un 0–19 ms gecikmelerle yaptığı da buydu (D-09). Açılış özniteliklerinin faza duyarlılığı böylece eğitim verisine yansır.
+  - **Ham kodlar kaydedilir, volt/amper değil** (T-02 ile aynı). Kalibrasyon sonradan değişse de kayıtlar yeniden çevrilebilir.
+  - **Kontrol kaydın hemen ardından:** D-12 dedektörü açılışı ve kapanışı arar. Bulunamazsa ya da veri kaybı varsa uyarır ve tekrar almayı önerir.
+  - **Sıfır yük kaydı aynı araçla** (`--sinif bos --acik 0`): akımın gürültü tabanını verir. D-13'ün "ölçülebilir en küçük akım" sorusunun gerçek kartla ilk cevabı bu olacak.
+- **Doğrulama (simülatörle):** Laptop ve kettle kayıtlarında açılış ve kapanış doğru bulundu. Kettle 8.5–9.4 A ve ~2 kW ölçüldü. Kayıtlar `iter_records()` ile okunup aynı ön işleme ve özniteliklerden geçti: kettle PF 0.997, açılış tepesi 1.01. Sıfır yük gürültüsü 0.66 mA (benzetimin varsayımı, ×8 kanalda ~0.66 LSB). Gerçek kartta bu sayı ölçülecek.
+- **Dosyalar:** `src/collect.py`; kayıtlar `kayitlar/<tarih>/<cihaz>/<kademe>_NN.npz` ve `kayitlar/kayitlar.csv`
+
+---
+
 ## Kaynakça
 
 1. Hart, G. W. (1992). Nonintrusive appliance load monitoring. *Proceedings of the IEEE*, 80(12), 1870–1891.

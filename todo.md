@@ -238,7 +238,13 @@ Aşağıdaki haftalık liste (Bölüm 3) ayrıntı ve geçmiş için duruyor. Ç
 - [ ] Kalibrasyon: ADC ofseti, akım/gerilim kazancı, ×1/×8 kanal geçişi, V-I faz farkı (kettle ile). Yazılım hazır: `src/calibration.py` (D-14), üç kayıt: sıfır yük, lamba, kettle + wattmetre.
 - [ ] RMS ve güç ölçümünü ticari bir priz tipi enerji ölçerle karşılaştır
 - [ ] Laptop adaptörünü 12.8 ve 51.2 kHz'de kaydet, D-05 karşılaştırmasını gerçek veriyle tekrarla. Fark anlamlıysa aşırı örneklemeye geç.
-- [ ] Kendi veri toplama: her cihaz ve her mod için en az 20 açma-kapama kaydı. Saç kurutma makinesinin her kademesini ayrı kaydet. Açılış anları periyodun farklı noktalarına yayılsın (D-09).
+- [ ] Kendi veri toplama: her cihaz ve her mod için en az 20 açma-kapama kaydı. Saç kurutma makinesinin her kademesini ayrı kaydet. Açılış anları periyodun farklı noktalarına yayılsın (D-09). Araç hazır: `python -m src.collect` (T-05). Plan:
+  - Sıfır yük: `--cihaz bos --sinif bos --tekrar 3 --once 10 --acik 0 --sonra 0` (gürültü tabanı; kalibrasyonun 1. adımı da bu)
+  - Kettle: `--sinif rezistif --tekrar 20 --acik 10`, ayrıca 5 uzun kayıt `--acik 60` (D-16: zamanla değişim)
+  - Saç kurutma: her kademe ayrı `--kademe dusuk / yuksek`, 20'şer, `--acik 10`; ayrıca 5 uzun `--acik 30`
+  - Laptop: `--sinif laptop --tekrar 20` (şarj dolu ve boş durumda yarı yarıya, `--not` ile yaz)
+  - Varsa: akkor ampul, vantilatör (her biri 10)
+  - Kayıtları her gün yedekle (`kayitlar/` klasörü; `.npz` dosyaları git'e girmiyor)
 - [ ] Modeli kendi verinle yeniden eğit ve test et
 - [ ] Canlı demoyu simülatör yerine gerçek kartla çalıştır
 - **Çıktı:** Gerçek cihazla canlı tanıma.
@@ -292,3 +298,4 @@ Hafta 3'teki simülatörlü canlı demo ve veri setleri üzerindeki sonuçlar su
 | 6 Ara 2026 | Paket formatı (sürüm 1) ve `receiver.py` yazıldı; C tarafı `firmware/protocol.h` Python ile bayt bayt aynı. Firmware ilk çalıştığında `python -m src.receiver izle --port COMx` ile denetlenecek. Sunum 28 Aralık'a alındı. |
 | 7 Ara 2026 | BLOND-50 seçildi ve okuyucusu yazıldı (indirme evden). `simulator.py` tamam (T-03): senaryo → kartın paketleri; %1 kayıp ve bozulmayla olaylar doğru bulunuyor, öznitelikler tablodakiyle aynı. Canlı hat için kural: pencere açılıştan ≥ 10 periyot önce başlamalı. Sıradaki: canlı hat. |
 | 7 Ara 2026 | Canlı hat tamam (T-04): simülatör → olay → öznitelik → "tanımadım" kapılı sınıflandırıcı → ekran. Görülmemiş cihazlarda doğru isim 0.82, hiyerarşik dahil 0.94, gecikme 1.2 s. Proje kayıt defteri (`kayit-defteri.md`) başladı. Sıradaki: kalibrasyon aracı ve kayıt aracı (kart haftası için), demo ekranı. |
+| 7 Ara 2026 | Veri toplama aracı (`collect.py`, T-05) hazır: TAK/ÇIKAR, otomatik kontrol, `kayitlar.csv`. Kayıt planı Hafta 4'e yazıldı. |
