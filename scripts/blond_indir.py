@@ -11,6 +11,7 @@ Sinyal işleme klasöründen çalıştır:
 Erişim: önce WebDAV, olmazsa FTP (kullanıcı adı ve şifre m1375836). Sayfada başka bir şifre yazıyorsa
 sonuna ekle: --sifre XXXX
 Daha hızlı indirmek için aynı anda birkaç dosya: --paralel 4
+Klasör listeleri ilk seferde data/blond/.liste_<tarih>.json'a kaydedilir; yeniden almak için: --yenile
 
 İndirilenler: data/blond/<tarih>/<ünite>/...  Yarıda kalırsa aynı komutu yeniden çalıştır; inmiş dosyaları
 atlar, yarım kalanı kaldığı yerden sürdürür. Yalnızca Python'un kendi kütüphanelerini kullanır.
@@ -225,15 +226,42 @@ def download(base, auth, remote, dest: Path, size):
     return "indi"
 
 
-def gather(be, date, units, window):
-    top = be.listdir(f"{ROOT}/{date}")
+def listing(be, date, units, refresh=False):
+    """Ünite klasörlerinin dosya listesi. Bir kez sunucudan alınır, sonra diskten (data/blond/.liste_<tarih>.json)."""
+    import json
+    cache = OUT / f".liste_{date}.json"
+    data = json.loads(cache.read_text(encoding="utf-8")) if cache.exists() and not refresh else {}
+    need = [k for k in units if f"medal-{k}" not in data]
+    if need:
+        top = be.listdir(f"{ROOT}/{date}")
+        dirs = {k: unit_dir(top, k) for k in need}
+        print(f"Sunucudan {len(need)} klasörün listesi alınıyor…", flush=True)
+
+        def one(k):
+            return k, (be.listdir(f"{ROOT}/{date}/{dirs[k]}") if dirs[k] else None), dirs[k]
+        if isinstance(be, DAVBackend):
+            from concurrent.futures import ThreadPoolExecutor
+            with ThreadPoolExecutor(8) as ex:
+                res = list(ex.map(one, need))
+        else:
+            res = [one(k) for k in need]
+        for k, files, d in res:
+            data[f"medal-{k}"] = {"dir": d, "files": files}
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        cache.write_text(json.dumps(data), encoding="utf-8")
+    return data
+
+
+def gather(be, date, units, window, refresh=False):
+    data = listing(be, date, units, refresh)
     todo = []
     for k in units:
-        d = unit_dir(top, k)
-        if d is None:
+        ent = data[f"medal-{k}"]
+        if ent["dir"] is None:
             print(f"  medal-{k}: bu tarihte klasör yok, atlandı")
             continue
-        sel = select(be.listdir(f"{ROOT}/{date}/{d}"), window)
+        d = ent["dir"]
+        sel = select([tuple(f) for f in ent["files"]], window)
         todo += [(f"{ROOT}/{date}/{d}/{n}", OUT / date / d / n, s) for n, s in sel]
         print(f"  {d}: {len(sel)} dosya, {gb(sum(s for _, s in sel))}")
     return todo
@@ -269,6 +297,7 @@ def main(argv=None):
     password = argv[argv.index("--sifre") + 1] if "--sifre" in argv else TOKEN
     workers = int(argv[argv.index("--paralel") + 1]) if "--paralel" in argv else 1
     date = "2016-11-08" if cmd == "plan3" else "2017-03-14"
+    refresh = "--yenile" in argv
     be = connect(date, password)
     if cmd == "deneme":
         top = be.listdir(f"{ROOT}/{date}")
@@ -287,7 +316,7 @@ def main(argv=None):
                 print(f"  {n}: {len(fs)} dosya, {gb(sum(fs))}")
         return
     date, units, window = PLANS[cmd]
-    run(gather(be, date, units, window), be, yes, workers)
+    run(gather(be, date, units, window, refresh), be, yes, workers)
 
 
 if __name__ == "__main__":
