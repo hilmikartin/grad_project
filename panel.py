@@ -156,7 +156,11 @@ with tab_k:
     if "kayit" in st.session_state:
         row = df.loc[st.session_state["kayit"]]
         with st.spinner("Kayıt okunuyor…"):
-            rec = load_clip(row.dataset, int(row.rid), row.orig_label)
+            try:
+                rec = load_clip(row.dataset, int(row.rid), row.orig_label)
+            except FileNotFoundError as e:
+                st.error(str(e))
+                st.stop()
         if rec is None:
             st.error("Ham kayıt bulunamadı (data/ klasöründe bu veri seti var mı?).")
         else:
@@ -264,7 +268,11 @@ with tab_c:
     if "demo" in st.session_state:
         scen, seed, honest = st.session_state["demo"]
         with st.spinner("Model hazırlanıyor (ilk seferde ~1 dk), simülatör akışı üretiyor, canlı hat işliyor…"):
-            res = play(scen, seed, honest)
+            try:
+                res = play(scen, seed, honest)
+            except FileNotFoundError as e:
+                st.error(str(e))
+                st.stop()
         if res is None:
             st.error("Senaryo okunamadı. Biçim: laptop:6,bos:3,…")
             st.stop()

@@ -8,3 +8,4 @@ soundfile
 pyserial
 h5py
 streamlit
+imageio-ffmpeg

@@ -304,10 +304,27 @@ COOLL_ALIASES = {"Hair_drayer": "HairDryer", "Vacuum_cleaner": "VacuumCleaner",
                  "Hedge_trimmer": "HedgeTrimmer", "Paint_stripper": "PaintStripper"}
 
 
+def ffmpeg_exe() -> str:
+    """
+    ffmpeg programının yolu: önce sistemdeki (PATH), yoksa `pip install imageio-ffmpeg` paketinin içindeki.
+    İkisi de yoksa ne yapılacağını söyleyen bir hata.
+    """
+    import shutil
+    exe = shutil.which("ffmpeg")
+    if exe:
+        return exe
+    try:
+        import imageio_ffmpeg
+        return imageio_ffmpeg.get_ffmpeg_exe()
+    except Exception:                                    # noqa: BLE001
+        raise FileNotFoundError("COOLL dosyalarını okumak için ffmpeg gerekiyor. Kurmak için: "
+                                "pip install imageio-ffmpeg  (ya da: conda install -c conda-forge ffmpeg)") from None
+
+
 def read_flac_ffmpeg(path: str | Path) -> np.ndarray:
     """FLAC dosyasını ffmpeg ile int16 olarak çözer, [-1, 1) aralığında döndürür."""
     import subprocess
-    out = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-f", "s16le", "-ac", "1", "-"],
+    out = subprocess.run([ffmpeg_exe(), "-v", "error", "-i", str(path), "-f", "s16le", "-ac", "1", "-"],
                          capture_output=True, check=True)
     return np.frombuffer(out.stdout, dtype="<i2").astype(np.float64) / 32768.0
 
