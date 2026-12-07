@@ -8,6 +8,9 @@ Sinyal işleme klasöründen çalıştır:
   python scripts/blond_indir.py plan2         # 14 Mart, medal-13'ün bütün günü (kettle)
   python scripts/blond_indir.py plan3         # 8 Kasım 2016, medal-5/7/15, 07:15–11:00 (3 laptop daha)
 
+Erişim: önce WebDAV, olmazsa FTP (kullanıcı adı ve şifre m1375836). Sayfada başka bir şifre yazıyorsa
+sonuna ekle: --sifre XXXX
+
 İndirilenler: data/blond/<tarih>/<ünite>/...  Yarıda kalırsa aynı komutu yeniden çalıştır; inmiş dosyaları
 atlar, yarım kalanı kaldığı yerden sürdürür. Yalnızca Python'un kendi kütüphanelerini kullanır.
 """
@@ -31,9 +34,12 @@ OUT = Path(__file__).resolve().parents[1] / "data" / "blond"
 # Nextcloud'un genel paylaşımı için olası WebDAV adresleri (sürüme göre biri çalışır)
 ENDPOINTS = [
     (f"{BASE}/public.php/dav/files/{TOKEN}", None),
+    (f"{BASE}/public.php/dav/files/{TOKEN}", ("anonymous", TOKEN)),
     (f"{BASE}/public.php/webdav", (TOKEN, "")),
     (f"{BASE}/public.php/webdav", (TOKEN, TOKEN)),
 ]
+FTP_HOST = "dataserv.ub.tum.de"
+FTP_ROOTS = ["/BLOND/BLOND-50", "/BLOND-50", f"/{TOKEN}/BLOND/BLOND-50", "BLOND/BLOND-50"]
 
 PLANS = {
     "plan1": ("2017-03-14", [1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14], ("07:15", "11:00")),
@@ -46,7 +52,7 @@ PROPFIND = (b'<?xml version="1.0"?><d:propfind xmlns:d="DAV:"><d:prop>'
 
 
 def _req(url, auth, method="GET", headers=None, data=None):
-    h = dict(headers or {})
+    h = {"X-Requested-With": "XMLHttpRequest", "OCS-APIRequest": "true", **(headers or {})}
     if auth:
         h["Authorization"] = "Basic " + base64.b64encode(f"{auth[0]}:{auth[1]}".encode()).decode()
     return urllib.request.Request(url, data=data, method=method, headers=h)
@@ -72,15 +78,96 @@ def listdir(base, auth, path):
     return out
 
 
-def connect(date):
-    """Çalışan adresi bul."""
+class FTPBackend:
+    """dataserv'in FTP erişimi (kullanıcı adı = şifre = veri seti numarası). Yolları ROOT'a göre çevirir."""
+
+    def __init__(self, ftp, root):
+        self.ftp, self.root = ftp, root
+
+    @classmethod
+    def open(cls, date, password):
+        import ftplib
+        errors = []
+        for tls in (True, False):
+            try:
+                ftp = ftplib.FTP_TLS(FTP_HOST, timeout=60) if tls else ftplib.FTP(FTP_HOST, timeout=60)
+                ftp.login(TOKEN, password)
+                if tls:
+                    ftp.prot_p()
+            except Exception as e:                           # noqa: BLE001
+                errors.append(f"ftp{'s' if tls else ''}://{TOKEN}@{FTP_HOST}: {e}")
+                continue
+            for r in FTP_ROOTS:
+                try:
+                    ftp.cwd(f"{r}/{date}")
+                    ftp.cwd("/")
+                    return cls(ftp, r), errors
+                except Exception as e:                       # noqa: BLE001
+                    errors.append(f"ftp{'s' if tls else ''} {r}/{date}: {e}")
+            try:
+                errors.append("FTP kökünde görünenler: " + ", ".join(ftp.nlst()[:20]))
+            except Exception:                                # noqa: BLE001
+                pass
+        return None, errors
+
+    def _p(self, path):
+        return self.root + path[len(ROOT):]
+
+    def listdir(self, path):
+        p, out = self._p(path), []
+        try:
+            for name, facts in self.ftp.mlsd(p, facts=["type", "size"]):
+                if name in (".", ".."):
+                    continue
+                out.append((name, int(facts.get("size", 0) or 0), facts.get("type") == "dir"))
+            return out
+        except Exception:                                    # noqa: BLE001 — MLSD yoksa NLST + SIZE
+            for full in self.ftp.nlst(p):
+                name = full.rstrip("/").rsplit("/", 1)[-1]
+                try:
+                    out.append((name, self.ftp.size(f"{p}/{name}") or 0, False))
+                except Exception:                            # noqa: BLE001
+                    out.append((name, 0, True))
+            return out
+
+    def download(self, remote, dest: Path, size):
+        if dest.exists() and dest.stat().st_size == size:
+            return "var"
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        part = dest.with_suffix(dest.suffix + ".part")
+        have = part.stat().st_size if part.exists() else 0
+        with open(part, "ab" if have else "wb") as f:
+            self.ftp.retrbinary(f"RETR {self._p(remote)}", f.write, blocksize=1 << 20, rest=have or None)
+        part.replace(dest)
+        return "indi"
+
+
+class DAVBackend:
+    def __init__(self, base, auth):
+        self.base, self.auth = base, auth
+
+    def listdir(self, path):
+        return listdir(self.base, self.auth, path)
+
+    def download(self, remote, dest, size):
+        return download(self.base, self.auth, remote, dest, size)
+
+
+def connect(date, password=TOKEN):
+    """Çalışan erişim yolunu bul: önce WebDAV, olmazsa FTP."""
     errors = []
     for base, auth in ENDPOINTS:
         try:
             listdir(base, auth, f"{ROOT}/{date}")
-            return base, auth
+            print("Bağlandı (WebDAV):", base)
+            return DAVBackend(base, auth)
         except Exception as e:                               # noqa: BLE001 — sıradakini dene
-            errors.append(f"{base} {'(şifreli)' if auth and auth[1] else ''}: {e}")
+            errors.append(f"{base} {auth[0] + ':' + ('***' if auth[1] else '(boş)') if auth else ''}: {e}")
+    be, errs = FTPBackend.open(date, password)
+    errors += errs
+    if be:
+        print("Bağlandı (FTP):", FTP_HOST, be.root)
+        return be
     sys.exit("Sunucuya bağlanılamadı. Denenenler:\n  " + "\n  ".join(errors)
              + "\nBu çıktıyı Claude'a gönder.")
 
@@ -98,8 +185,8 @@ def _hm(s):
 
 def select(files, window):
     lo, hi = _hm(window[0]), _hm(window[1])
-    return [(n, s) for n, s, d in files if not d and n.endswith(".hdf5")
-            and (t := file_minutes(n)) is not None and lo <= t < hi]
+    return sorted((n, s) for n, s, d in files if not d and n.endswith(".hdf5")
+                  and (t := file_minutes(n)) is not None and lo <= t < hi)
 
 
 def unit_dir(entries, k):
@@ -137,21 +224,21 @@ def download(base, auth, remote, dest: Path, size):
     return "indi"
 
 
-def gather(base, auth, date, units, window):
-    top = listdir(base, auth, f"{ROOT}/{date}")
+def gather(be, date, units, window):
+    top = be.listdir(f"{ROOT}/{date}")
     todo = []
     for k in units:
         d = unit_dir(top, k)
         if d is None:
             print(f"  medal-{k}: bu tarihte klasör yok, atlandı")
             continue
-        sel = select(listdir(base, auth, f"{ROOT}/{date}/{d}"), window)
+        sel = select(be.listdir(f"{ROOT}/{date}/{d}"), window)
         todo += [(f"{ROOT}/{date}/{d}/{n}", OUT / date / d / n, s) for n, s in sel]
         print(f"  {d}: {len(sel)} dosya, {gb(sum(s for _, s in sel))}")
     return todo
 
 
-def run(todo, base, auth, yes):
+def run(todo, be, yes):
     total = sum(s for *_, s in todo)
     left = sum(s for _, p, s in todo if not (p.exists() and p.stat().st_size == s))
     print(f"Toplam {len(todo)} dosya, {gb(total)}; inecek {gb(left)}. Hedef: {OUT}")
@@ -159,7 +246,7 @@ def run(todo, base, auth, yes):
         return
     t0, done = time.time(), 0
     for i, (remote, dest, size) in enumerate(todo, 1):
-        st = download(base, auth, remote, dest, size)
+        st = be.download(remote, dest, size)
         done += size if st == "indi" else 0
         rate = done / max(time.time() - t0, 1e-6) / 1e6
         print(f"  [{i}/{len(todo)}] {st:4s} {dest.parent.name}/{dest.name[:40]}  ({rate:.1f} MB/s)", flush=True)
@@ -171,27 +258,27 @@ def main(argv=None):
         print(__doc__)
         return
     cmd, yes = argv[0], "--evet" in argv
+    password = argv[argv.index("--sifre") + 1] if "--sifre" in argv else TOKEN
     date = "2016-11-08" if cmd == "plan3" else "2017-03-14"
-    base, auth = connect(date)
-    print("Bağlandı:", base)
+    be = connect(date, password)
     if cmd == "deneme":
-        top = listdir(base, auth, f"{ROOT}/{date}")
+        top = be.listdir(f"{ROOT}/{date}")
         print("Bu tarihteki klasörler:", ", ".join(n for n, _, d in top if d))
         d = unit_dir(top, 1)
-        files = [(n, s) for n, s, isdir in listdir(base, auth, f"{ROOT}/{date}/{d}") if not isdir]
+        files = [(n, s) for n, s, isdir in be.listdir(f"{ROOT}/{date}/{d}") if not isdir]
         n, s = min(files, key=lambda f: abs((file_minutes(f[0]) or 0) - 8 * 60))
         print(f"Örnek dosya: {n} ({gb(s)}); {d} klasöründe {len(files)} dosya, toplam {gb(sum(x for _, x in files))}")
-        run([(f"{ROOT}/{date}/{d}/{n}", OUT / date / d / n, s)], base, auth, True)
+        run([(f"{ROOT}/{date}/{d}/{n}", OUT / date / d / n, s)], be, True)
         return
     if cmd == "liste":
-        top = listdir(base, auth, f"{ROOT}/{date}")
+        top = be.listdir(f"{ROOT}/{date}")
         for n, _, d in top:
             if d:
-                fs = [s for _, s, isdir in listdir(base, auth, f"{ROOT}/{date}/{n}") if not isdir]
+                fs = [s for _, s, isdir in be.listdir(f"{ROOT}/{date}/{n}") if not isdir]
                 print(f"  {n}: {len(fs)} dosya, {gb(sum(fs))}")
         return
     date, units, window = PLANS[cmd]
-    run(gather(base, auth, date, units, window), base, auth, yes)
+    run(gather(be, date, units, window), be, yes)
 
 
 if __name__ == "__main__":
