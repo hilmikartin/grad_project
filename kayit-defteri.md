@@ -63,6 +63,7 @@
 | 7 Ara | BLOND-50: hiç görülmemiş Alman laptopları ve ofis cihazları | 11 laptopun hepsi RF'de laptop (demo çıktısı %83–96); eğitime eklenince F1 0.900 → 0.905 (gürültü içinde), 50 Hz laptop cihazı 1 → 8. Monitör/PC "laptop" sanılıyor (aynı SMPS fiziği). **Olumsuz ilk deneme:** D-12'nin sabit "kapalı" eşiği BLOND gürültüsünde açılışları kaçırdı (1 → 221) | `scripts/12_blond.py`, `results/12_blond.png` | D-15 | R6 |
 | 7 Ara | Kalibrasyon aracı (gerçek karta bağlantı) | Sanal kusurlu kartlarda ofsetler LSB'sine, ×8 kazancı 4 haneye kadar bulunuyor; referans kusursuzsa P hatası %0.00, multimetre ±%0.5 ile %0.1–3.2. Canlı hatta faz düzeltmesi eksikti, eklendi | `src/calibrate.py` | T-06 | R4 |
 | 7 Ara | Kontrol paneli ve proje durum sayfası | Eğitim, tek kayıt, canlı demo ve testler tarayıcıdan çalıştırılıyor; durum sayfası zinciri ve sonuçları tek yerde gösteriyor | `panel.py`, claude.ai artifact "Akıllı Priz Durumu" | — | R7 (demo) |
+| 7 Ara | Panel kullanım kılavuzu; canlı demo akış grafiği yorumlandı | 4 cihazlık senaryoda 4/4 takma ve 4/4 çıkarma doğru, boşta yanlış alarm yok, isim ~1.2 s sonra; kettle ve saç kurutma aynı akım seviyesinde (~12 A) | `panel-kullanim.md`, `results/13_canli_akis.png` | T-04 | R7 |
 
 ---
 
@@ -80,6 +81,28 @@
 | `results/08_esik_egrisi.png` | "Tanımadım" eşiği: yakalanan yabancı ↔ bilinen doğruluk | R6 |
 | `results/09_ornekler.png` | Olay tespiti örnekleri | R7 |
 | `results/12_blond.png` | 11 Alman laptopunun tanınması; ofis cihazlarında "tanımadım" | R6 |
+| `results/13_canli_akis.png` | Canlı hattın bir senaryoya tepkisi: olaylar, isimler, gecikme | R7 |
+
+## Şekil yorumları (rapor metnine taslak)
+
+Her şekil için rapora neredeyse olduğu gibi girebilecek kısa yorum. Sayılar ölçülmüş değerler.
+
+### `results/13_canli_akis.png`: canlı hattın bir senaryoya tepkisi (R7)
+
+**Ne gösteriyor:** Simülatör, kartın göndereceği baytların aynısını üreterek prize sırayla laptop, kettle, saç kurutma ve vantilatör takıp çıkarıyor (37 s). Siyah çizgi akımın RMS değeri. Mavi bant cihazın gerçekte takılı olduğu süre. Mavi kesikli çizgi canlı hattın "takıldı, bu X" kararı, turuncu kesikli çizgi "çıkarıldı" kararı. Panelin "Canlı demo" sekmesinden alındı; görülmemiş cihazlar işaretli.
+
+**Taslak metin:**
+- Dört takmanın ve dört çıkarmanın hepsi tespit edildi. Boş aralıklarda yanlış olay üretilmedi.
+- Cihaz adı, takıldıktan yaklaşık 1.2 s sonra veriliyor. Sistem önce akımın oturmasını bekliyor, ardından 10 periyodun ortalamasından öznitelik çıkarıyor. Çıkarma kararı beklemeye gerek olmadığı için anında veriliyor.
+- Laptop (~0.7 A) ve vantilatör (~0.4 A) küçük akım çekiyor; bu cihazlar akım büyüklüğünden değil dalga şeklinden ayırt ediliyor.
+- Kettle basamaklı açılıyor (~5 A, ardından ~11.5 A) ve yavaşça ~12.4 A'e yükseliyor. Saç kurutma tek adımda açılıyor, kısa bir tepeden (12.5 A) sonra ~12.3 A'de sabitleniyor.
+- Kettle ile saç kurutma aynı akım seviyesinde ve ikisi de rezistif ısıtıcı. Sınıflandırıcının en zor ayrımı bu (D-10). Emin olmadığında sistem "rezistif ısıtıcı (muhtemelen …)" cevabını veriyor (D-11).
+
+**Rapordaki sayılar:** Görülmemiş 12 cihaz, 5 tekrar × 60 takma: olay tespiti 300/300; doğru isim 0.82 ± 0.04; hiyerarşik cevap dahil 0.94 ± 0.07; gecikme 1.2 s (T-04).
+
+**Jüri sorarsa:** "Neden 1.2 s?" Açılış geçici rejimi bitmeden alınan periyotlar cihazın sürekli halini temsil etmez. Bekleme süresi doğruluk için bilinçli bir seçim.
+
+---
 
 ## Olumsuz sonuçlar (raporda "denenen ama işe yaramayan" bölümü için)
 
