@@ -4,9 +4,9 @@ BLOND-50'den yalnızca gereken dosyaları indir (TUM dataserv, Nextcloud paylaş
 Sinyal işleme klasöründen çalıştır:
   python scripts/blond_indir.py deneme        # 1 dosya: medal-1, 14 Mart 2017 sabah 8 civarı (önce bunu)
   python scripts/blond_indir.py liste         # 14 Mart klasörlerinde kaç dosya, ne kadar yer (indirmeden)
-  python scripts/blond_indir.py plan1         # 14 Mart, 13 ünite, 07:15–11:00 (asıl paket, 14 laptop)
-  python scripts/blond_indir.py plan2         # 14 Mart, medal-13'ün bütün günü (kettle)
-  python scripts/blond_indir.py plan3         # 8 Kasım 2016, medal-5/7/15, 07:15–11:00 (3 laptop daha)
+  python scripts/blond_indir.py plan1         # 14 Mart, 13 ünite, 07:15–13:00 (asıl paket, 14 laptop, ~9 GB)
+  python scripts/blond_indir.py plan2         # 14 Mart, medal-13'ün bütün günü (kettle, ~3 GB)
+  python scripts/blond_indir.py plan3         # 8 Kasım 2016, medal-5/7/15, 07:15–13:00 (3 laptop daha, ~2 GB)
 
 Erişim: önce WebDAV, olmazsa FTP (kullanıcı adı ve şifre m1375836). Sayfada başka bir şifre yazıyorsa
 sonuna ekle: --sifre XXXX
@@ -42,9 +42,9 @@ FTP_HOST = "dataserv.ub.tum.de"
 FTP_ROOTS = ["/BLOND/BLOND-50", "/BLOND-50", f"/{TOKEN}/BLOND/BLOND-50", "BLOND/BLOND-50"]
 
 PLANS = {
-    "plan1": ("2017-03-14", [1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14], ("07:15", "11:00")),
+    "plan1": ("2017-03-14", [1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14], ("07:15", "13:00")),
     "plan2": ("2017-03-14", [13], ("00:00", "24:00")),
-    "plan3": ("2016-11-08", [5, 7, 15], ("07:15", "11:00")),
+    "plan3": ("2016-11-08", [5, 7, 15], ("07:15", "13:00")),
 }
 
 PROPFIND = (b'<?xml version="1.0"?><d:propfind xmlns:d="DAV:"><d:prop>'

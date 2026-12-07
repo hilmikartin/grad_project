@@ -89,6 +89,12 @@
 - [ ] Kart gelince bölüm laboratuvarında sinyal jeneratörüyle birkaç frekansta (50, 250, 750 Hz) kanallar arası fazı doğrudan ölç; a/h + b + c·h modelini sına.
 - [ ] D: V-I öznitelikleri.
 
+**BLOND-50 (7 Aralık): 50 Hz'de tek laptop sorununa çözüm**
+- [x] Veri seti seçildi: BLOND-50 (Almanya, 230 V / 50 Hz, ofis; soket başına 6.4 kHz dalga şekli). fariddinar/nilm-dataset ve k-nut listesi uygun değil (dalga şekli yok ya da yalnızca bütün evin toplamı).
+- [x] `scripts/blond_indir.py` (yalnızca gereken ünite ve saatler) ve `loader.iter_blond` (sürekli kayıttan açılışları D-12 olay tespitiyle keser). Taban gürültüsü ~0.04 A.
+- [ ] `plan1` (14 Mart 2017, 13 ünite, 07:15–13:00, ~9 GB) ve `plan2` (medal-13 bütün gün, kettle) indir.
+- [ ] D-15: BLOND laptoplarını tabloya ekle; laptop sınıfı cihaz bazlı F1'i ve 50 Hz'e aktarım nasıl değişiyor? Monitör, PC, USB şarj → "tanımadım" havuzu.
+
 **D-13'ten çıkan görevler:**
 - [ ] Kart gelince ilk ölçüm: sıfır yükte 10 s kayıt, ×1 ve ×8'de gürültü (LSB rms). D-13 tablosunun hangi sütununda olduğumuzu bu söyler.
 - [ ] STM32G474 veri sayfasından ADC ENOB'unu ve OPAMP PGA kazanç hatasını doğrula (benzetimde 10.8 bit ve hatasız ×8 varsayıldı).

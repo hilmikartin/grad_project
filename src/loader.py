@@ -444,6 +444,8 @@ COOLL_EXCLUDED_DEVICES = {"Lamp_1", "Lamp_2"}      # elektronik lambalar (D-09)
 
 def project_label(dataset: str, label: str, device: str | None = None) -> str | None:
     """Veri setindeki etiketi proje sınıfına çevirir. Proje dışındaysa None."""
+    if dataset == "BLOND":
+        return BLOND_TO_PROJECT.get(label)
     if dataset == "PLAID":
         return PLAID_TO_PROJECT.get(label)
     if dataset == "WHITED":
@@ -461,3 +463,120 @@ def summary(records: list[Record]) -> pd.DataFrame:
                        "location": [r.location for r in records]})
     return df.groupby("label").agg(kayit=("location", "size"),
                                    ev=("location", "nunique"))
+
+
+# ===========================================================================
+# BLOND-50 (Kriechbaumer ve Jacobsen, 2018): Almanya'da bir ofis, 230 V / 50 Hz
+# ===========================================================================
+"""
+Dosya yapısı (yalnızca indirdiğimiz parça, `scripts/blond_indir.py`):
+  data/blond/appliance_log.xlsx                 hangi tarihte hangi sokette hangi cihaz
+  data/blond/<tarih>/medal-<k>/medal-<k>-<zaman>.hdf5
+    Her dosya 15 dakika, 6400 örnek/s. Kanallar: voltage, current1…current6 (soket 1–6).
+    int16 kod × attrs['calibration_factor'] = V ya da A. Gerilimin ofseti çıkarılmış,
+    akımlarda ~-10 LSB'lik (~-0.06 A) bir ofset kalıyor: kanal ortalaması çıkarılıyor.
+
+Kayıtlar sürekli (15 dk), PLAID/WHITED gibi tek açılışlık parçalar değil. Bu yüzden her soket
+akımında D-12'nin olay tespiti (`ThresholdDetector(h=0.8)`) çalıştırılıyor ve her "açma" olayından
+3 periyot önce başlayan 6 s'lik bir parça bir `Record` oluyor. Grup (`location`) = ünite/model:
+aynı kişinin aynı laptopu hep aynı grupta kalsın.
+"""
+
+BLOND_FS = 6400
+BLOND_TO_PROJECT = {"Laptop": "laptop", "Kettle": "rezistif", "Fan": "vantilator"}
+
+
+def blond_appliances(xlsx: str | Path) -> pd.DataFrame:
+    """
+    appliance_log.xlsx → (medal, socket, cls, model, power, start, end) tablosu.
+    Sayfa düzeni: 3 satırlık bloklar (tarih + sınıf / saat + model / güç). Hücrede yeni bir sınıf
+    adı = o sokete yeni cihaz takıldı; "X" = çıkarıldı; "✓" = değişmedi.
+    """
+    import datetime as dt
+    x = pd.ExcelFile(xlsx)
+    rows = []
+    end_all = pd.Timestamp("2017-07-01")
+    for sheet in x.sheet_names:
+        d = pd.read_excel(x, sheet, header=None)
+        cur = {k: None for k in range(1, 7)}
+        r = 9
+        while r + 1 < len(d):
+            date = d.iloc[r, 0]
+            if pd.isna(date):
+                r += 1
+                continue
+            t = d.iloc[r + 1, 0]
+            ts = pd.Timestamp(pd.Timestamp(date).date())
+            if isinstance(t, dt.time):
+                ts += pd.Timedelta(hours=t.hour, minutes=t.minute)
+            for k in range(1, 7):
+                cls, mod = d.iloc[r, k], d.iloc[r + 1, k]
+                pw = d.iloc[r + 2, k] if r + 2 < len(d) else None
+                if isinstance(cls, str) and cls.strip():
+                    if cur[k]:
+                        rows.append({**cur[k], "end": ts})
+                    cur[k] = dict(medal=sheet.lower(), socket=k, cls=cls.strip(), model=str(mod).strip(),
+                                  power=pw, start=ts)
+                elif isinstance(mod, str) and mod.strip() == "X" and cur[k]:
+                    rows.append({**cur[k], "end": ts})
+                    cur[k] = None
+            r += 3
+        rows += [{**c, "end": end_all} for c in cur.values() if c]
+    return pd.DataFrame(rows)
+
+
+def _blond_time(attrs) -> pd.Timestamp:
+    return pd.Timestamp(int(attrs["year"]), int(attrs["month"]), int(attrs["day"]), int(attrs["hours"]),
+                        int(attrs["minutes"]), int(attrs["seconds"]), int(attrs["microseconds"]))
+
+
+def blond_socket_appliance(apps: pd.DataFrame, medal: str, socket: int, t: pd.Timestamp):
+    m = apps[(apps.medal == medal) & (apps.socket == socket) & (apps.start <= t) & (apps.end > t)]
+    return None if m.empty else m.iloc[0]
+
+
+def iter_blond(root: str | Path, labels: list[str] | None = None, pre_cycles: int = 3,
+               post_s: float = 6.0, h: float = 0.8, min_on_a: float = 0.08):
+    """
+    BLOND-50 dosyalarındaki açılışları `Record` olarak üretir.
+      labels    : BLOND sınıfları (örn. ["Laptop", "Kettle"]); None = hepsi
+      min_on_a  : açıldıktan sonraki RMS en az bu kadar olmalı (taban gürültüsü ~0.04 A)
+    Ek alanlar: dataset="BLOND", region="DE", medal, socket, model, t (olayın zamanı), noise_a.
+    """
+    import h5py
+    from . import events as ev
+
+    root = Path(root)
+    apps = blond_appliances(root / "appliance_log.xlsx")
+    n = BLOND_FS // 50
+    for path in sorted(root.glob("*/medal-*/*.hdf5")):
+        medal = path.parent.name.lower()
+        try:
+            f = h5py.File(path, "r")
+        except OSError:                                   # yarım inmiş dosya
+            continue
+        with f:
+            t0 = _blond_time(f.attrs)
+            v = f["voltage"][:].astype(np.float64) * float(f["voltage"].attrs["calibration_factor"])
+            for k in range(1, 7):
+                app = blond_socket_appliance(apps, medal, k, t0)
+                if app is None or (labels and app.cls not in labels):
+                    continue
+                ds = f[f"current{k}"]
+                i = ds[:].astype(np.float64) * float(ds.attrs["calibration_factor"])
+                i -= i.mean()
+                rms = ev.cycle_rms_blocks(i, BLOND_FS, 50.0)
+                noise = float(np.percentile(rms, 5))
+                for e in ev.ThresholdDetector(h=h).run(ev.to_log(rms)):
+                    if e.kind != "acma" or np.exp(e.after) - ev.I0 < min_on_a:
+                        continue
+                    a = (e.onset - pre_cycles) * n
+                    b = a + int(post_s * BLOND_FS)
+                    if a < 0 or b > len(i):                # dosya sınırına denk geldi
+                        continue
+                    r = Record(rid=int(f.attrs["sequence"]) * 1000 + k * 100 + e.onset % 100,
+                               label=app.cls, location=f"{medal}/{app.model}", fs=BLOND_FS, f_grid=50.0,
+                               v=v[a:b].copy(), i=i[a:b].copy())
+                    r.dataset, r.region, r.medal, r.socket, r.model = "BLOND", "DE", medal, k, app.model
+                    r.t, r.noise_a = t0 + pd.Timedelta(seconds=e.onset / 50), noise
+                    yield r

@@ -95,7 +95,7 @@ Kod, kartının yaptığı işi bilgisayarda taklit ediyor:
 
  src/preprocess.py        ──▶ config
  src/features.py          ──▶ config
- src/loader.py            ──▶ (src içinden kimseyi kullanmaz)
+ src/loader.py            ──▶ events (yalnızca iter_blond, olay kesmek için) (+ h5py)
 
  exercises/ex01, ex02     ──▶ hiçbiri (kendi hesaplarını yapar)
  exercises/ex03, ex04     ──▶ preprocess
@@ -185,7 +185,7 @@ Hiçbir alıştırma `data/` klasörünü okumaz.
 | Dosya | Ne yapar | Ana fonksiyonlar | Anahtar kelimeler |
 |---|---|---|---|
 | `config.py` | Projenin sabit sayıları. Kart değişirse sadece burası güncellenir. | — | sabitler, örnekleme frekansı, 256 örnek/periyot |
-| `loader.py` | Üç veri setini okuyup hepsini aynı kalıba (`Record`) sokar. | `load_plaid`, `iter_whited`, `iter_cooll`, `find_cooll_dirs` | veri okuma, ortak format, grup bilgisi, önbellek |
+| `loader.py` | Dört veri setini okuyup hepsini aynı kalıba (`Record`) sokar. BLOND'da sürekli kayıttan açılışları `events` ile kesip çıkarır. | `load_plaid`, `iter_whited`, `iter_cooll`, `iter_blond`, `blond_appliances` | veri okuma, ortak format, grup bilgisi, önbellek |
 | `preprocess.py` | Ham kaydı tek bir 256 örneklik temsilci periyoda indirir. | `process_record`, `simulate_rc_filter`, `rising_zero_crossings`, `extract_cycles`, `steady_state_slice` | RC filtre, sıfır geçişi, kararlı durum, ortalama |
 | `features.py` | Temsilci periyodu ~30 sayıya çevirir. | `feature_vector`, `harmonic_spectrum`, `power_quantities`, `transient_features`, `resistive_residual` | FFT, harmonik, THD, PF, crest, açılış, rezistif artık (en küçük kareler) |
 | `train.py` | Sınıflandırıcıyı ölçer: cihaz bazlı 5 kat, 10 seed, makro F1 ortalama ± std. Tabloyu ve temsilci periyotları da okur. Diğer deneyler `import` eder; `python -m src.train` temel çizgiyi üretir. | `evaluate`, `summarize`, `load_table`, `add_fine_labels` | grup bazlı çapraz doğrulama, seed, standart hata, makro F1, temel çizgi, ince etiket |
@@ -210,6 +210,7 @@ Hiçbir alıştırma `data/` klasörünü okumaz.
 | `08_tanimadim.py` | Model hiç görmediği cihazı fark eder mi? Kettle/saç kurutmada yanlış isim yerine "ısıtıcı, muhtemelen …" (D-11) | 05'in tablosu + 60 tiplik yabancılar havuzu | `08_esik_egrisi.png`, `08_tip_bazinda.png`, `08_hiyerarsik.png`, `08_demo_paketi.csv` |
 | `09_olay_tespiti.py` | Cihazın takıldığı/çıkarıldığı an ne kadar hızlı, kaç yanlış alarmla yakalanır? CUSUM basit eşikten iyi mi? (D-12) | Üç veri setinin ham kayıtları | `09_takas.png`, `09_ornekler.png`, `09_seviye.csv` |
 | `10_donanim_benzetimi.py` | Kartımızın 12 bitlik ölçümü sınıflandırmayı bozar mı? Ne kadar küçük akım ölçülebilir? (D-13) | 05'in periyotları + ham kayıtlar | `10_seviye.png`, `10_kart_ozet.csv`, `10_kanal.csv` |
+| `blond_indir.py` | BLOND-50'den yalnızca gereken ünite ve saatleri indirir (`deneme`, `liste`, `plan1–3`). | TUM sunucusu | `data/blond/` |
 | `11_kalibrasyon.py` | Kusurlu bir kart üç kayıtla (sıfır yük, lamba, kettle + wattmetre) ne kadar iyi kalibre edilir? Güç hatası ≤ %3? (D-14) | 05'in periyotları + sanal kusurlu kartlar | `11_hatalar.png`, `11_faz_ornek.png`, `11_ozet.csv` |
 
 ### `exercises/` — alıştırmalar (çalıştırılır, gerçek veri gerekmez)

@@ -6,3 +6,4 @@ scikit-learn
 xgboost
 soundfile
 pyserial
+h5py
