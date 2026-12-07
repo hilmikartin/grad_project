@@ -199,7 +199,7 @@ with tab_k:
             m3.metric("Yabancılık skoru", f"{z:+.2f}", f"eşik {clf.threshold_:+.2f}", delta_color="off")
             h = EN.default_hours(row.label)
             kwh, tl = EN.monthly(fv["p"], h)
-            st.info(f"**Güç:** {fv['p']:.0f} W ({fv['irms']:.2f} A, kayıt {fv['vrms']:.0f} V'ta alınmış). "
+            st.info(f"**Güç:** {fv['p']:.0f} W ({fv['irms']:.2f} A, kayıt {float(np.sqrt(np.mean(p.v_cycle ** 2))):.0f} V'ta alınmış). "
                     f"Günde {h:g} saat kullanılırsa aylık ≈ {kwh:.1f} kWh → **{tl:.0f} TL** "
                     f"({EN.TARIFE_TL_KWH:.2f} TL/kWh). Kendi kullanım sürenle hesap için: Canlı demo sekmesi.")
             a, b, c = st.columns(3)
