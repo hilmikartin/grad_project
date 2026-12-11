@@ -1,0 +1,33 @@
+120 V bandındaki kayıtların veri seti: {'PLAID': 630, 'WHITED': 10}
+230 V bandındaki kayıtların veri seti: {'WHITED': 339, 'COOLL': 300}
+
+Test: yalnız 230 V kayıtlar, cihaz bazlı 5 kat × 10 seed (F1, ort ± std)
+set                         hepsi       plaidsiz     yalniz_120
+makro_f1            0.842 ± 0.011  0.724 ± 0.026  0.768 ± 0.012
+makro_f1_laptopsuz  0.877 ± 0.013  0.869 ± 0.031  0.788 ± 0.015
+akkor_ampul         0.982 ± 0.018      1.0 ± 0.0  0.841 ± 0.009
+laptop                0.667 ± 0.0      0.0 ± 0.0    0.667 ± 0.0
+rezistif            0.694 ± 0.046  0.681 ± 0.097  0.642 ± 0.022
+sac_kurutma         0.819 ± 0.027  0.801 ± 0.047  0.806 ± 0.024
+supurge              0.96 ± 0.009  0.938 ± 0.018  0.846 ± 0.036
+vantilator          0.929 ± 0.017  0.923 ± 0.032  0.806 ± 0.022
+
+Eşleştirilmiş fark (plaidsiz − hepsi; aynı seed, aynı test bölmeleri):
+makro_f1              -0.118 ± 0.018  (0/10 seed'de daha iyi)
+makro_f1_laptopsuz    -0.008 ± 0.021  (6/10 seed'de daha iyi)
+akkor_ampul           0.018 ± 0.018  (10/10 seed'de daha iyi)
+laptop                  -0.667 ± 0.0  (0/10 seed'de daha iyi)
+rezistif              -0.013 ± 0.059  (6/10 seed'de daha iyi)
+sac_kurutma           -0.018 ± 0.031  (2/10 seed'de daha iyi)
+supurge               -0.022 ± 0.019  (1/10 seed'de daha iyi)
+vantilator            -0.006 ± 0.028  (5/10 seed'de daha iyi)
+
+Eşleştirilmiş fark (yalniz_120 − hepsi; aynı seed, aynı test bölmeleri):
+makro_f1              -0.074 ± 0.012  (0/10 seed'de daha iyi)
+makro_f1_laptopsuz    -0.089 ± 0.015  (0/10 seed'de daha iyi)
+akkor_ampul           -0.141 ± 0.018  (0/10 seed'de daha iyi)
+laptop                     0.0 ± 0.0  (0/10 seed'de daha iyi)
+rezistif              -0.052 ± 0.046  (1/10 seed'de daha iyi)
+sac_kurutma           -0.014 ± 0.028  (4/10 seed'de daha iyi)
+supurge               -0.114 ± 0.039  (0/10 seed'de daha iyi)
+vantilator            -0.122 ± 0.032  (0/10 seed'de daha iyi)

@@ -251,7 +251,7 @@ Aşağıdaki haftalık liste (Bölüm 3) ayrıntı ve geçmiş için duruyor. Ç
 - [ ] Laptop adaptörünü 12.8 ve 51.2 kHz'de kaydet, D-05 karşılaştırmasını gerçek veriyle tekrarla. Fark anlamlıysa aşırı örneklemeye geç.
 - [ ] Kendi veri toplama: her cihaz ve her mod için en az 20 açma-kapama kaydı. Saç kurutma makinesinin her kademesini ayrı kaydet. Açılış anları periyodun farklı noktalarına yayılsın (D-09). Araç hazır: `python -m src.collect` (T-05). Plan:
   - Sıfır yük: `--cihaz bos --sinif bos --tekrar 3 --once 10 --acik 0 --sonra 0` (gürültü tabanı; kalibrasyonun 1. adımı da bu)
-  - Kettle: `--sinif rezistif --tekrar 20 --acik 10`, ayrıca 5 uzun kayıt `--acik 60` (D-17: zamanla değişim)
+  - Kettle: `--sinif rezistif --tekrar 20 --acik 10`, ayrıca 5 uzun kayıt `--acik 60` (D-18: zamanla değişim)
   - Saç kurutma: her kademe ayrı `--kademe dusuk / yuksek`, 20'şer, `--acik 10`; ayrıca 5 uzun `--acik 30`
   - Laptop: `--sinif laptop --tekrar 20` (şarj dolu ve boş durumda yarı yarıya, `--not` ile yaz)
   - Varsa: akkor ampul, vantilatör (her biri 10)

@@ -1594,6 +1594,38 @@ Denediğimiz her şey, olumsuz sonuç verse bile buraya yazılıyor. Amaç, rapo
 
 ---
 
+### D-17 · PLAID'siz eğitim 230 V'ta daha mı iyi?
+
+- **Soru:** PLAID ABD'den (120 V, 60 Hz), prizimiz 230 V / 50 Hz. D-16, modelin kısmen şebekeyi öğrendiğini gösterdi. O zaman yalnızca 230 V veriyle (WHITED + COOLL) eğitmek daha doğru olmaz mı?
+- **Tarih:** 11 Aralık 2026
+
+> **Sezgi: Yabancı ülkede ehliyet kursu.** İstanbul'da araba süreceksin. Yalnızca İstanbul'da birkaç saat ders alan biri mi, yoksa birkaç saat İstanbul'da, çok saat de soldan akan trafikte (Londra) ders alan biri mi daha iyi sürer? Londra'daki saatler bazı alışkanlıkları ters öğretir, ama kavşağı, freni, aynayı yine öğretir. Asıl soru, İstanbul'daki dersin tek başına yetip yetmediği. Bizde de öyle: 230 V'ta yalnızca **1 laptop** var. PLAID'i atarsak model laptopu neredeyse hiç görmez.
+
+- **Deney** (`scripts/18_plaidsiz.py`): Test her zaman yalnız 230 V kayıtlar (cihaz bazlı 5 kat, 10 seed). Aynı test bölmelerinde üç eğitim seti: A) 230 V eğitim katları + bütün 120 V kayıtlar (şu anki), B) yalnız 230 V eğitim katları, C) yalnız 120 V (PLAID). RF, `hepsi` öznitelikleri.
+
+  | F1 (yalnız 230 V test) | A: hepsiyle | B: PLAID'siz | C: yalnız PLAID |
+  | --- | --- | --- | --- |
+  | makro F1 | **0.842 ± 0.011** | 0.724 ± 0.026 | 0.768 ± 0.012 |
+  | makro F1, laptop hariç | **0.877 ± 0.013** | 0.869 ± 0.031 | 0.788 ± 0.015 |
+  | laptop | 0.667 | **0.000** | 0.667 |
+  | kettle | 0.694 | 0.681 | 0.642 |
+  | saç kurutma | 0.819 | 0.801 | 0.806 |
+  | akkor ampul | 0.982 | **1.000** | 0.841 |
+  | süpürge | 0.960 | 0.938 | 0.846 |
+  | vantilatör | 0.929 | 0.923 | 0.806 |
+
+  Eşleştirilmiş fark (B − A): makro F1 −0.118 ± 0.018 (10 seed'in hiçbirinde B daha iyi değil); laptop hariç −0.008 ± 0.021 (gürültü içinde); kettle −0.013 ± 0.059; akkor ampul +0.018 ± 0.018 (10/10 seed'de B daha iyi).
+
+- **Sonuç:**
+  - **PLAID'i çıkarmak 230 V'ta doğruluğu artırmıyor.** Laptop dışındaki sınıflarda fark gürültü içinde; yalnızca akkor ampulde PLAID'siz model küçük ama tutarlı biçimde daha iyi.
+  - **PLAID olmadan laptop sınıfı çöküyor (F1 0).** 230 V'taki tek laptop test katındayken eğitimde hiç laptop kalmıyor.
+  - **Yalnız PLAID ile eğitmek her sınıfta daha kötü** (0.768). 230 V verisi de gerekli; iki kaynak birbirini tamamlıyor.
+  - **Karar: üç veri seti birlikte kullanılmaya devam.** Model kayıt değil cihaz öğreniyor; PLAID en çok farklı cihazı (96'nın 46'sı) getiren kaynak. Gerilim karışıklığının (D-16) asıl çözümü PLAID'i atmak değil, 230 V'ta farklı cihaz eklemek: kendi kayıtlarımız ve BLOND'un 50 Hz laptopları (D-15).
+- **Yan not:** A'da 230 V laptopun F1'i 0.667, bütün seed'lerde aynı. Bu tek bir WHITED laptopu (10 kayıt). 230 V laptop başarısının daha iyi ölçüsü BLOND'daki 11/11 (D-15).
+- **Dosyalar:** `scripts/18_plaidsiz.py`; `results/18_plaidsiz.png`, `18_plaidsiz.csv`, `18_plaidsiz_ozet.csv`, `18_log.txt`
+
+---
+
 ### T-08 · Isıtıcı güvenliği: davranışa dayalı uyarılar (`alerts.py`)
 
 - **Basitçe:** Önerideki "Ölç · Tanı · **Uyar**" üçlüsünün uyarı ayağı. En tehlikeli cihazlar ısıtıcılar: açık unutulan ütü, gece boyu çalışan oda ısıtıcısı. Sistem bir ısıtıcının ne kadar süredir açık olduğunu ve termostatla açılıp kapanıp kapanmadığını izliyor. Olağan dışı bir durumda uyarı veriyor: "Bir ısıtıcı 30 dakikadır termostatla açılıp kapanıyor (ütüye benziyor). Ütü açık mı unutuldu?"

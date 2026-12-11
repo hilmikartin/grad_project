@@ -526,6 +526,24 @@ Kart olmadan, kusurları bilinen sanal bir kartla (~20 s):
 
 **Jüri sorusu:** "Ütüyü kettle'dan ayıramıyorsanız 'ütü açık kaldı' uyarısını nasıl veriyorsunuz?" → İsme değil davranışa bakıyoruz. Dalga şekilleri aynı ama ütü termostatıyla yarım dakikada bir açılıp kapanıyor, kettle bir kez çalışıp susuyor. Aynı güç 3 dakika içinde geri gelirse aynı cihazın döngüsü sayıyoruz. Bir ısıtıcı 30 dakikadır döngü yapıyorsa uyarıyoruz. "Isıtıcı mı?" sorusunu da iki yoldan cevaplıyoruz: sınıflandırıcı ve fizik (güç faktörü ~1, harmonik yok, güç yüksek). Simülasyonda 9/9 uyarı zamanında, 0 yanlış alarm.
 
+### 3.20 PLAID'siz eğitim — `scripts/18_plaidsiz.py` (teori.md D-17)
+
+| # | Dene | Önce tahmin et | Neye bak |
+|---|---|---|---|
+| 1 | `results/18_log.txt` | PLAID'i çıkarınca 230 V'ta hangi sınıf en çok etkilenir? Neden? | `laptop` satırı |
+| 2 | Aynı dosyada "laptop hariç" satırı | Laptop sorunu olmasaydı PLAID'siz model daha mı iyi olurdu? | `makro_f1_laptopsuz` farkı ve "kaç seed'de daha iyi" |
+| 3 | `yalniz_120` sütunu | Yalnız ABD verisiyle eğitilen model 230 V'ta en çok hangi sınıflarda zorlanır? | akkor ampul, süpürge, vantilatör |
+
+<details><summary><b>Kontrol</b> (11 Aralık'ta ölçüldü)</summary>
+
+1. **Laptop: 0.667 → 0.000.** 230 V'ta yalnızca 1 laptop var. O laptop test katına düşünce eğitimde hiç laptop kalmıyor ve model "laptop" demeyi hiç öğrenemiyor. Ders: model kayıt değil cihaz öğreniyor, bir sınıfta tek cihaz yetmez.
+2. **Hayır: 0.877 ↔ 0.869, fark −0.008 ± 0.021, 10 seed'in 6'sında PLAID'siz daha iyi.** Yani yazı-tura. Yalnızca akkor ampulde PLAID'siz model tutarlı biçimde daha iyi (+0.018, 10/10). Kettle'da fark yok (0.694 ↔ 0.681).
+3. **Akkor ampul 0.98 → 0.84, süpürge 0.96 → 0.85, vantilatör 0.93 → 0.81.** Ampul saf direnç: akımı gerilimin kopyası, ve ABD ile Avrupa şebekelerinin gerilim bozulması farklı (D-16'daki sızıntı testinde ampul 1.00'dı). Motorlu cihazlar da 50 ve 60 Hz'de farklı dönüyor.
+
+</details>
+
+**Jüri sorusu:** "Prizimiz 230 V iken neden ABD verisi kullandınız?" → Model kayıt değil cihaz öğreniyor ve en çok farklı cihazı PLAID getiriyor (96'nın 46'sı). Ölçtük: PLAID'i çıkarmak 230 V'ta doğruluğu artırmıyor (laptop hariç 0.877 ↔ 0.869), laptop sınıfını ise yok ediyor, çünkü 230 V'ta tek laptop var. Yalnız ABD verisiyle eğitmek de daha kötü (0.768). İki kaynak birbirini tamamlıyor. Gerilim farkının asıl çözümü kendi kayıtlarımız.
+
 ---
 
 ## 4. Sıfırdan yazma alıştırmaları

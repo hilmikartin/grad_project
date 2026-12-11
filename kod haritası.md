@@ -99,6 +99,7 @@ Kod, kartının yaptığı işi bilgisayarda taklit ediyor:
  scripts/12_blond         ──▶ loader (BLOND), preprocess, features, train, openset
  scripts/16_gerilim       ──▶ train (05'in tablosu ve periyotları), features
  scripts/17_uyari         ──▶ simulator, live, train, hardware, receiver
+ scripts/18_plaidsiz      ──▶ train, features, scripts/16_gerilim (tablo ve gerilim bandı)
  src/calibrate.py         ──▶ calibration, preprocess, protocol, receiver, hardware (+ simulator, --sim için)
  src/collect.py           ──▶ config, events, protocol, receiver, calibration, hardware (+ simulator, --sim için)
  src/live.py              ──▶ alerts, config, energy, events, features, preprocess, protocol, train, openset, receiver,
@@ -232,6 +233,7 @@ Hiçbir alıştırma `data/` klasörünü okumaz.
 | `10_donanim_benzetimi.py` | Kartımızın 12 bitlik ölçümü sınıflandırmayı bozar mı? Ne kadar küçük akım ölçülebilir? (D-13) | 05'in periyotları + ham kayıtlar | `10_seviye.png`, `10_kart_ozet.csv`, `10_kanal.csv` |
 | `12_blond.py` | 14 Alman laptopu (50 Hz) model tarafından tanınıyor mu? Ofis cihazları "tanımadım"a ne yapıyor? (D-15) | BLOND-50 parçası | `12_blond.png`, `12_blond_egitim.csv`, `12_blond_tanimadim*.csv` |
 | `16_gerilim.py` | Model cihazı mı öğreniyor, şebekeyi mi? Yalnız 230 V kayıtlarda puan, şebeke sızıntısı, gerilimden bağımsız öznitelikler (D-16). `sekil` yalnızca şekli yeniden çizer. | 05'in tablosu ve periyotları | `16_gerilim.png`, `16_siniflandirma.csv`, `16_fark.csv`, `16_sizinti.csv` |
+| `18_plaidsiz.py` | PLAID'siz eğitim 230 V'ta daha mı iyi? Yalnız 230 V testte üç eğitim seti (D-17). `sekil` yalnızca şekli yeniden çizer. | 05'in tablosu | `18_plaidsiz.png`, `18_plaidsiz.csv`, `18_log.txt` |
 | `17b_iki_kademe_sekil.py` | Rapor şekli: iki kademeli açılan ısıtıcıda canlı hattın eski ve yeni kararlı blok seçimi (T-08) | simülatör + canlı hat | `17_iki_kademe.png` |
 | `17_uyari.py` | Isıtıcı uyarıları doğru zamanda geliyor mu, yanlış alarm var mı? Ütü/ısıtıcı/kettle davranışı tanınıyor mu? (T-08) | simülatör (termostatlı senaryolar) + canlı hat | `17_uyari.png`, `17_uyari.csv`, `17_log.txt` |
 | `blond_indir.py` | BLOND-50'den yalnızca gereken ünite ve saatleri indirir (`deneme`, `liste`, `plan1–3`). | TUM sunucusu | `data/blond/` |

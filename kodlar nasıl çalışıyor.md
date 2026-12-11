@@ -814,6 +814,17 @@ Bütün araçları tarayıcıdan düğmeyle çalıştırmak için. Kendi hesabı
 
 ---
 
+## 13t. `scripts/18_plaidsiz.py` — PLAID'siz eğitim (D-17)
+
+- Tabloyu ve gerilim bandını `16_gerilim.load()`'dan alıyor (170 V altı "~120 V").
+- Bölme yalnızca 230 V kayıtlar üzerinde yapılıyor (`StratifiedGroupKFold`, gruplar = cihaz). Her test katı için üç model eğitiliyor:
+  - `hepsi`: 230 V eğitim katları + bütün 120 V kayıtlar,
+  - `plaidsiz`: yalnızca 230 V eğitim katları,
+  - `yalniz_120`: yalnızca 120 V kayıtlar.
+- 120 V kayıtlar hiçbir zaman test katında olmadığı için eğitime hepsini eklemek sızıntı yaratmıyor: test cihazları başka veri setlerinden.
+- Üç model aynı test katlarında ve aynı seed'le sınandığı için farklar seed başına eşleştirilerek veriliyor.
+- `python scripts/18_plaidsiz.py sekil`: şekli CSV'den yeniden çizer.
+
 ## 14. Çalıştırma sırası ve bağımlılıklar
 
 ```
