@@ -1648,9 +1648,10 @@ Denediğimiz her şey, olumsuz sonuç verse bile buraya yazılıyor. Amaç, rapo
   - Fişin çekilmesi ile termostatın kapatması ayırt edilemediği için "ÇIKARILDI" mesajı termostatta da çıkıyor.
   - Uyarılar şimdilik ekranda. Telefona bildirim (ESP32, Wi-Fi) baharda.
 - **Panel:**
-  - Canlı demoda hazır senaryolar: "Isıtıcı güvenliği · kısaltılmış süreler", "Ütü açık unutuldu · gerçek süre", "Oda ısıtıcısı".
+  - Canlı demoda hazır senaryolar: "Dört cihaz", "Karışık bir gün" ve "Isıtıcı uyarıları · kısaltılmış süreler". Gerçek sürelerle denemek için senaryoya `utu:2400` ya da `isitici:2400` yazılıyor.
   - "Uyarı süreleri" seçeneği: gerçek (10/30 dk) ya da demo için 10 kat kısa.
-  - Uyarı kutuları, ısıtıcı oturumları tablosu ve Testler sekmesinde kural testi.
+  - Sayfanın en altında genel bir "Uyarılar" bölümü: güvenlik uyarıları ve "tanımadım" bilgisi. Isıtıcı oturumları tablosu yalnızca bir ısıtıcı takıldıysa, kapalı bir bölümde çıkıyor (11 Aralık: ilk sürümde ısıtıcı bölümü grafiğin hemen altındaydı ve panel sanki yalnızca ısıtıcıları izliyormuş gibi görünüyordu).
+  - Testler sekmesinde kural testi.
 - **Dosyalar:**
   - Yeni: `src/alerts.py`, `scripts/17_uyari.py`.
   - Değişen: `src/live.py` (izleyici, `finish`, `_follow_merge`), `src/simulator.py` (`THERMO`: `utu`, `isitici`), `src/preprocess.py` (`min_level_frac`), `panel.py`.

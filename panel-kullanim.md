@@ -80,8 +80,8 @@ Simülatör kartın yerine geçer; canlı hat sunumdaki gibi çalışır (T-03, 
 
 1. **Hazır senaryo** seç (senaryo kutusunu doldurur):
    - **Dört cihaz:** laptop, kettle, saç kurutma, vantilatör.
-   - **Isıtıcı güvenliği · kısaltılmış süreler:** uyarıları birkaç dakikada görmek için.
-   - **Ütü açık unutuldu** / **Oda ısıtıcısı:** gerçek sürelerle 40 dakikalık akış, ~1 dakikada işlenir.
+   - **Karışık bir gün:** altı sınıfın hepsi sırayla.
+   - **Isıtıcı uyarıları · kısaltılmış süreler:** ısıtıcı uyarılarını birkaç dakikada görmek için. Gerçek sürelerle denemek için senaryoya `utu:2400` ya da `isitici:2400` yaz (40 dakikalık akış ~1 dakikada işlenir).
 2. **Senaryo** kutusunda istediğin değişikliği yap: `sınıf:saniye`, virgülle ayrılmış. `bos` = priz boş.
    Örnek: `bos:2,laptop:6,bos:3,rezistif:6,bos:2`
    Sınıf adları: `rezistif` (kettle), `sac_kurutma`, `laptop`, `vantilator`, `akkor_ampul`, `supurge`. Termostatlı ısıtıcılar: `utu`, `isitici` (bir kettle kaydı termostat desenine göre açılıp kapanır).
@@ -97,7 +97,9 @@ Grafik şöyle okunur:
 - **turuncu kesikli çizgi:** "çıkarıldı" kararı,
 - **kırmızı kalın çizgi:** güvenlik uyarısı.
 
-**Isıtıcı güvenliği kutusu** (T-08): kırmızı kutular uyarılar. Altındaki tabloda her ısıtıcı oturumu var: kaç döngü yaptığı, toplam ne kadar açık kaldığı ve davranışının neye benzediği (kettle / ütü / oda ısıtıcısı). Uyarılar cihazın adına değil davranışına bakar: bir ısıtıcı 10 dakikadan uzun hiç kapanmadan çalışırsa ya da 30 dakikadır termostatla açılıp kapanıyorsa. Termostatın kapatması ile fişin çekilmesi aynı göründüğü için aynı güç 3 dakika içinde geri gelirse aynı cihazın döngüsü sayılır. Ara bilgi mesajları "Bilgi mesajları" bölümünde.
+**Sayfanın sırası:** grafik → mesajlar → güç ve enerji → aylık fatura → uyarılar.
+
+**Uyarılar** (en altta, T-08): Kırmızı kutular güvenlik uyarıları, mavi kutular "tanımadım" bilgisi. Uyarı yoksa yalnızca "Uyarı yok." yazar. Güvenlik uyarıları şimdilik ısıtıcılar için (en tehlikeli cihazlar): bir ısıtıcı 10 dakikadan uzun hiç kapanmadan çalışırsa ya da 30 dakikadır termostatla açılıp kapanıyorsa. Bir ısıtıcı takıldıysa altında kapalı bir **Isıtıcı oturumları** bölümü çıkar: kaç döngü yaptığı, ne kadar açık kaldığı, davranışının neye benzediği (kettle / ütü / oda ısıtıcısı). Uyarı varsa bu bölüm açık gelir. Ara bilgi mesajları "Bilgi mesajları" bölümünde. Diğer cihazlar için "normalden fazla çekiyor" türü uyarılar kendi kayıtlarımızdan sonra eklenecek.
 
 Mavi yazı ile siyah yazıyı karşılaştırarak sistemin doğru bilip bilmediğini görürsün. "ısıtıcı (muht. kettle)" gibi bir cevap, kettle ve saç kurutma için doğru sayılır.
 

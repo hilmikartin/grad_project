@@ -258,9 +258,9 @@ def live_model(holdout: bool, seed: int):
 
 PRESETS = {
     "Dört cihaz": ("bos:2,laptop:6,bos:3,rezistif:6,bos:3,sac_kurutma:6,bos:3,vantilator:6,bos:2", 1.0),
-    "Isıtıcı güvenliği · kısaltılmış süreler (~6 dk akış)": ("bos:3,rezistif:80,bos:10,utu:240,bos:5", 0.1),
-    "Ütü açık unutuldu · gerçek süre (40 dk akış, ~1 dk işlenir)": ("bos:5,utu:2400,bos:5", 1.0),
-    "Oda ısıtıcısı · gerçek süre (40 dk akış)": ("bos:5,isitici:2400,bos:5", 1.0),
+    "Karışık bir gün (altı sınıf)": ("bos:2,laptop:8,bos:3,vantilator:8,bos:3,akkor_ampul:8,bos:3,supurge:8,bos:3,"
+                                     "rezistif:8,bos:3,sac_kurutma:8,bos:2", 1.0),
+    "Isıtıcı uyarıları · kısaltılmış süreler (~6 dk akış)": ("bos:3,rezistif:80,bos:10,utu:240,bos:5", 0.1),
 }
 TRUTH_NAMES = {"utu": "ütü (simülasyon)", "isitici": "oda ısıtıcısı (simülasyon)"}
 
@@ -354,29 +354,9 @@ with tab_c:
         ax.set_title("Mavi bant ve mavi yazı = gerçekte takılı cihaz · kesikli çizgi ve siyah yazı (→) = canlı hattın kararı",
                      fontsize=10)
         st.pyplot(fig, clear_figure=True)
-        # --- ısıtıcı güvenliği (T-08) ---
         warns = [x for x in msgs if x.kind == "uyari"]
         infos = [x for x in msgs if x.kind == "bilgi"]
         mmss = lambda t: f"{int(t // 60):02d}:{int(t % 60):02d}"  # noqa: E731
-        if warns or eps:
-            st.markdown("#### Isıtıcı güvenliği")
-            for x in warns:
-                st.error(f"**{mmss(x.t)}** · {x.text}")
-            if not warns:
-                st.success("Uyarı yok: ısıtıcılar olağan sürelerde çalıştı.")
-            if eps:
-                st.dataframe(pd.DataFrame([{"başlangıç": mmss(e["başlangıç"]), "süre": mmss(e["süre_s"]),
-                                            "döngü": e["döngü"], "toplam açık": mmss(e["açık_s"]),
-                                            "enerji [kWh]": round(e["kWh"], 3), "davranış": e["davranış"]}
-                                           for e in eps]), hide_index=True)
-            if scale != 1.0:
-                st.caption("Uyarı süreleri demo için 10 kat kısaltıldı (kesintisiz: 1 dk, termostatla açık: 3 dk). "
-                           "Gerçek değerler 10 dk ve 30 dk.")
-            st.caption("Uyarılar cihazın adına değil davranışına bakar: sınıflandırıcı 'ısıtıcı' dese de, fizik "
-                       "'direnç' dese de (PF ≥ 0.97, THD ≤ %10, P ≥ 500 W) ısıtıcı sayılır. Termostatın kapatması ile "
-                       "fişin çekilmesi elektriksel olarak aynı görünür; aynı güç 3 dk içinde geri gelirse aynı "
-                       "cihazın döngüsü sayılır (T-08). Simülasyondaki ütü ve ısıtıcı, bir rezistif kaydın termostat "
-                       "desenine göre açılıp kapatılmasıyla taklit ediliyor.")
         st.dataframe(pd.DataFrame([{"zaman": mmss(x.t), "mesaj": x.text,
                                     "gecikme [s]": None if np.isnan(x.latency_s) else round(x.latency_s, 2)}
                                    for x in msgs if x.kind != "bilgi"]), hide_index=True)
@@ -435,6 +415,33 @@ with tab_c:
             a.pyplot(fig, clear_figure=True)
             st.caption("Hesap: güç [W] × günlük saat × gün ÷ 1000 = kWh; kWh × birim fiyat = TL. "
                        "Tek zamanlı tarife varsayıldı; yıllık tüketim limitini aşan abonelerde birim fiyat daha yüksek.")
+
+        # --- uyarılar (T-08) ---
+        st.markdown("#### Uyarılar")
+        unknown = [x for x in infos if x.text.startswith("Tanınmayan")]
+        for x in warns:
+            st.error(f"**{mmss(x.t)}** · {x.text}")
+        for x in unknown:
+            st.info(f"**{mmss(x.t)}** · {x.text}")
+        if not warns and not unknown:
+            st.caption("Uyarı yok.")
+        if scale != 1.0:
+            st.caption("Uyarı süreleri demo için 10 kat kısaltıldı (kesintisiz: 1 dk, termostatla açık: 3 dk). "
+                       "Gerçek değerler 10 dk ve 30 dk.")
+        if eps:
+            with st.expander(f"Isıtıcı oturumları ({len(eps)})", expanded=bool(warns)):
+                st.dataframe(pd.DataFrame([{"başlangıç": mmss(e["başlangıç"]), "süre": mmss(e["süre_s"]),
+                                            "döngü": e["döngü"], "toplam açık": mmss(e["açık_s"]),
+                                            "enerji [kWh]": round(e["kWh"], 3), "davranış": e["davranış"]}
+                                           for e in eps]), hide_index=True)
+                st.caption("Isıtıcı uyarıları cihazın adına değil davranışına bakar: bir ısıtıcı 10 dk'dan uzun hiç "
+                           "kapanmadan çalışırsa ya da 30 dk'dır termostatla açılıp kapanıyorsa. Sınıflandırıcı "
+                           "'ısıtıcı' dese de, fizik 'direnç' dese de (PF ≥ 0.97, THD ≤ %10, P ≥ 500 W) ısıtıcı sayılır. "
+                           "Termostatın kapatması ile fişin çekilmesi elektriksel olarak aynı görünür; aynı güç 3 dk "
+                           "içinde geri gelirse aynı cihazın döngüsü sayılır (T-08). Benzer güçte iki farklı ısıtıcı "
+                           "art arda takılırsa tek oturum sayılır. Simülasyondaki ütü ve ısıtıcı, bir rezistif kaydın "
+                           "termostat desenine göre açılıp kapatılmasıyla taklit ediliyor (senaryoda utu:2400, "
+                           "isitici:2400 ile gerçek sürelerle de denenebilir).")
 
 
 # --- 4. Testler ------------------------------------------------------------
