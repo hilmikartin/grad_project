@@ -36,4 +36,6 @@ Adım 1–4'ün bir kısmını `iz_surme.ipynb`'de ileri yönde zaten gördün. 
 
 Ekrandaki "kettle" yazısından sensöre kadar zinciri **2 dakikada, kâğıda bakmadan** anlatabiliyorsan bu plan bitmiştir. Bu anlatım aynı zamanda 28 Aralık sunumunun iskeleti.
 
+**Kendini sınamak için:** `jüri soruları.md`. Soruyu oku, cevabı açmadan sesli anlat, sonra karşılaştır.
+
 Donanım gelince aynı zinciri bu kez ileri yönde, gerçek veriyle yürüyeceksin: sensör → kart → ... → ekran.

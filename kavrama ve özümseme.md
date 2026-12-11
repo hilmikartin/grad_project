@@ -722,6 +722,8 @@ Her gerçek ölçüm bir sınavdır: teori "şu çıkmalı" diyor, ölçüm ne d
 
 Bu soruların her birine kağıda bakmadan, kendi cümlelerinle 1–2 dakikada cevap verebiliyorsan hazırsın. Parantez içi, cevabın nerede olduğu.
 
+> Ölçülmüş cevaplarıyla birlikte güncel liste: `jüri soruları.md`. Yeni sorular oraya ekleniyor.
+
 - [ ] Neden 12.8 kHz? Neden periyot başına 256 örnek? (teori.md 1.2)
 - [ ] Örtüşme nedir, sizin tasarımda ne kadar sorun? Nasıl ölçtünüz? (2.1, D-05)
 - [ ] RC filtrenin kesimi neden 2.3 kHz? 6.4 kHz olsa ne olurdu? (2.5)
