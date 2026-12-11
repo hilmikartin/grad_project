@@ -1672,7 +1672,7 @@ Denediğimiz her şey, olumsuz sonuç verse bile buraya yazılıyor. Amaç, rapo
   - **Sebep 2:** Akımı oturmadan yükseldiği için kararlı blok araması geriye, sıfıra yakın bekleme akımına kadar gidiyordu.
   - **Düzeltme:**
     - `live._follow_merge`: birleştirme olunca sınıflandırma ertelenir; çoktan yapıldıysa yeniden yapılır ve "DEĞİŞTİ" yazılır.
-    - `preprocess.steady_state_slice(min_level_frac=0.5)`: yalnızca canlı hatta; kararlı blok penceredeki en yüksek akımın yarısından düşük olamaz.
+    - `preprocess.steady_state_slice(min_level_frac=0.5)`: yalnızca canlı hatta; kararlı blok penceredeki en yüksek akımın yarısından düşük olamaz. **(T-10'da değişti:** referans artık pencerenin sonundaki akım. En yüksek akım motorlu cihazlarda kalkış tepesi olduğu için asıl çalışma akımını eliyordu.)
     - Veri seti tablosunun (05) hesabı değişmedi.
   - **Etki:** T-04 ölçümü (300 takma) yeniden koşuldu, **300 satırın hepsi birebir aynı**. Bu hata o ölçümde hiç ortaya çıkmamıştı.
 - **Bilinen sınırlamalar:**
@@ -1744,6 +1744,48 @@ Denediğimiz her şey, olumsuz sonuç verse bile buraya yazılıyor. Amaç, rapo
 - **Dosyalar:**
   - Kod: `src/simulator.py` (`BLOND_CUTS`, `BLOND_230`, `blond_clip`, `ClipPool(blond_labels=…)`), `src/live.py` (`group_vrms`, `holdout_groups(only_230)`, `demo_pool`, `evaluate(only_230)`, CLI `--yalniz230`, `birlesim`), `src/alerts.py` (`heater_p_min`), `panel.py`.
   - Sonuçlar: `results/19_canli_230v.csv`, `19_karsilastirma.csv`, `19_sinif.csv`.
+
+---
+
+### T-10 · Karar zamanlaması: akım oturunca karar ver
+
+- **Soru:** Canlı demoda bir vantilatöre neden "ısıtıcı (muhtemelen saç kurutma)" dendi? (Kullanıcının ekran görüntüsü, 11 Aralık; WHITED/Fan/Cyclone3000.)
+- **Tarih:** 11 Aralık 2026
+
+> **Sezgi: Koşucunun nabzı.** Bir koşucunun dinlenme nabzını ölçmek istiyorsun. Koşudan dönüp kapıdan girdiği anda ölçersen 150 bulursun ve "bu adam hasta" dersin. Doğrusu nabzın düşmesini, oturmasını beklemek. Vantilatör motoru da takıldığı an hızlanmak için 3.3 A çekiyor, motor dönmeye başladıkça ~1 s'de 1.4 A'e iniyor. Sistem kararı "kapıdan girdiği anda" veriyordu.
+
+- **Teşhis:**
+  - **İlk hipotez yarı doğruydu.** T-08'deki "kararlı blok, penceredeki en yüksek akımın yarısından düşük olamaz" kuralından şüphelenildi. Bu kural tek başına değiştirilince cevap değişmedi, çünkü ikinci bir sebep de vardı:
+    1. **Sabit bekleme süresi.** Sistem açılıştan sabit 1.2 s sonra karar veriyordu. Bu vantilatörde 1.2. saniyede akım henüz oturmamıştı (son 10 periyot 1.46 → 1.39 A, %5 değişim). Kararlı blok araması geriye gitti ve bulduğu tek düz bölüm kalkış tepesiydi (3.2 A).
+    2. **T-08'deki alt sınır.** Referans en yüksek akım olduğu için, motor kalkış tepesi (3.3 A) bu sınırı 1.65 A'e çekiyordu. Asıl çalışma akımı (1.38 A) bunun altında kalıp eleniyordu. Sistem 4 s beklese bile yine tepeye bakıyordu.
+  - **Kalkış tepesinde vantilatör küçük bir ısıtıcıya benziyor:** 613 W, güç faktörü 0.98, THD %6. Bu değerler T-08'deki "direnç" fizik kuralının üç koşulunu da (PF ≥ 0.97, THD ≤ %10, P ≥ 500 W) sağlıyor.
+- **Düzeltme:**
+  - **Akım oturunca karar ver.** Sınıflandırıcının seçtiği kararlı blok pencerenin sonunda değilse akım hâlâ değişiyor demektir. Karar 5 periyot sonra yeniden denenir; en fazla açılıştan 4 s beklenir (`live.MAX_WAIT`). Cihaz bu sırada çıkarılırsa ve en az 1.2 s takılı kaldıysa eldeki veriyle karar verilir. "Oturdu mu?" sorusu, sınıflandırıcının kullandığı ölçütle aynı ölçütle cevaplanıyor (`preprocess.steady_state_slice`).
+  - **Alt sınırın referansı pencerenin sonundaki akım** (son 10 periyodun ortancası), en yüksek akım değil. İki kademeli ısıtıcıda (T-08) pencerenin sonu ~6 A, bekleme akımı (0.07 A) yine eleniyor; motorda ~1.4 A, çalışma akımı elenmiyor.
+- **Ölçüm** (`results/20_karsilastirma.csv`, `20_canli_t04_yeni.csv`, `20_canli_230v_yeni.csv`):
+
+  | | T-04 önce | T-04 sonra | 230 V önce | 230 V sonra |
+  | --- | --- | --- | --- | --- |
+  | Olay bulundu | 300/300 | 300/300 | 300/300 | 300/300 |
+  | Doğru + hiyerarşik | 0.943 | 0.943 | 0.777 | 0.777 |
+  | Cevabı değişen takma | – | **0/300** | – | **0/300** |
+  | Gecikme ortanca / %90 / en çok | 1.2 / 1.2 / 1.2 s | 1.2 / 1.31 / 2.4 s | 1.2 / 1.2 / 3.0 s | 1.2 / 1.4 / 4.0 s |
+
+  - **12 dakikalık vantilatör senaryosu** (Cyclone3000):
+    - Eski mantık kalkış tepesine (619 W, PF 0.980, THD 0.062) bakıp fizik kuralıyla onu ısıtıcı saydı ve 10.1. dakikada **yanlış "ısıtıcı kesintisiz çalışıyor" uyarısı** verdi.
+    - Yeni mantık çalışma akımına (285 W, THD 0.140) bakıyor: ısıtıcı sayılmıyor, **uyarı yok**.
+    - İki mantıkta da cevap "tanımadım". 281–285 W'lık bir vantilatör eğitimdeki vantilatörlerin (onlarca W) çok dışında; dürüst cevap bu.
+  - **Isıtıcı uyarıları ölçümü (17_uyari, 21 koşu) birebir aynı:** 9/9 uyarı zamanında, 0/12 yanlış uyarı. İki kademeli ısıtıcı şekli (`17_iki_kademe.png`) aynı sonucu veriyor: 706 W, ısıtıcı ailesi. Bütün kendini sınama testleri geçti.
+- **Sonuç:** Sınıflandırma sonuçları değişmedi. Değişen, kararın dayandığı ölçüm: motorlu cihazlarda kalkış tepesi yerine gerçek çalışma akımı. Bunun somut etkisi:
+  - ekranda gösterilen güç doğru (613 W değil 281 W),
+  - güvenlik katmanında yanlış ısıtıcı alarmı yok.
+
+  Bedeli, akımı yavaş oturan az sayıda cihazda (%10'dan azı) birkaç saniyeye kadar daha geç karar.
+- **Ders:**
+  1. "Bekle, sonra karar ver" kuralında bekleme süresi sabit olmamalı; sinyalin kendisi "oturdum" demeli.
+  2. Bir düzeltmenin (T-08'in alt sınırı) varsayımı ("en yüksek akım = cihazın çalışma seviyesi") başka bir cihaz türünde (motorlar) yanlış çıkabilir.
+  3. Kullanıcının tek bir ekran görüntüsü, 600 takmalık ölçümün göstermediği bir şeyi gösterdi. Ölçüm cevaplara bakıyordu, gücün ve güvenlik katmanının neye dayandığına bakmıyordu.
+- **Dosyalar:** `src/live.py` (`MAX_WAIT`, `RECHECK`, `_classify(may_wait)`, kapanışta bekleyen olay); `src/preprocess.py` (`steady_state_slice` alt sınırı); `scripts/17b_iki_kademe_sekil.py` (etiket); `results/20_*`
 
 ---
 

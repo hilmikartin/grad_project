@@ -46,6 +46,8 @@ LOG_IDX = [COLS.index(c) for c in LOG_FEATS if c in COLS]
 HEATER_P = 0.67                 # D-11
 PRE = 10                        # açılıştan önce pencereye alınan periyot (T-03: ≥ 10)
 MIN_AFTER = 60                  # açılıştan sonra en az bu kadar periyot bekle (kayma_25 + kararlı blok)
+MAX_WAIT = 200                  # T-10: akım oturmadıysa açılıştan en fazla bu kadar periyot (4 s) bekle
+RECHECK = 5                     # T-10: oturmadıysa bu kadar periyot sonra yeniden bak
 MODEL_DIR = T.ROOT / "results" / "canli_modeller"
 
 NAMES = {"rezistif": "kettle", "sac_kurutma": "saç kurutma", "laptop": "laptop",
@@ -213,6 +215,10 @@ class LivePipeline:
         if ev is not None:
             onset, settled = ev.onset + self._det_offset(k), ev.settled + self._det_offset(k)
             if ev.kind == "kapama":
+                for pev, _ in list(self.pending):              # T-10: akımın oturmasını beklerken çıkarıldı
+                    if onset - pev.onset >= MIN_AFTER:          # yeterince açık kaldıysa eldekiyle karar ver
+                        out.append(self._classify(pev, onset, k0))
+                        self._classified.add(pev.onset)
                 self.pending.clear()
                 what = f" ({pretty(self.current)})" if self.current else ""
                 m = Message(k / F, "cikarildi", f"ÇIKARILDI{what}", onset=onset)
@@ -232,7 +238,10 @@ class LivePipeline:
             if k >= due:
                 self.pending.remove((ev, due))
                 before = self.current
-                m = self._classify(ev, k, k0)
+                m = self._classify(ev, k, k0, may_wait=k < ev.onset + MAX_WAIT)
+                if m is None:
+                    self.pending.append((ev, k + RECHECK))    # T-10: akım hâlâ değişiyor (ör. motor kalkışı), bekle
+                    continue
                 self._classified.add(ev.onset)
                 if ev.kind == "birlesim" and m.label == before:
                     continue          # birleştirme sonrası yeniden sınıflandırma aynı cevabı verdi: mesaj gereksiz (T-09)
@@ -318,10 +327,15 @@ class LivePipeline:
         sel = [(v, i) for kk, v, i in self.cyc if a <= kk <= b]
         return np.concatenate([s[0] for s in sel]), np.concatenate([s[1] for s in sel])
 
-    def _classify(self, ev: E.Event, k, k0) -> Message:
+    def _classify(self, ev: E.Event, k, k0, may_wait=False) -> Message | None:
         a = max(ev.onset - PRE, k0)
         v, i = self._window(a, k)
         p = pp.process_record(v, i, FS, F, apply_hw_filter=False, min_level_frac=0.5)   # T-08
+        if may_wait and p.steady.stop < len(p.I) - 1:
+            # T-10: kararlı blok pencerenin sonunda değil → akım hâlâ değişiyor (motor kalkışı gibi). Sabit bir
+            # süre sonra karar vermek, vantilatörün 3.3 A'lik kalkış tepesine bakıp "ısıtıcı"/"tanımadım"
+            # demesine yol açıyordu. Arayan bir süre sonra yeniden dener (en fazla açılıştan MAX_WAIT periyot).
+            return None
         v_cycle = correct_phase(p.v_cycle, self.cal)          # kalibrasyonun faz düzeltmesi (D-14)
         fv = ft.feature_vector(v_cycle, p.i_cycle)
         fv.update(ft.transient_features(p.I, p.steady, p.f_est))

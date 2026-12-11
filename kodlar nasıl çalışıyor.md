@@ -808,7 +808,7 @@ Bütün araçları tarayıcıdan düğmeyle çalıştırmak için. Kendi hesabı
   - `replay` sonunda `finish()`.
   - TAKILDI mesajı artık `pf` ve `thd` de taşıyor.
 - **`live._follow_merge`:** dedektör bir açılışa ikinci adımı birleştirirse (`events.merge`, 3 s) sınıflandırmayı erteler ya da yeniden yapar (DEĞİŞTİ).
-- **`preprocess.steady_state_slice(min_level_frac)`:** canlı hat 0.5 ile çağırıyor. 05 tablosu 0 ile (eski davranış).
+- **`preprocess.steady_state_slice(min_level_frac)`:** canlı hat 0.5 ile çağırıyor; blok, son 10 periyodun ortanca RMS'inin yarısından düşük olamaz (T-10; ilk sürümde referans en yüksek RMS'ti). 05 tablosu 0 ile (eski davranış).
 - **`simulator.THERMO`:** senaryoda `utu:2400` ya da `isitici:2400`. Aynı rezistif klip, termostat desenine göre açılıp kapanır; `Segment.tag` döngülerin aynı cihaza ait olduğunu söyler.
 - **`scripts/17_uyari.py`:** 7 senaryo × 3 tohum. Uyarı zamanları, döngü sayıları, davranış tahminleri (`17_uyari.csv`, `17_uyari.png`).
 
@@ -837,6 +837,13 @@ Bütün araçları tarayıcıdan düğmeyle çalıştırmak için. Kendi hesabı
 - **`live.evaluate(n, seed, only_230=True)`:** T-04 ölçümünün 230 V sürümü. Sınıf listesi tablo ve BLOND havuzunun birleşimi.
 - **`LivePipeline`'da `"birlesim"`:** `_follow_merge` çoktan sınıflandırılmış bir olayı yeniden sıraya koyarken türünü `"birlesim"` yapıyor. Sınıflandırma aynı cevabı verirse mesaj akışa eklenmiyor.
 - **`alerts.Rules.heater_p_min` (250 W):** sınıflandırıcı "ısıtıcı" dese bile bu gücün altındaki cihaz ısıtıcı sayılmıyor.
+
+## 13v. Karar zamanlaması (T-10)
+
+- `LivePipeline._cycle`: bekleyen bir olayın zamanı gelince `_classify(ev, k, k0, may_wait=k < ev.onset + MAX_WAIT)` çağrılıyor.
+- `_classify`, `process_record`'un bulduğu kararlı blok pencerenin sonunda değilse (`p.steady.stop < len(p.I) - 1`) ve beklemeye izin varsa `None` döndürüyor. Olay `RECHECK` (5) periyot sonrasına yeniden sıraya konuyor. `MAX_WAIT` (200 periyot = 4 s) dolunca eldekiyle karar veriliyor.
+- Kapanma olayı geldiğinde bekleyen olaylar atılmadan önce: en az `MIN_AFTER` (1.2 s) açık kaldıysa pencere kapanış anına kadar alınıp karar veriliyor (TAKILDI mesajı ÇIKARILDI'dan önce gelir).
+- `preprocess.steady_state_slice(min_level_frac)`: alt sınırın referansı son `n_cycles` periyodun ortanca RMS'i.
 
 ## 14. Çalıştırma sırası ve bağımlılıklar
 

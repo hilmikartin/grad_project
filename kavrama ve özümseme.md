@@ -562,6 +562,24 @@ Kart olmadan, kusurları bilinen sanal bir kartla (~20 s):
 
 **Jüri sorusu:** "Demoda gösterdiğiniz başarı gerçek prizde de geçerli mi?" → Demoyu bilerek prizimize benzetmek için yalnızca 230 V'ta kaydedilmiş, modelin hiç görmediği cihazlarla oynatıyoruz. Bu koşulda 300 takmanın hepsi bulunuyor, %71'ine doğru isim veriliyor, "ısıtıcı" cevabıyla birlikte %78'i doğru. Rastgele seçimde bu oran %94'tü, ama o seçimin çoğu ABD cihazıydı. Dürüst sayı 230 V olanı. Aradaki farkı kendi kayıtlarımızla kapatacağız.
 
+### 3.22 Karar zamanlaması — `live._classify(may_wait)` (teori.md T-10)
+
+| # | Dene | Önce tahmin et | Neye bak |
+|---|---|---|---|
+| 1 | `src/live.py`'de `MAX_WAIT`'i 200'den 0'a indir; panelde "Dört cihaz", tohum 0 | Vantilatörün TAKILDI satırındaki güç kaç W olur? | Mesaj tablosu |
+| 2 | Aynı durumda senaryoyu `bos:3,vantilator:720,bos:3` yap, "Uyarı süreleri" gerçek | 12 dakikalık vantilatörde uyarı çıkar mı? Neden? | "Uyarılar" bölümü |
+| 3 | `results/20_karsilastirma.csv` | Bu düzeltme doğruluğu artırdı mı? Neyi değiştirdi? | "Cevabı değişen" ve gecikme satırları |
+
+<details><summary><b>Kontrol</b> (11 Aralık'ta ölçüldü)</summary>
+
+1. **613 W (3.21 A), gecikme 1.20 s** (ölçüldü). Bekleme kapanınca karar yine 1.2. saniyede veriliyor. O anda akım henüz oturmamış olduğu için kararlı blok kalkış tepesinden seçiliyor. Alt sınırın pencere sonuna göre olması tek başına yetmiyor; asıl işi bekleme yapıyor. Alt sınır değişikliği ise beklemeden sonra çalışma akımının elenmemesini sağlıyor. İki düzeltme birlikte gerekli (T-10, teşhis). Denedikten sonra 200'e geri al.
+2. **Eski mantıkla (iki değişiklik birden geri alınırsa) evet: 10.1. dakikada "ısıtıcı kesintisiz çalışıyor"** (ölçüldü). Kalkış tepesindeki 619 W, PF 0.98, THD %6 değerleri fizik kuralının üç koşulunu da sağlıyor. Yeni mantıkla uyarı yok.
+3. **Doğruluğu değiştirmedi: 600 takmanın hiçbirinde cevap değişmedi.** Değişen, kararın dayandığı ölçüm (gösterilen güç, güvenlik katmanı) ve akımı yavaş oturan az sayıda cihazda gecikme (%90'lık dilim 1.2 → 1.3–1.4 s, en çok 4 s). Ders: Bir ölçüt (doğru cevap oranı) iyi görünürken sistemin başka bir çıktısı yanlış olabilir.
+
+</details>
+
+**Jüri sorusu:** "Cihazı ne zaman tanıyorsunuz? Neden 1.2 saniye?" → Sabit bir süre değil: akım oturunca. Çoğu cihazda bu 1.2 s. Motorlu cihazlar takıldığında kalkış için birkaç kat fazla akım çeker. Önce sabit süreyle karar veriyorduk; bir vantilatörün kalkış tepesi küçük bir ısıtıcıya benzediği için güvenlik katmanı yanlış alarm verebiliyordu. Şimdi akımın sabitlenmesini en fazla 4 s bekliyoruz.
+
 ---
 
 ## 4. Sıfırdan yazma alıştırmaları

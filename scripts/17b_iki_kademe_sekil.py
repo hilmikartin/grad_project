@@ -50,7 +50,7 @@ ans = [m for m in msgs if m.kind == "takildi"][0]
 fig, ax = plt.subplots(figsize=(10, 3.6))
 ax.semilogy(k / 50, rms, color="black", lw=1.2)
 for sl, col, txt in [(old.steady, "#c00000", f"eski seçim: bekleme akımı\n{rms[old.steady].mean():.2f} A, {p_old:.0f} W → \"tanımadım\""),
-                     (new.steady, "#1a7f37", f"yeni seçim (≥ en yüksek akımın yarısı)\n{rms[new.steady].mean():.1f} A, {p_new:.0f} W → \"{L.pretty(ans.label).split(' (')[0]}\"")]:
+                     (new.steady, "#1a7f37", f"yeni seçim (≥ pencere sonundaki akımın yarısı)\n{rms[new.steady].mean():.1f} A, {p_new:.0f} W → \"{L.pretty(ans.label).split(' (')[0]}\"")]:
     ax.axvspan(sl.start / 50, sl.stop / 50, color=col, alpha=0.18)
     if col == "#1a7f37":
         ax.text(sl.start / 50, rms[sl].mean() * 2.2, txt, color=col, fontsize=8.5)

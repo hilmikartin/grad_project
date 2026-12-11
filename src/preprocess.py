@@ -154,15 +154,18 @@ def steady_state_slice(I: np.ndarray, n_cycles: int = config.N_STEADY_CYCLES,
     sonda kararlı çalışma vardır. Bu yüzden aramaya sondan başlanır.
     Uygun blok bulunamazsa son n_cycles periyot döner.
 
-    min_level_frac > 0 ise blok, kayıttaki en yüksek periyot RMS'inin bu oranından düşük
-    olamaz. Canlı hat 0.5 kullanır (T-08): pencere cihaz açılmadan önceki periyotları da
+    min_level_frac > 0 ise blok, kaydın SON n_cycles periyodundaki RMS'in (ortanca) bu oranından
+    düşük olamaz. Canlı hat 0.5 kullanır (T-08): pencere cihaz açılmadan önceki periyotları da
     içerdiği için, iki kademeli açılan ve akımı oturmadan yükselen bir ısıtıcıda arama
-    geriye, sıfıra yakın bekleme akımına kadar gidebiliyordu. Veri seti tablosu (05) 0 ile
-    (eski davranış) hesaplanır.
+    geriye, sıfıra yakın bekleme akımına kadar gidebiliyordu. T-10: ilk sürümde referans kaydın
+    EN YÜKSEK RMS'iydi; motorlu cihazlarda en yüksek değer kalkış tepesi olduğu için (vantilatör
+    3.3 A → 1.4 A) asıl çalışma akımı eleniyordu. Son periyotlar ise cihazın vardığı seviyeyi
+    gösterir: iki kademeli ısıtıcıda ~6 A (bekleme akımı elenir), motorda ~1.4 A (elenmez).
+    Veri seti tablosu (05) 0 ile (eski davranış) hesaplanır.
     """
     rms = cycle_rms(I)
     m = len(rms)
-    floor = min_level_frac * rms.max() if m else 0.0
+    floor = min_level_frac * float(np.median(rms[-n_cycles:])) if m else 0.0
     for end in range(m, n_cycles - 1, -1):
         block = rms[end - n_cycles:end]
         ref = np.median(block)
