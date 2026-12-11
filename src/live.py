@@ -19,6 +19,7 @@ Akış, periyot periyot:
 from __future__ import annotations
 
 import argparse
+import functools
 import hashlib
 import json
 import sys
@@ -63,14 +64,50 @@ def pretty(label: str) -> str:
 # ---------------------------------------------------------------------------
 # 1. Model: 05 tablosuyla eğitilen OpenSetClassifier (dışarıda tutulan cihazlar hariç), önbellekli
 # ---------------------------------------------------------------------------
-def holdout_groups(df: pd.DataFrame, per_class=2, seed=0) -> list[str]:
-    """Her sınıftan rastgele `per_class` cihaz (grup): dürüst demo için eğitime girmezler."""
+V_230 = 170.0      # bu gerilimin üstündeki kayıtlar "230 V" sayılır (D-16)
+
+
+@functools.lru_cache(maxsize=1)
+def group_vrms() -> dict[str, float]:
+    """Her cihazın (grubun) kayıtlarındaki ortanca şebeke gerilimi [V] (05'in temsilci periyotlarından)."""
+    df, V, _ = T.load_table(with_cycles=True)
+    v = np.sqrt((V ** 2).mean(1))
+    v = np.where(v < 50, 230.0, v)                       # gerilimi kaydedilmemiş tek COOLL kaydı (D-16)
+    return pd.Series(v, index=df.index).groupby(df.group.to_numpy()).median().to_dict()
+
+
+def holdout_groups(df: pd.DataFrame, per_class=2, seed=0, only_230=False) -> list[str]:
+    """
+    Her sınıftan rastgele `per_class` cihaz (grup): dürüst demo için eğitime girmezler.
+
+    only_230 (T-09): cihazlar yalnızca 230 V'ta kaydedilmiş olanlar arasından seçilir. Laptop gibi
+    simulator.BLOND_230'daki sınıflar için tablodan cihaz çıkarılmaz; demo onları BLOND'dan alır
+    (BLOND eğitimde hiç yok, yani zaten görülmemiş).
+    """
+    from .simulator import BLOND_230
     rng = np.random.default_rng(seed)
+    gv = group_vrms() if only_230 else None
     out = []
     for lab, g in df.groupby("label"):
         groups = sorted(g.group.unique())
-        out += list(rng.choice(groups, size=min(per_class, len(groups) - 1), replace=False))
+        if not only_230:
+            out += list(rng.choice(groups, size=min(per_class, len(groups) - 1), replace=False))
+            continue
+        if lab in BLOND_230:
+            continue
+        g230 = [x for x in groups if gv.get(x, 0.0) >= V_230]
+        k = min(per_class, max(len(g230) - 1, 0))
+        out += list(rng.choice(g230, size=k, replace=False)) if k else []
     return out
+
+
+def demo_pool(hold, seed=0, only_230=False):
+    """Simülatörün cihaz havuzu. hold boşsa bütün cihazlar (only_230 ise yalnız 230 V olanlar)."""
+    from . import simulator as S
+    if not only_230:
+        return S.ClipPool(groups=hold or None, seed=seed)
+    groups = list(hold) or [g for g, v in group_vrms().items() if v >= V_230]
+    return S.ClipPool(groups=groups, seed=seed, blond_labels=S.BLOND_230)
 
 
 def train_model(exclude_groups=(), seed=0, cache=True) -> OpenSetClassifier:
@@ -194,8 +231,12 @@ class LivePipeline:
         for ev, due in list(self.pending):
             if k >= due:
                 self.pending.remove((ev, due))
-                out.append(self._classify(ev, k, k0))
+                before = self.current
+                m = self._classify(ev, k, k0)
                 self._classified.add(ev.onset)
+                if ev.kind == "birlesim" and m.label == before:
+                    continue          # birleştirme sonrası yeniden sınıflandırma aynı cevabı verdi: mesaj gereksiz (T-09)
+                out.append(m)
         if self.status_every_s and k - self._last_status >= self.status_every_s * F:
             self._last_status = k
             out.append(self._status(k))
@@ -252,7 +293,8 @@ class LivePipeline:
         izlemezse sınıflandırma yalnızca ilk küçük adıma bakar (T-08'de bulundu: iki kademeli
         açılan bir ısıtıcı "tanımadım" oldu). Birleştirme olunca:
           - olay henüz sınıflandırılmadıysa sınıflandırma ikinci adımın oturmasına ertelenir;
-          - sınıflandırıldıysa yeniden sınıflandırılır ve "DEĞİŞTİ" mesajı çıkar.
+          - sınıflandırıldıysa yeniden sınıflandırılır; cevap değiştiyse "DEĞİŞTİ" mesajı çıkar, aynıysa
+            mesaj yazılmaz (T-09: şarja başlayan laptoplarda gereksiz "DEĞİŞTİ → laptop" mesajları çıkıyordu).
         """
         last = self.det.events[-1] if self.det.events else None
         state = (last.settled, last.after) if last is not None else None
@@ -264,7 +306,7 @@ class LivePipeline:
             waiting = [(e, d) for e, d in self.pending if e.onset == onset]
             for item in waiting:
                 self.pending.remove(item)
-            kind = "acma" if waiting or onset not in self._classified else "degisim"
+            kind = "acma" if waiting or onset not in self._classified else "birlesim"
             self.pending.append((E.Event(last.alarm + off, onset, settled, kind, last.before, last.after), due))
         self._det_last, self._det_state = last, state
 
@@ -346,18 +388,19 @@ def replay(packets, pipe: LivePipeline, printer=print):
 # ---------------------------------------------------------------------------
 # 4. Simülatörde toplu değerlendirme (rapor için sayı)
 # ---------------------------------------------------------------------------
-def evaluate(n_steps=40, seed=0, per_class=2, printer=None):
+def evaluate(n_steps=40, seed=0, per_class=2, printer=None, only_230=False):
     """
     Modelin görmediği cihazlarla rastgele senaryolar: her adım "bos:3, <sınıf>:8".
     Ölçülen: olay bulundu mu, karar doğru mu (hiyerarşik çıktı ayrı), gecikme.
+    only_230 (T-09): görülmemiş cihazlar yalnız 230 V kayıtlardan; laptop BLOND'dan.
     """
     from . import simulator as S
     df = T.load_table()
-    hold = holdout_groups(df, per_class, seed)
+    hold = holdout_groups(df, per_class, seed, only_230=only_230)
     clf = train_model(hold, seed)
-    pool = S.ClipPool(groups=hold, seed=seed)
+    pool = demo_pool(hold, seed, only_230=only_230)
     rng = np.random.default_rng(seed)
-    classes = sorted(pool.df.label.unique())
+    classes = sorted(set(pool.df.label.unique()) | set(pool.blond))
     steps = []
     for _ in range(n_steps):
         steps += [("bos", 3.0), (str(rng.choice(classes)), 8.0)]
@@ -399,6 +442,8 @@ def main(argv=None):
     s.add_argument("--tohum", type=int, default=0)
     s.add_argument("--hepsi", action="store_true", help="modelin eğitimde gördüğü cihazlar da seçilebilsin")
     s.add_argument("--durum", type=float, default=0.0, help="bu kadar saniyede bir anlık A/V/W yaz")
+    s.add_argument("--yalniz230", action="store_true",
+                   help="yalnız 230 V'ta kaydedilmiş cihazlar (WHITED, COOLL); laptop BLOND'dan (T-09)")
     po = sub.add_parser("port")
     po.add_argument("--port", required=True)
     po.add_argument("--baud", type=int, default=1_000_000)
@@ -409,15 +454,16 @@ def main(argv=None):
     e = sub.add_parser("degerlendir")
     e.add_argument("--n", type=int, default=40)
     e.add_argument("--tohum", type=int, default=0)
+    e.add_argument("--yalniz230", action="store_true", help="görülmemiş cihazlar yalnız 230 V'tan; laptop BLOND'dan")
     args = ap.parse_args(argv)
 
     if args.komut == "sim":
         from . import simulator as S
         df = T.load_table()
-        hold = [] if args.hepsi else holdout_groups(df, 2, args.tohum)
+        hold = [] if args.hepsi else holdout_groups(df, 2, args.tohum, only_230=args.yalniz230)
         print("Model hazırlanıyor (ilk seferde ~1 dk, sonra önbellekten)…", flush=True)
         clf = train_model(hold, args.tohum)
-        pool = S.ClipPool(groups=hold or None, seed=args.tohum)
+        pool = demo_pool(hold, args.tohum, only_230=args.yalniz230)
         steps = S.parse_scenario(args.senaryo)
         src = S.SimSerial(steps, pool, args.tohum, speed=args.hiz)
         print(f"Senaryo: {args.senaryo}  ({'modelin görmediği ' + str(len(hold)) + ' cihazdan' if hold else 'bütün cihazlardan'})\n")
@@ -441,10 +487,10 @@ def main(argv=None):
         if "gercek" in meta:
             print("\nGerçekte olan:", [(round(g["onset"] / FS, 1), g["label"]) for g in meta["gercek"] if g["label"] != "bos"])
     elif args.komut == "degerlendir":
-        r, summ = evaluate(args.n, args.tohum)
+        r, summ = evaluate(args.n, args.tohum, only_230=args.yalniz230)
         print(r.groupby("gercek")[["tam_dogru", "hiyerarsik", "tanimadim"]].mean().round(2))
         print(json.dumps(summ, ensure_ascii=False, indent=1))
-        out = T.ROOT / "results" / "12_canli_degerlendirme.csv"
+        out = T.ROOT / "results" / ("19_canli_230v.csv" if args.yalniz230 else "12_canli_degerlendirme.csv")
         r.to_csv(out, index=False)
         print("→", out)
 

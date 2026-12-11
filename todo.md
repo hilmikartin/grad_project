@@ -258,7 +258,7 @@ Aşağıdaki haftalık liste (Bölüm 3) ayrıntı ve geçmiş için duruyor. Ç
   - **Isıtıcı güvenliği için uzun kayıtlar (T-08):** ütü 15 dk (fişte bırak, termostat döngüleri; `--acik 900`) ve bir kez kısa kullanım; kettle dolu su ile kaynayana kadar (2 kez); oda ısıtıcısı bulunursa 20 dk. Bunlardan termostatın açık/kapalı süreleri ölçülüp `alerts.Rules` ve `simulator.THERMO` güncellenecek.
   - **Adaptörlü cihaz örnekleri** (laptop ailesine, ayrı sınıf değil): 3–4 farklı laptop adaptörü ve hızlı telefon şarjı (≥ 20 W, telefon takılı ve şarj olurken). Telefon şarjı yavaş şarjda (5–10 W) kartın ölçebileceği sınırın altında kalabilir.
   - **Farklı kettle ve saç kurutmalar** (D-16): ödünç alınabilen her ek cihaz ayrı cihaz sayılır; hedef 4–5'er.
-- [ ] İlk kendi kayıtlarda kontrol: tanıdık cihazlara "tanımadım" deniyor mu? Türkiye şebekesinin gerilim bozulması eğitim verisindekinden farklı olabilir (D-16); öyleyse kapının eşiği kendi kayıtlarla yeniden ayarlanacak.
+- [ ] İlk kendi kayıtlarda kontrol: tanıdık cihazlara "tanımadım" deniyor mu? (T-09: 230 V'luk görülmemiş cihazlarda "tanımadım" %16, T-04'te %4; en çok süpürge ve ampulde.) Türkiye şebekesinin gerilim bozulması eğitim verisindekinden farklı olabilir (D-16); öyleyse kapının eşiği kendi kayıtlarla yeniden ayarlanacak.
   - Kayıtları her gün yedekle (`kayitlar/` klasörü; `.npz` dosyaları git'e girmiyor)
 - [ ] Modeli kendi verinle yeniden eğit ve test et
 - [ ] Canlı demoyu simülatör yerine gerçek kartla çalıştır

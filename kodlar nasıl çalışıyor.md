@@ -825,6 +825,19 @@ Bütün araçları tarayıcıdan düğmeyle çalıştırmak için. Kendi hesabı
 - Üç model aynı test katlarında ve aynı seed'le sınandığı için farklar seed başına eşleştirilerek veriliyor.
 - `python scripts/18_plaidsiz.py sekil`: şekli CSV'den yeniden çizer.
 
+## 13u. 230 V canlı demo ve BLOND laptopları (T-09)
+
+- **`live.group_vrms()`:** 05'in temsilci periyotlarından her cihazın (grubun) ortanca şebeke gerilimi. `lru_cache` ile bir kez hesaplanıyor. Gerilimi kaydedilmemiş tek COOLL kaydı 230 V sayılıyor (D-16).
+- **`live.holdout_groups(df, 2, seed, only_230=True)`:** her sınıfta yalnızca 170 V üstü cihazlardan 2 tane çekiyor. `simulator.BLOND_230`'daki sınıflar (laptop) atlanıyor; onlar BLOND'dan gelecek. `only_230=False` iken kod yolu eskisiyle birebir aynı, yani aynı tohum aynı cihazları seçiyor.
+- **`live.demo_pool(hold, seed, only_230)`:** simülatörün havuzu. 230 V modunda `hold` (ya da hold boşsa bütün 230 V cihazlar) ve `blond_labels=BLOND_230`.
+- **`simulator.ClipPool(blond_labels=("laptop",))`:**
+  - `_blond_index` BLOND açılış kesitlerini (`results/12_blond_kesitler.npz`, `tur == "acilis"`) cihaz modeline göre grupluyor.
+  - `pick("laptop")` önce cihazı, sonra o cihazın bir açılışını rastgele seçiyor.
+  - `blond_clip(k)` kesiti `loader.Record`'a (6.4 kHz, 50 Hz) çevirip diğer veri setleriyle aynı `make_clip`'ten geçiriyor: RC filtre, sıfır geçişi, 256 örneğe yeniden örnekleme.
+- **`live.evaluate(n, seed, only_230=True)`:** T-04 ölçümünün 230 V sürümü. Sınıf listesi tablo ve BLOND havuzunun birleşimi.
+- **`LivePipeline`'da `"birlesim"`:** `_follow_merge` çoktan sınıflandırılmış bir olayı yeniden sıraya koyarken türünü `"birlesim"` yapıyor. Sınıflandırma aynı cevabı verirse mesaj akışa eklenmiyor.
+- **`alerts.Rules.heater_p_min` (250 W):** sınıflandırıcı "ısıtıcı" dese bile bu gücün altındaki cihaz ısıtıcı sayılmıyor.
+
 ## 14. Çalıştırma sırası ve bağımlılıklar
 
 ```

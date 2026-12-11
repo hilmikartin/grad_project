@@ -106,6 +106,7 @@ Kod, kartının yaptığı işi bilgisayarda taklit ediyor:
                               calibration, hardware (+ simulator, sim ve degerlendir için)
  src/energy.py            ──▶ (yalnızca numpy)
  src/alerts.py            ──▶ config, energy, openset (UNKNOWN)
+ (T-09) src/simulator.py  ──▶ results/12_blond_kesitler.npz (yalnız 230 V demoda laptoplar için)
 
  src/preprocess.py        ──▶ config
  src/features.py          ──▶ config

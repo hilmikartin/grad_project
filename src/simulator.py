@@ -40,6 +40,9 @@ from .hardware import Board
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 TABLE = ROOT / "results" / "05_oznitelikler_6sinif.csv"
+BLOND_CUTS = ROOT / "results" / "12_blond_kesitler.npz"   # D-15'in açılış kesitleri (230 V, 50 Hz, 6.4 kHz)
+BLOND_LABELS = {"Laptop": "laptop"}                      # BLOND sınıfı → proje sınıfı
+BLOND_230 = ("laptop",)                                  # "yalnız 230 V" demoda BLOND'dan gelen sınıflar (T-09)
 N = config.SAMPLES_PER_CYCLE
 FS = config.FS_HW
 OFF = "bos"
@@ -102,9 +105,16 @@ def fetch_clip(row) -> Clip:
 
 
 class ClipPool:
-    """Senaryodaki sınıflar için 05 tablosundan rastgele kayıt seçer; okunanları bellekte tutar."""
+    """
+    Senaryodaki sınıflar için 05 tablosundan rastgele kayıt seçer; okunanları bellekte tutar.
 
-    def __init__(self, datasets=None, groups=None, exclude_groups=None, seed=0, table=TABLE):
+    blond_labels: bu sınıflar 05 tablosundan değil BLOND-50 açılış kesitlerinden gelir (T-09). Önce
+    cihaz (laptop modeli), sonra o cihazın bir açılışı rastgele seçilir; böylece 178 açılışı olan
+    Lenovo T420 tek başına havuzu doldurmaz. BLOND hiçbir zaman eğitim tablosunda olmadığı için bu
+    cihazlar her zaman "görülmemiş"tir.
+    """
+
+    def __init__(self, datasets=None, groups=None, exclude_groups=None, seed=0, table=TABLE, blond_labels=()):
         df = pd.read_csv(table)
         df = df[df.steady_ok.astype(bool) & df.hata.isna()] if "hata" in df else df[df.steady_ok.astype(bool)]
         if datasets:
@@ -114,8 +124,16 @@ class ClipPool:
         if exclude_groups:
             df = df[~df.group.isin(exclude_groups)]
         self.df, self.rng, self.cache = df, np.random.default_rng(seed), {}
+        self.blond = {lab: _blond_index(lab) for lab in blond_labels}
 
     def pick(self, label: str) -> Clip:
+        if label in self.blond:
+            by_dev = self.blond[label]
+            dev = sorted(by_dev)[int(self.rng.integers(len(by_dev)))]
+            k = by_dev[dev][int(self.rng.integers(len(by_dev[dev])))]
+            if ("BLOND", k) not in self.cache:
+                self.cache[("BLOND", k)] = blond_clip(k, label)
+            return self.cache[("BLOND", k)]
         cand = self.df[self.df.label == label]
         if cand.empty:
             raise ValueError(f"'{label}' için kayıt yok (veri seti/grup filtresine bak)")
@@ -124,6 +142,39 @@ class ClipPool:
         if key not in self.cache:
             self.cache[key] = fetch_clip(row)
         return self.cache[key]
+
+
+_BLOND = {}
+
+
+def _blond_data():
+    """BLOND açılış kesitlerini bir kez yükler (results/12_blond_kesitler.npz, scripts/12_blond.py kes)."""
+    if not _BLOND:
+        if not BLOND_CUTS.exists():
+            raise FileNotFoundError(f"{BLOND_CUTS} yok. BLOND kesitleri için: python scripts/12_blond.py kes "
+                                    "(ya da bu dosyayı başka bir bilgisayardan kopyala).")
+        z = np.load(BLOND_CUTS)
+        _BLOND["v"], _BLOND["i"] = z["v"], z["i"]
+        _BLOND["meta"] = pd.DataFrame(json.loads(str(z["meta"])))
+    return _BLOND
+
+
+def _blond_index(label: str) -> dict[str, list[int]]:
+    """Proje sınıfı → {cihaz modeli: [açılış kesiti indeksleri]} (yalnızca açılışı olan kesitler)."""
+    m = _blond_data()["meta"]
+    src = [k for k, v in BLOND_LABELS.items() if v == label]
+    sel = m[(m.tur == "acilis") & m.cls.isin(src)]
+    if sel.empty:
+        raise ValueError(f"BLOND'da '{label}' için açılış kesiti yok")
+    return {dev: list(g.index) for dev, g in sel.groupby("model")}
+
+
+def blond_clip(k: int, label: str) -> Clip:
+    b = _blond_data()
+    m = b["meta"].iloc[k]
+    r = loader.Record(int(k), str(m.cls), str(m.model), float(loader.BLOND_FS), 50.0,
+                      b["v"][k].astype(np.float64), b["i"][k].astype(np.float64))
+    return make_clip(r, "BLOND", label)
 
 
 # ---------------------------------------------------------------------------

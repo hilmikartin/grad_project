@@ -1691,6 +1691,62 @@ Denediğimiz her şey, olumsuz sonuç verse bile buraya yazılıyor. Amaç, rapo
 
 ---
 
+### T-09 · 230 V canlı demo: görülmemiş cihazlar 230 V'tan, laptoplar BLOND'dan
+
+- **Soru:** Canlı demoda simülatöre verilen "görülmemiş" cihazların çoğu neden hep PLAID'den (ABD, 120 V)? Prizimiz 230 V; demo ve fatura bunu yansıtmalı.
+- **Tarih:** 11 Aralık 2026
+
+> **Sezgi: Torbadan bilye çekmek.** Torbada 46 kırmızı (PLAID), 35 mavi (WHITED) ve 15 yeşil (COOLL) bilye varsa, gözü kapalı çekilen bilyelerin çoğu kırmızı olur. Demo da her sınıftan 2 cihazı rastgele çekiyordu. 10 tohumda çekilen cihazların %63'ü PLAID'dendi; laptopta bu oran neredeyse %100 (36 laptopun 35'i PLAID'de). Çözüm: torbayı değiştirmek. Yalnızca 230 V bilyeler, laptop için de BLOND'un Alman laptopları.
+
+- **Ne değişti:**
+  - **Panel:** Canlı demoya "Yalnız 230 V cihazlar" seçeneği geldi, varsayılan açık. CLI karşılığı: `python -m src.live sim --yalniz230` ve `degerlendir --yalniz230`.
+  - **Görülmemiş cihazlar:** `live.holdout_groups(only_230=True)` her sınıftan 2 cihazı yalnızca 230 V'ta kaydedilmiş cihazlar arasından seçiyor. Gerilim, her cihazın temsilci periyotlarından ölçülüyor (`group_vrms`, eşik 170 V, D-16).
+  - **Laptoplar:** Laptop için tablodan cihaz çıkarılmıyor. Simülatör laptopları BLOND-50'nin açılış kesitlerinden alıyor (`simulator.BLOND_230`, `blond_clip`): 7 farklı laptop, 230 V / 50 Hz. BLOND eğitimde hiç olmadığı için bunlar zaten görülmemiş. Önce cihaz, sonra o cihazın bir açılışı seçiliyor; böylece 178 açılışı olan Lenovo T420 havuzu tek başına doldurmuyor.
+  - **Eski mod aynen duruyor.** Seçenek kapalıyken seçim birebir eskisi gibi; T-04 sonuçları değişmedi.
+- **Ölçüm** (`python -m src.live degerlendir --yalniz230`; T-04 ile aynı düzen: 5 tohum × 60 takma; `results/19_canli_230v.csv`, `19_karsilastirma.csv`, `19_sinif.csv`):
+
+  | | T-04 (rastgele; çoğu 120 V) | **T-09 (yalnız 230 V)** |
+  | --- | --- | --- |
+  | Olay bulundu | 300/300 | 300/300 |
+  | Doğru isim | 0.817 ± 0.041 | **0.710 ± 0.143** |
+  | Doğru + hiyerarşik ("ısıtıcı") | 0.943 ± 0.070 | **0.777 ± 0.135** |
+  | Tanımadım | %4 | %16 |
+  | Yanlış isim | %1.7 | %6.3 |
+  | Gecikme (ortanca) | 1.2 s | 1.2 s |
+
+  Sınıf başına (230 V):
+
+  | Sınıf | Doğru | Hiyerarşik | Tanımadım | Yanlış |
+  | --- | --- | --- | --- | --- |
+  | laptop (BLOND) | **0.98** | – | 0.02 | 0 |
+  | saç kurutma | 0.88 | 0.08 | 0.02 | 0.02 |
+  | akkor ampul | 0.74 | – | 0.26 | 0 |
+  | vantilatör | 0.69 | – | 0.12 | 0.19 |
+  | süpürge | 0.66 | – | 0.34 | 0 |
+  | kettle | 0.28 | 0.34 | 0.23 | 0.15 |
+
+- **Sonuç:**
+  - **Gerçek prizimize en yakın canlı ölçüm bu: doğru isim ~0.71, "ısıtıcı" cevabı dahil ~0.78.** Çevrimdışı ölçümle (D-16, makro F1 0.84) tutarlı. Raporda T-04 ile birlikte verilecek.
+  - **Tohumdan tohuma oynama büyük (± 0.14).** Sonuç büyük ölçüde hangi cihazların "görülmemiş" seçildiğine bağlı. Birkaç cihaz sistemi hep zorluyor:
+    - Philips 40 W ampul: her seferinde "tanımadım".
+    - Cyclone3000 vantilatör: "tanımadım".
+    - Honeywell CL25AE: WHITED'da "vantilatör" etiketli bir hava soğutucu; sınıflandırıcı ona "ısıtıcı" diyor.
+  - **Laptoplar 230 V'ta neredeyse kusursuz** (52/53). BLOND'daki D-15 sonucunu canlı hatta da doğruluyor.
+  - **"Tanımadım" oranı 4 kat arttı** (%4 → %16, en çok süpürge ve ampulde). Kapı 230 V cihazlara daha "yabancı" bakıyor. Kendi kayıtlarımızla eşiğin yeniden ayarlanması gerekecek (todo).
+- **Yolda yapılan iki düzeltme:**
+  - **Gereksiz "DEĞİŞTİ" mesajları:**
+    - Belirti: Şarja başlayan laptoplarda dedektör ikinci adımı ilk olaya birleştiriyor. Canlı hat yeniden sınıflandırıyor (T-08) ve cevap aynı olsa da "DEĞİŞTİ → laptop" yazıyordu.
+    - Düzeltme: Cevap aynıysa artık mesaj yazılmıyor. Ek mesajlar 17 → 6 oldu; kalan 6'sı dalgalanan laptoplardaki gerçek seviye değişiklikleri. 300 takmanın hiçbirinde cevap değişmedi.
+  - **Isıtıcı uyarısında yanlış alarm riski:**
+    - Belirti: Sınıflandırıcı 157 W'lık hava soğutucusuna "ısıtıcı" diyordu. 10 dakikadan uzun çalışsa "ısıtıcı kesintisiz çalışıyor" uyarısı çıkardı.
+    - Düzeltme: Sınıflandırıcı yoluna güç alt sınırı eklendi (`alerts.Rules.heater_p_min` = 250 W). Gerçek ısıtıcılar en az birkaç yüz watt çeker. Fizik kuralı (≥ 500 W) zaten etkilenmiyordu. `alerts` kendini sınamasına bu durum için bir kontrol eklendi.
+- **Not:** Varsayılan demo artık `results/12_blond_kesitler.npz` dosyasına ihtiyaç duyuyor. Bu dosya git dışında; başka bilgisayara kopyalanırken unutulmamalı. Yoksa panel ne yapılacağını söyleyen bir hata gösteriyor.
+- **Dosyalar:**
+  - Kod: `src/simulator.py` (`BLOND_CUTS`, `BLOND_230`, `blond_clip`, `ClipPool(blond_labels=…)`), `src/live.py` (`group_vrms`, `holdout_groups(only_230)`, `demo_pool`, `evaluate(only_230)`, CLI `--yalniz230`, `birlesim`), `src/alerts.py` (`heater_p_min`), `panel.py`.
+  - Sonuçlar: `results/19_canli_230v.csv`, `19_karsilastirma.csv`, `19_sinif.csv`.
+
+---
+
 ## Kaynakça
 
 1. Hart, G. W. (1992). Nonintrusive appliance load monitoring. *Proceedings of the IEEE*, 80(12), 1870–1891.

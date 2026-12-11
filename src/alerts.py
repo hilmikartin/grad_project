@@ -12,7 +12,7 @@ Bu modül canlı hattın mesajlarını izler:
   1. Oturum: ısıtıcı kapandıktan sonra gap_s içinde benzer güçte yeniden açılırsa aynı cihazın
      termostat döngüsü sayılır (fişin çekilmesi ile termostatın kapatması elektriksel olarak aynı
      görünür; ayırt eden, aynı gücün kısa süre içinde geri gelmesi).
-  2. Isıtıcı mı? Sınıflandırıcı "kettle / saç kurutma / rezistif ısıtıcı" dediyse YA DA fizik
+  2. Isıtıcı mı? Sınıflandırıcı "kettle / saç kurutma / rezistif ısıtıcı" dediyse (ve güç ≥ 250 W) YA DA fizik
      "direnç" diyorsa (PF ≥ 0.97, THD ≤ %10, P ≥ 500 W). İkinci yol sınıflandırıcı "tanımadım"
      dese de çalışır: veri setlerindeki hiç görülmemiş ütü, tost makinesi, ocak, su ısıtıcısı
      kayıtlarını da ısıtıcı diye işaretliyor; ampul, laptop, vantilatör, süpürgeyi işaretlemiyor.
@@ -61,6 +61,9 @@ class Rules:
     res_pf_min: float = 0.97
     res_thd_max: float = 0.10
     res_p_min: float = 500.0
+    # sınıflandırıcı "ısıtıcı" dese bile bu gücün altındaki cihaz ısıtıcı sayılmaz (T-09: WHITED'daki 157 W'lık
+    # Honeywell CL25AE hava soğutucusuna sınıflandırıcı "rezistif ısıtıcı" diyordu; uzun çalışınca yanlış uyarı olurdu)
+    heater_p_min: float = 250.0
 
     def scaled(self, k: float) -> "Rules":
         """Demo için uyarı sürelerini (ve onlarla eşleşen kettle süresini) kısaltır; termostat döngüsüne
@@ -128,8 +131,8 @@ class HeaterWatch:
         if m.kind in ("takildi", "degisti"):
             if m.label == UNKNOWN:
                 out.append((m.t, "bilgi", "Tanınmayan bir cihaz takıldı (tanımadım)."))
-            heater = is_heater(m.label) or looks_resistive(getattr(m, "pf", 0.0), getattr(m, "thd", 1.0),
-                                                           m.p_w, self.rules)
+            heater = ((is_heater(m.label) and m.p_w >= self.rules.heater_p_min)
+                      or looks_resistive(getattr(m, "pf", 0.0), getattr(m, "thd", 1.0), m.p_w, self.rules))
             if heater:
                 ep = self.ep
                 same = (ep is not None and ep.on_since is None and ep.last_off is not None
@@ -247,7 +250,11 @@ def self_test() -> bool:
     # 4. sınıflandırıcı "tanımadım" ama fizik direnç diyor → yine ısıtıcı (R1)
     u, _ = run([(0, "takildi", UNKNOWN, 1200, 0.995, 0.03), (700, "cikarildi", "", 0, 0, 0)], 720)
     ok &= len(u) == 1
-    # 5. laptop 20 dk: ısıtıcı değil → uyarı yok
+    # 5. sınıflandırıcı "ısıtıcı" ama 157 W (hava soğutucu, T-09) → ısıtıcı sayılmaz, uyarı yok
+    u, _ = run([(0, "takildi", "rezistif ısıtıcı (muhtemelen sac_kurutma, %47)", 157, 0.9, 0.2),
+                (700, "cikarildi", "", 0, 0, 0)], 720)
+    ok &= not u
+    # 6. laptop 20 dk: ısıtıcı değil → uyarı yok
     u, _ = run([(0, "takildi", "laptop", 60, 0.5, 1.4), (1200, "cikarildi", "", 0, 0, 0)], 1300)
     ok &= not u
     print(f"alerts self_test: {'GEÇTİ' if ok else 'KALDI'}")

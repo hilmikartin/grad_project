@@ -544,6 +544,24 @@ Kart olmadan, kusurları bilinen sanal bir kartla (~20 s):
 
 **Jüri sorusu:** "Prizimiz 230 V iken neden ABD verisi kullandınız?" → Model kayıt değil cihaz öğreniyor ve en çok farklı cihazı PLAID getiriyor (96'nın 46'sı). Ölçtük: PLAID'i çıkarmak 230 V'ta doğruluğu artırmıyor (laptop hariç 0.877 ↔ 0.869), laptop sınıfını ise yok ediyor, çünkü 230 V'ta tek laptop var. Yalnız ABD verisiyle eğitmek de daha kötü (0.768). İki kaynak birbirini tamamlıyor. Gerilim farkının asıl çözümü kendi kayıtlarımız.
 
+### 3.21 230 V canlı demo — `live.holdout_groups(only_230)`, `simulator.blond_clip` (teori.md T-09)
+
+| # | Dene | Önce tahmin et | Neye bak |
+|---|---|---|---|
+| 1 | Panel → Canlı demo → "Karışık bir gün", tohum 0 → Oynat; sonra "Yalnız 230 V cihazlar"ı kapatıp tekrar Oynat | Hangi modda fatura tablosundaki kettle gücü 230 V'ta gerçekçi çıkar? | "Gerçekte olan" ve "Güç ve enerji" tablolarındaki kayıt adları ve gerilim |
+| 2 | `results/19_sinif.csv` | 230 V'ta en çok hangi sınıfta "tanımadım" denir? Laptop neden bu kadar iyi? | `tanimadim` ve `dogru` sütunları |
+| 3 | `alerts.Rules.heater_p_min`'i 250'den 0'a indir, `python -m src.alerts` | Hangi kontrol kalır, neden? | Kendini sınama çıktısı (sonra 250'ye geri al) |
+
+<details><summary><b>Kontrol</b> (11 Aralık'ta ölçüldü)</summary>
+
+1. **230 V modunda.** "Gerçekte olan" tablosunda bütün kayıtlar WHITED, COOLL ya da BLOND. Kettle 1.65–2.05 kW, saç kurutma ~1.5 kW, laptop 13–50 W; gerilim 221–231 V. Seçenek kapalıyken çoğu kayıt PLAID'den (120 V) ve güçler Türkiye değerleri değil.
+2. **Süpürge (%34) ve akkor ampul (%26).** Ampuldeki "tanımadım"ların hepsi tek bir cihazdan: Philips 40 W, 12/12. Laptop 52/53 doğru. BLOND laptopları eğitimde hiç yok ama laptop sınıfının eğitim verisi zengin (36 cihaz) ve adaptörlerin fiziği ülkeden bağımsız (D-15).
+3. **5. kontrol kalır**: sınıflandırıcının 157 W'lık hava soğutucusuna "ısıtıcı" dediği durum. Alt sınır olmadan 700 s çalışan bu cihaz "ısıtıcı kesintisiz çalışıyor" uyarısı alıyor, yani yanlış alarm. Fizik kuralı bu cihazı zaten ısıtıcı saymıyor (güç 500 W'ın altında); yanlış alarmı yalnızca sınıflandırıcı yolu üretiyor.
+
+</details>
+
+**Jüri sorusu:** "Demoda gösterdiğiniz başarı gerçek prizde de geçerli mi?" → Demoyu bilerek prizimize benzetmek için yalnızca 230 V'ta kaydedilmiş, modelin hiç görmediği cihazlarla oynatıyoruz. Bu koşulda 300 takmanın hepsi bulunuyor, %71'ine doğru isim veriliyor, "ısıtıcı" cevabıyla birlikte %78'i doğru. Rastgele seçimde bu oran %94'tü, ama o seçimin çoğu ABD cihazıydı. Dürüst sayı 230 V olanı. Aradaki farkı kendi kayıtlarımızla kapatacağız.
+
 ---
 
 ## 4. Sıfırdan yazma alıştırmaları

@@ -250,9 +250,9 @@ with tab_k:
 
 # --- 3. Canlı demo ---------------------------------------------------------
 @st.cache_resource(show_spinner=False)
-def live_model(holdout: bool, seed: int):
+def live_model(holdout: bool, seed: int, only230: bool = False):
     from src.live import holdout_groups, train_model
-    hold = holdout_groups(table(), 2, seed) if holdout else []
+    hold = holdout_groups(table(), 2, seed, only_230=only230) if holdout else []
     return train_model(hold, seed), hold
 
 
@@ -266,17 +266,17 @@ TRUTH_NAMES = {"utu": "ütü (simülasyon)", "isitici": "oda ısıtıcısı (sim
 
 
 @st.cache_data(show_spinner=False, max_entries=8)
-def play(scen, seed, honest, scale=1.0):
+def play(scen, seed, honest, scale=1.0, only230=True):
     from src import alerts as AL, simulator as S
     from src.hardware import Board
-    from src.live import LivePipeline, replay
+    from src.live import LivePipeline, demo_pool, replay
     from src.receiver import Stream
-    clf, hold = live_model(honest, seed)
+    clf, hold = live_model(honest, seed, only230)
     try:
         steps = S.parse_scenario(scen)
     except ValueError:
         return None
-    pool = S.ClipPool(groups=hold or None, seed=seed)
+    pool = demo_pool(hold, seed, only_230=only230)
     segs = []
     pk = [p for _, p in S.packets(S.cycles(steps, pool, seed, segments=segs), Board(seed=seed))]
     pipe = LivePipeline(clf, rules=AL.Rules().scaled(scale))
@@ -298,21 +298,25 @@ def play(scen, seed, honest, scale=1.0):
 with tab_c:
     preset = st.selectbox("Hazır senaryo", list(PRESETS), help="Senaryo kutusunu doldurur; istersen sonra değiştir.")
     p_scen, p_scale = PRESETS[preset]
-    c1, c2, c3, c4 = st.columns([3, 1, 1, 1.4])
+    c1, c2, c3, c4 = st.columns([3, 1, 1.3, 1.4])
     scen = c1.text_input("Senaryo (sınıf:saniye, bos = priz boş; utu ve isitici termostatlı)", p_scen, key=f"scen_{preset}")
     seed = c2.number_input("Tohum", 0, 99, 0)
     honest = c3.checkbox("Görülmemiş cihazlar", True, help="Her sınıftan 2 cihaz eğitimden çıkarılır, simülatör yalnızca onları gösterir (T-04).")
+    only230 = c3.checkbox("Yalnız 230 V cihazlar", True,
+                          help="Prizimiz gibi 230 V / 50 Hz'de kaydedilmiş cihazlar: WHITED ve COOLL; laptop BLOND'daki "
+                               "Alman laptoplarından (eğitimde hiç yok). Kapalıyken ABD (PLAID, 120 V) cihazları da "
+                               "seçilebilir; cihaz sayısı fazla olduğu için seçimlerin çoğu onlardan gelir (T-09).")
     scale = c4.radio("Uyarı süreleri", [1.0, 0.1], index=0 if p_scale == 1.0 else 1, key=f"scale_{preset}",
                      format_func=lambda x: "gerçek (10 / 30 dk)" if x == 1.0 else "demo: 10 kat kısa (1 / 3 dk)",
                      help="Isıtıcı uyarıları: kesintisiz çalışma ve termostatla açık kalma süresi (T-08). "
                           "Demo seçeneği yalnızca uyarı eşiklerini kısaltır; termostatın kendisi değişmez.")
     if st.button("Oynat", type="primary"):
-        st.session_state["demo"] = (scen, int(seed), bool(honest), float(scale))
-    if "demo" in st.session_state:
-        scen, seed, honest, scale = st.session_state["demo"]
+        st.session_state["demo"] = (scen, int(seed), bool(honest), float(scale), bool(only230))
+    if "demo" in st.session_state and len(st.session_state["demo"]) == 5:
+        scen, seed, honest, scale, only230 = st.session_state["demo"]
         with st.spinner("Model hazırlanıyor (ilk seferde ~1 dk), simülatör akışı üretiyor, canlı hat işliyor…"):
             try:
-                res = play(scen, seed, honest, scale)
+                res = play(scen, seed, honest, scale, only230)
             except FileNotFoundError as e:
                 st.error(str(e))
                 st.stop()

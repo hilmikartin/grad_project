@@ -87,8 +87,9 @@ Simülatör kartın yerine geçer; canlı hat sunumdaki gibi çalışır (T-03, 
    Sınıf adları: `rezistif` (kettle), `sac_kurutma`, `laptop`, `vantilator`, `akkor_ampul`, `supurge`. Termostatlı ısıtıcılar: `utu`, `isitici` (bir kettle kaydı termostat desenine göre açılıp kapanır).
 3. **Tohum:** Aynı tohum her seferinde aynı kayıtları seçer; farklı tohum farklı cihazlar getirir.
 4. **Uyarı süreleri:** Gerçek (10 dk / 30 dk) ya da demo için 10 kat kısa (1 dk / 3 dk).
-5. **Görülmemiş cihazlar:** İşaretliyse her sınıftan 2 cihaz eğitimden çıkarılır ve simülatör yalnızca onları gösterir. Dürüst demo budur; işaretini kaldırırsan sonuç olduğundan iyi görünür.
-6. **Oynat**'a bas.
+5. **Yalnız 230 V cihazlar** (varsayılan açık): Simülatör yalnızca prizimiz gibi 230 V / 50 Hz'de kaydedilmiş cihazları kullanır: WHITED ve COOLL; laptoplar BLOND'daki Alman laptoplarından (T-09). Kapalıyken ABD (PLAID, 120 V) cihazları da seçilebilir ve seçimlerin çoğu onlardan gelir. Bu mod `results/12_blond_kesitler.npz` dosyasına ihtiyaç duyar.
+6. **Görülmemiş cihazlar:** İşaretliyse her sınıftan 2 cihaz eğitimden çıkarılır ve simülatör yalnızca onları gösterir. Dürüst demo budur; işaretini kaldırırsan sonuç olduğundan iyi görünür.
+7. **Oynat**'a bas.
 
 Grafik şöyle okunur:
 - **Siyah çizgi:** akımın RMS'i,

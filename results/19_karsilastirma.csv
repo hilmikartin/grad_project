@@ -1,0 +1,9 @@
+,"T-04 (rastgele, çoğu 120 V)",T-09 (yalnız 230 V)
+takma,300,300
+olay_bulundu,300,300
+dogru_isim,0.817 ± 0.041,0.710 ± 0.143
+dogru+hiyerarsik,0.943 ± 0.070,0.777 ± 0.135
+tanimadim,0.04,0.16
+yanlis_isim,0.017,0.063
+ek_olay,0,6
+gecikme_medyan_s,1.2,1.2
