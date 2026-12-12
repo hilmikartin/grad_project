@@ -755,11 +755,12 @@ Canlı akışta "cihaz şimdi takıldı / çıkarıldı / kademesi değişti" di
 
 Bütün araçları tarayıcıdan düğmeyle çalıştırmak için. Kendi hesabı yok; yalnızca `src/` içindeki fonksiyonları çağırıyor. Kurulum `pip install -r requirements.txt`, çalıştırma `python -m streamlit run panel.py`. Kullanım kılavuzu: `panel-kullanim.md`.
 
-- **Eğitim ve değerlendirme:** `train.evaluate` + `summarize`. Model (RF/XGB), öznitelik seti, bölme (cihaz/rastgele) ve seed sayısı seçilir. Makro F1'i T-01'le karşılaştırır, sınıf F1'lerini ve karışıklık matrisini çizer.
+- **Eğitim ve değerlendirme:** `train.evaluate` + `summarize`. Model (RF/XGB), öznitelik seti, bölme (cihaz/rastgele) ve tohum sayısı seçilir. Makro F1'in altında T-01'in 0.900'ı hatırlatılır; sınıf F1'lerini ve karışıklık matrisini çizer.
 - **Tek kayıt:** Kayıt seçilir, `simulator._records` ile ham kayıt okunur, `process_record` + öznitelikler çıkarılır. `live.train_model([o cihaz])` ile model o cihaz hariç eğitilir (dürüst). Açılış anı, temsilci periyot, V-I eğrisi, sınıf olasılıkları ve yabancılık skoru gösterilir.
-- **Canlı demo:** `simulator` + `live.LivePipeline` + `replay`. Senaryo yazılır; akımın RMS'i, gerçekte takılı olduğu bantlar (mavi yazı) ve canlı hattın kararları (siyah yazı, `short`) tek grafikte, mesajlar tabloda. Altında `pipe.sessions`'tan güç ve enerji tablosu ve aylık fatura hesabı (13q).
-- **Testler:** `receiver.self_test`, `simulator.self_test`, `calibrate --sim`. Çıktıyı yakalayıp GEÇTİ ya da KALDI gösterir.
+- **Canlı demo:** `simulator` + `live.LivePipeline` + `replay`. Senaryo yazılır; akımın RMS'i, gerçekte takılı olduğu bantlar (mavi yazı) ve canlı hattın kararları (siyah yazı, `human`) tek grafikte, altında lejant. Mesajlar ham metin olarak değil, `Message` alanlarından (`kind`, `p_w`, `duration_s`, `energy_wh`, `latency_s`) kurulan bir tabloda: zaman, olay, cihaz, güç, açık kalma, enerji, tanıma süresi. Altında `pipe.sessions`'tan güç ve enerji tablosu ve aylık fatura hesabı (13q).
+- **Testler:** `receiver.self_test`, `simulator.self_test`, `calibrate --sim`. Çıktıyı yakalayıp Geçti ya da Kaldı gösterir.
 - **Kayıtlar:** `kayitlar/kayitlar.csv` özeti (T-05) ve `kalibrasyon/kal_*.json` dosyaları (T-06).
+- **Görünüm (12 Aralık):** Ekranda belge kodu (T-xx, D-xx), emoji ve uzun açıklama yok; ayrıntılar `panel-kullanim.md`'de. `human(label)` modelin ham cevabını ekrana çevirir: `UNKNOWN` → "tanınmadı", "rezistif ısıtıcı (muhtemelen sac_kurutma, %54)" → "ısıtıcı (saç kurutma olabilir)". Grafiklerin ortak stili dosyanın başında tek `plt.rcParams.update` ile; renkler ve tema `.streamlit/config.toml`'da. Hesap çağrıları değişmedi.
 - Streamlit her tıklamada betiği baştan çalıştırır. Sonuçların kaybolmaması için seçimler `st.session_state`'te tutulur; ağır hesaplar `st.cache_data` / `st.cache_resource` ile önbellekte.
 
 ## 13q. `src/energy.py` ve canlı hattın enerji sayacı — güç, enerji, fatura (T-07)

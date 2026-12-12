@@ -24,7 +24,7 @@ python -m streamlit run panel.py
 - Tarayıcıda kendiliğinden açılır (adres: `http://localhost:8501`). Açılmazsa bu adresi tarayıcıya yaz.
 - İlk açılışta e-posta soran bir soru çıkarsa boş bırakıp Enter'a bas.
 - Kapatmak için komut istemine dön ve **Ctrl+C**.
-- Kodu değiştirdiysen (ya da ben değiştirdiysem) sayfanın sağ üstündeki **Rerun** düğmesine basmak yeterli. Paneli yeniden başlatmana gerek yok.
+- Kodu değiştirdiysen (ya da ben değiştirdiysem) sağ üstteki ⋮ menüsünden **Rerun**'a bas (ya da klavyede **R**). Paneli yeniden başlatmana gerek yok.
 
 **Neden `python -m streamlit`?** Anaconda'daki eski `streamlit` başlatıcısı yeni sürümle uyumsuz. `python -m` başlatıcıyı atlayıp paketi doğrudan çalıştırır.
 
@@ -41,13 +41,13 @@ Modeli eğitip "hiç görmediği cihazlarda ne kadar başarılı?" sorusunu öl�
 | Model | RF (Random Forest) ya da XGB (XGBoost) | RF (projenin ana modeli) |
 | Öznitelik seti | Modele hangi sayıların verileceği | `hepsi` (demo bununla çalışıyor) |
 | Bölme | Veri eğitim ve test diye nasıl ayrılacak | `cihaz` (dürüst olan) |
-| Seed sayısı | Deneyin kaç kez farklı rastgele ayrımla tekrarlanacağı | 3 (hızlı), rapor için 10 |
+| Tohum sayısı | Deneyin kaç kez farklı rastgele ayrımla tekrarlanacağı | 3 (hızlı), rapor için 10 |
 
 **Eğit ve değerlendir**'e bastıktan sonra ekranda şunlar çıkar:
-- **Makro F1:** Altındaki küçük sayı, T-01'deki 0.900'a göre fark.
-- **± std:** Sonucun seed'den seed'e ne kadar oynadığı. Fark bundan küçükse gerçek bir iyileşme sayılmaz.
-- **50 Hz doğruluğu:** Yalnızca 50 Hz'de (Avrupa şebekesinde) ölçülmüş kayıtlardaki başarı.
-- **Sınıf bazında F1:** Turuncu çubuk = 0.8'in altında, yani zayıf sınıf. Bugün bu yalnızca kettle.
+- **Makro F1:** Altındaki satır, karşılaştırma için T-01'deki 0.900 ± 0.018'i hatırlatır.
+- **Tohumlar arası std:** Sonucun tohumdan tohuma ne kadar oynadığı. Fark bundan küçükse gerçek bir iyileşme sayılmaz.
+- **Doğruluk, 50 Hz kayıtlar:** Yalnızca 50 Hz'de (Avrupa şebekesinde) ölçülmüş kayıtlardaki başarı.
+- **Sınıf F1:** Turuncu çubuk = 0.8'in altında, yani zayıf sınıf. Bugün bu yalnızca kettle.
 - **Karışıklık matrisi:** Satır gerçek sınıf, sütun modelin tahmini. Köşegen dışındaki her sayı bir karışıklık.
 
 **Denemeye değer:**
@@ -62,13 +62,13 @@ Bir kaydı seçip modelin o kayıt hakkında ne düşündüğünü gösterir.
 2. **Kaydı aç ve modele sor**'a bas.
 
 Ekranda şunlar çıkar:
-- **Gerçek / Modelin cevabı:** Yeşil "doğru", kırmızı "yanlış". Kettle ve saç kurutmada "rezistif ısıtıcı (muhtemelen …)" cevabı doğru sayılır.
-- **Yabancılık skoru:** Eşiği aşarsa cevap "tanımadım" olur (D-11).
+- **Gerçek / Model:** Modelin cevabının altında yeşil "doğru" ya da kırmızı "yanlış" yazar. Kettle ve saç kurutmada "ısıtıcı (… olabilir)" cevabı doğru sayılır.
+- **Yabancılık skoru:** Altında eşik yazar. Skor eşiği aşarsa model isim vermez, "tanınmadı" der (D-11).
 - **Güç satırı:** Cihazın gücü ve varsayılan günlük kullanımla aylık TL karşılığı.
 - **Açılış anı:** Cihazın takıldığı ana yakın ham akım.
-- **Temsilci periyot:** 10 periyodun ortalaması; gri gerilim, mavi akım.
+- **Bir periyot:** 10 periyodun ortalaması (temsilci periyot); gri gerilim, mavi akım.
 - **V-I eğrisi:** Akımın gerilime göre çizimi. Bir direnç düz bir çizgi verir; laptop gibi cihazlar ince, keskin bir şekil.
-- **Sınıf olasılıkları** ve **öznitelikler** tablosu.
+- **Sınıf olasılıkları** ve **öznitelikler** tablosu. Öznitelikler Türkçe adları ve birimleriyle yazılı; `kodda` sütunu koddaki adı (`h3_oran` gibi).
 
 **Önemli:** Model her seferinde **o cihaz hariç** eğitilir, yani o cihazı hiç görmemiş olur. İlk seçimde bu ~30–60 s sürer; aynı cihaz tekrar seçilince anında gelir.
 
@@ -80,38 +80,38 @@ Simülatör kartın yerine geçer; canlı hat sunumdaki gibi çalışır (T-03, 
 
 1. **Hazır senaryo** seç (senaryo kutusunu doldurur):
    - **Dört cihaz:** laptop, kettle, saç kurutma, vantilatör.
-   - **Karışık bir gün:** altı sınıfın hepsi sırayla.
-   - **Isıtıcı uyarıları · kısaltılmış süreler:** ısıtıcı uyarılarını birkaç dakikada görmek için. Gerçek sürelerle denemek için senaryoya `utu:2400` ya da `isitici:2400` yaz (40 dakikalık akış ~1 dakikada işlenir).
-2. **Senaryo** kutusunda istediğin değişikliği yap: `sınıf:saniye`, virgülle ayrılmış. `bos` = priz boş.
+   - **Altı sınıf:** altı sınıfın hepsi sırayla.
+   - **Isıtıcı uyarıları (kısaltılmış süreler, ~6 dk):** ısıtıcı uyarılarını birkaç dakikada görmek için. Gerçek sürelerle denemek için senaryoya `utu:2400` ya da `isitici:2400` yaz (40 dakikalık akış ~1 dakikada işlenir).
+2. **Senaryo** kutusunda istediğin değişikliği yap: `sınıf:saniye`, virgülle ayrılmış. `bos` = priz boş. Biçim, kutunun yanındaki (?) işaretinde de yazar.
    Örnek: `bos:2,laptop:6,bos:3,rezistif:6,bos:2`
    Sınıf adları: `rezistif` (kettle), `sac_kurutma`, `laptop`, `vantilator`, `akkor_ampul`, `supurge`. Termostatlı ısıtıcılar: `utu`, `isitici` (bir kettle kaydı termostat desenine göre açılıp kapanır).
 3. **Tohum:** Aynı tohum her seferinde aynı kayıtları seçer; farklı tohum farklı cihazlar getirir.
-4. **Uyarı süreleri:** Gerçek (10 dk / 30 dk) ya da demo için 10 kat kısa (1 dk / 3 dk).
+4. **Uyarı süreleri:** Gerçek (10 dk / 30 dk) ya da 10 kat kısa (1 dk / 3 dk).
 5. **Yalnız 230 V cihazlar** (varsayılan açık): Simülatör yalnızca prizimiz gibi 230 V / 50 Hz'de kaydedilmiş cihazları kullanır: WHITED ve COOLL; laptoplar BLOND'daki Alman laptoplarından (T-09). Kapalıyken ABD (PLAID, 120 V) cihazları da seçilebilir ve seçimlerin çoğu onlardan gelir. Bu mod `results/12_blond_kesitler.npz` dosyasına ihtiyaç duyar.
 6. **Görülmemiş cihazlar:** İşaretliyse her sınıftan 2 cihaz eğitimden çıkarılır ve simülatör yalnızca onları gösterir. Dürüst demo budur; işaretini kaldırırsan sonuç olduğundan iyi görünür.
 7. **Oynat**'a bas.
 
-Grafik şöyle okunur:
+Grafik şöyle okunur (altında lejant da var):
 - **Siyah çizgi:** akımın RMS'i,
-- **mavi bant ve mavi yazı:** gerçekte takılı olan cihaz ve süresi,
-- **mavi kesikli çizgi ve siyah yazı (→):** sistemin "takıldı, bu X" kararı,
-- **turuncu kesikli çizgi:** "çıkarıldı" kararı,
-- **kırmızı kalın çizgi:** güvenlik uyarısı.
+- **mavi bant ve üstündeki mavi yazı:** gerçekte takılı olan cihaz ve süresi,
+- **mavi kesikli çizgi ve yanındaki siyah yazı:** modelin "takıldı, bu X" kararı,
+- **gri kesikli çizgi:** "çıkarıldı" kararı,
+- **kırmızı çizgi:** güvenlik uyarısı.
 
 **Sayfanın sırası:** grafik → mesajlar → güç ve enerji → aylık fatura → uyarılar.
 
-**Uyarılar** (en altta, T-08): Kırmızı kutular güvenlik uyarıları, mavi kutular "tanımadım" bilgisi. Uyarı yoksa yalnızca "Uyarı yok." yazar. Güvenlik uyarıları şimdilik ısıtıcılar için (en tehlikeli cihazlar): bir ısıtıcı 10 dakikadan uzun hiç kapanmadan çalışırsa ya da 30 dakikadır termostatla açılıp kapanıyorsa. Bir ısıtıcı takıldıysa altında kapalı bir **Isıtıcı oturumları** bölümü çıkar: kaç döngü yaptığı, ne kadar açık kaldığı, davranışının neye benzediği (kettle / ütü / oda ısıtıcısı). Uyarı varsa bu bölüm açık gelir. Ara bilgi mesajları "Bilgi mesajları" bölümünde. Diğer cihazlar için "normalden fazla çekiyor" türü uyarılar kendi kayıtlarımızdan sonra eklenecek.
+**Uyarılar** (en altta, T-08): Kırmızı kutular güvenlik uyarıları. Tanınmayan cihazlar altında düz yazıyla listelenir. Uyarı yoksa yalnızca "Uyarı yok." yazar. Güvenlik uyarıları şimdilik ısıtıcılar için (en tehlikeli cihazlar): bir ısıtıcı 10 dakikadan uzun hiç kapanmadan çalışırsa ya da 30 dakikadır termostatla açılıp kapanıyorsa. Bir ısıtıcı takıldıysa altında kapalı bir **Isıtıcı oturumları** bölümü çıkar: kaç döngü yaptığı, ne kadar açık kaldığı, davranışının neye benzediği (kettle / ütü / oda ısıtıcısı). Uyarı varsa bu bölüm açık gelir. Ara bilgi mesajları "Diğer mesajlar" bölümünde. Diğer cihazlar için "normalden fazla çekiyor" türü uyarılar kendi kayıtlarımızdan sonra eklenecek.
 
-Mavi yazı ile siyah yazıyı karşılaştırarak sistemin doğru bilip bilmediğini görürsün. "ısıtıcı (muht. kettle)" gibi bir cevap, kettle ve saç kurutma için doğru sayılır.
+Mavi yazı ile siyah yazıyı karşılaştırarak sistemin doğru bilip bilmediğini görürsün. "ısıtıcı (kettle olabilir)" gibi bir cevap, kettle ve saç kurutma için doğru sayılır.
 
-Altındaki tabloda ekrana yazılan mesajlar ve gecikme var; **Gerçekte olan**'ı açınca simülatörün hangi kayıtları kullandığı görünüyor.
+Altındaki tabloda her olay bir satır: zaman, olay (takıldı / çıkarıldı / uyarı), cihaz, güç, açık kalma süresi, enerji ve tanıma süresi (takmadan karara geçen süre). **Gerçekte takılanlar**'ı açınca simülatörün hangi kayıtları kullandığı görünüyor.
 
 **Güç ve enerji tablosu.** Her cihaz için açık kalma süresi, ortalama güç, gerilim ve harcadığı enerji (Wh). Gerilim sütununa dikkat: PLAID kayıtları ABD'de 120 V'ta alındı, bu yüzden oradaki güçler Türkiye'deki değerler değil. Gerçek prizde kart 230 V'ta ölçecek.
 
-**Aylık faturaya etkisi.**
+**Aylık fatura.**
 1. **Birim fiyat** kutusunda 3.24 TL/kWh yazılı (mesken, vergiler dahil, EPDK Nisan 2026). Faturadaki fiyat farklıysa değiştir.
 2. Tabloda her cihazın **gücü** (demodan ölçülen) ve **günde kaç saat kullanıldığı** (tahmin) var. İkisi de hücreye çift tıklanarak değiştirilebilir.
-3. Sağda aylık toplam (TL ve kWh), altta cihaz başına çubuk grafik.
+3. Altta cihaz başına aylık TL (parantezde kWh), sağda aylık toplam.
 
 Hesap: güç [W] × günlük saat × gün ÷ 1000 = kWh, kWh × birim fiyat = TL.
 
@@ -119,17 +119,17 @@ Hesap: güç [W] × günlük saat × gün ÷ 1000 = kWh, kWh × birim fiyat = TL
 
 ### 3.4 Testler
 
-Kart gerektirmeyen beş kendini sınama testi. Her biri **GEÇTİ** ya da **KALDI** der; çıktısı altında.
+Kart gerektirmeyen beş kendini sınama testi. Her biri **Geçti** ya da **Kaldı** der; çıktısı altında.
 
 | Test | Neyi sınar |
 |---|---|
 | Alıcı ve paket formatı (T-02) | Bozuk, kayıp ve çöp baytlar arasında paketler doğru çözülüyor mu? |
-| Simülatör → alıcı → olay tespiti (T-03) | %1 kayıp ve bozulmayla bütün takma/çıkarma olayları doğru periyotta bulunuyor mu? |
-| Kalibrasyon (T-06) | Kusurları bilinen sanal bir kart doğru kalibre ediliyor mu? |
+| Simülatör, alıcı ve olay tespiti (T-03) | %1 kayıp ve bozulmayla bütün takma/çıkarma olayları doğru periyotta bulunuyor mu? |
+| Kalibrasyon, kusurlu sanal kart (T-06) | Kusurları bilinen sanal bir kart doğru kalibre ediliyor mu? |
 | Güç ve enerji hesabı (T-07) | Bir direncin gücü, bobinde sıfır güç, aylık kWh hesabı doğru mu? |
-| Isıtıcı güvenliği kuralları (T-08) | Kettle'da uyarı yok, 11 dk kesintisizde ve 40 dk ütüde uyarı zamanında, "tanımadım" denen dirençte de uyarı, laptopta uyarı yok |
+| Isıtıcı uyarı kuralları (T-08) | Kettle'da uyarı yok, 11 dk kesintisizde ve 40 dk ütüde uyarı zamanında, "tanımadım" denen dirençte de uyarı, laptopta uyarı yok |
 
-Kodda bir şey değiştiğinde önce bunları çalıştır. Hepsi GEÇTİ ise temel zincir sağlam demektir.
+Kodda bir şey değiştiğinde önce bunları çalıştır. Hepsi geçtiyse temel zincir sağlam demektir.
 
 ### 3.5 Kayıtlar
 
@@ -171,10 +171,10 @@ Kart gelmeden bu sekme boştur.
 | **Temsilci periyot** | Cihaz oturduktan sonraki 10 periyodun (her biri 20 ms, 256 örnek) ortalaması. Öznitelikler bundan hesaplanır. |
 | **V-I eğrisi** | Bir periyot boyunca akımın gerilime karşı çizimi. Yükün "imzası". |
 | **RMS** | Bir dalganın etkin değeri. Ekrandaki "0.73 A" bu. |
-| **Tanımadım / yabancılık skoru** | Model bir kaydın eğitimde gördüklerine ne kadar benzemediğini ölçer. Eşiği aşarsa isim söylemek yerine "tanımadım" der (D-11). |
-| **Rezistif ısıtıcı (muhtemelen …)** | Kettle ile saç kurutmayı emin ayıramadığında verilen dürüst cevap (D-10, D-11). |
+| **Tanımadım / yabancılık skoru** | Model bir kaydın eğitimde gördüklerine ne kadar benzemediğini ölçer. Eşiği aşarsa isim söylemek yerine "tanımadım" der; panelde "tanınmadı" diye yazar (D-11). |
+| **Rezistif ısıtıcı (muhtemelen …)** | Kettle ile saç kurutmayı emin ayıramadığında verilen dürüst cevap; panelde "ısıtıcı (… olabilir)" diye yazar (D-10, D-11). |
 | **Olay** | Akımda ani değişim: takıldı, çıkarıldı ya da kademe değişti (D-12). |
-| **Gecikme** | Cihazın takılmasından karar yazılana kadar geçen süre. Bizde ~1.2 s. |
+| **Tanıma süresi (gecikme)** | Cihazın takılmasından karar yazılana kadar geçen süre. Çoğu cihazda ~1.2 s, motorlularda en fazla 4 s. |
 | **Görülmemiş cihaz** | Eğitimde hiç kaydı bulunmayan cihaz. Dürüst ölçüm yalnızca bunlarla yapılır. |
 | **Simülatör** | Veri setlerindeki kayıtlardan, kartımızın göndereceği baytların aynısını üreten program (T-03). Kart yokken canlı demoyu mümkün kılar. |
 | **Kalibrasyon** | Kartın ofset, ölçek ve faz hatalarını ölçüp düzeltme (D-14, T-06). |
@@ -188,3 +188,5 @@ Kart gelmeden bu sekme boştur.
 | **Kırpılma** | Akım sensörün ölçebileceğinden büyük olunca tepesinin kesilmesi. Güç eksik ölçülür. Sensörden 1 tur geçirmek aralığı iki katına çıkarır (T-07). |
 
 Ayrıntılı açıklamalar: `teori.md` (kayıt numaralarıyla, ör. D-11), `kodlar nasıl çalışıyor.md` (13p: panelin kendisi).
+
+**Görünüm:** Renkler ve tema `.streamlit/config.toml` dosyasında. Panel bu klasörden açılınca okunur.
