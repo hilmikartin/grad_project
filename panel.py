@@ -39,7 +39,23 @@ from src import energy as EN, features as ft, preprocess as pp, train as T  # no
 from src.openset import UNKNOWN  # noqa: E402
 
 st.set_page_config(page_title="Smart plug", layout="wide")
-st.markdown("<style>[data-testid='stAppDeployButton']{display:none}</style>", unsafe_allow_html=True)  # Rerun menüde kalsın
+st.markdown("""<style>
+[data-testid='stAppDeployButton']{display:none}               /* Rerun menüde kalsın, Deploy gizli */
+.block-container{padding-top:3.6rem}
+.hdr{font-size:1.45rem;font-weight:700;letter-spacing:-.01em;line-height:1.2;margin:0}
+.pills{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin:.35rem 0 .1rem}
+.pill{display:inline-block;padding:.12rem .55rem;border-radius:999px;font-size:.78rem;line-height:1.35;
+      background:#f1f3f6;color:#3a3f4a;border:1px solid #e1e4ea;white-space:nowrap}
+.pill b{font-weight:600;color:#1c1c1e}
+.seq-l{font-size:.75rem;color:#6b7280;margin-bottom:.15rem}
+.arr{color:#a0a6b2;font-size:.8rem}
+.k-bos{background:#f4f5f7;color:#6b7280;border-color:#e5e7eb}
+.k-heat{background:#fff1e8;color:#9a3b0b;border-color:#fbd5bd}
+.k-elec{background:#eef0ff;color:#3730a3;border-color:#d4d8fb}
+.k-motor{background:#e9f7ef;color:#166534;border-color:#c6ead4}
+.k-bulb{background:#fff8db;color:#854d0e;border-color:#f6e39b}
+.k-err{background:#fdecec;color:#b3261e;border-color:#f5c2c0}
+</style>""", unsafe_allow_html=True)
 
 NAMES_TR = {"rezistif": "kettle / ısıtıcı", "sac_kurutma": "saç kurutma", "laptop": "laptop",
             "vantilator": "vantilatör", "akkor_ampul": "akkor ampul", "supurge": "süpürge"}
@@ -144,11 +160,14 @@ def run_captured(fn, *a, **kw):
 
 
 # ---------------------------------------------------------------------------
-_h.title(tx("Akıllı priz", "Smart plug"))
 df = table()
-st.caption(tx(f"Eğitim verisi: PLAID, WHITED ve COOLL'dan {len(df)} kayıt, {df.group.nunique()} cihaz, 6 sınıf.",
-              f"Training data: {len(df)} recordings of {df.group.nunique()} devices in 6 classes, "
-              "from PLAID, WHITED and COOLL."))
+_n = lambda v: f"{v:,}".replace(",", "." if not LANG_EN else ",")  # noqa: E731  (1,279 / 1.279)
+_h.markdown(
+    f'<div class="hdr">{tx("Akıllı priz", "Smart plug")}</div><div class="pills">'
+    f'<span class="pill"><b>{_n(len(df))}</b> {tx("kayıt", "recordings")}</span>'
+    f'<span class="pill"><b>{df.group.nunique()}</b> {tx("cihaz", "devices")}</span>'
+    f'<span class="pill"><b>{df.label.nunique()}</b> {tx("sınıf", "classes")}</span>'
+    f'<span class="pill">PLAID · WHITED · COOLL</span></div>', unsafe_allow_html=True)
 tab_e, tab_k, tab_c, tab_t, tab_r = st.tabs([tx("Eğitim ve değerlendirme", "Training and evaluation"),
                                              tx("Tek kayıt", "Single recording"), tx("Canlı demo", "Live demo"),
                                              tx("Testler", "Tests"), tx("Kayıtlar", "Recordings")])
@@ -376,6 +395,45 @@ PRESETS = {          # anahtar: (Türkçe ad, İngilizce ad, senaryo, uyarı sü
     "isitici": ("Isıtıcı uyarıları (kısaltılmış süreler, ~6 dk)", "Heater warnings (shortened times, ~6 min)",
                 "bos:3,rezistif:80,bos:10,utu:240,bos:5", 0.1),
 }
+SEQ_KIND = {"bos": "k-bos", "rezistif": "k-heat", "sac_kurutma": "k-heat", "utu": "k-heat", "isitici": "k-heat",
+            "laptop": "k-elec", "vantilator": "k-motor", "supurge": "k-motor", "akkor_ampul": "k-bulb"}
+
+
+def seq_html(text: str) -> str:
+    """'bos:2,laptop:6,…' → [Boş 2 s] → [laptop 6 s] → … (yalnızca gösterim; simülatör metnin kendisini okur)."""
+    lbl = tx("Dizi", "Sequence")
+    try:
+        from src.simulator import parse_scenario
+        steps = parse_scenario(text)
+    except Exception:                                      # noqa: BLE001
+        return (f'<div class="seq-l">{lbl}</div><div class="pills"><span class="pill k-err">'
+                f'{tx("Dizi okunamadı: ham metni düzelt", "Could not read the sequence: fix the raw text")}</span></div>')
+
+    def name(c):
+        if c == "bos":
+            return tx("Boş", "Idle")
+        if c in TRUTH_NAMES:
+            return TRUTH_NAMES[c]
+        return {"rezistif": "kettle"}.get(c, NAMES.get(c, c))
+
+    def dur(x):
+        return f"{x:g} s" if x < 120 else (f"{x / 60:g} {tx('dk', 'min')}" if x % 60 == 0 else f"{x:g} s")
+
+    parts = [f'<span class="pill {SEQ_KIND.get(c, "")}">{name(c)} <b>{dur(x)}</b></span>' for c, x in steps]
+    total = sum(x for _, x in steps)
+    tot = f"{total:g} s" if total < 120 else f"{total / 60:.1f} {tx('dk', 'min')}"
+    return (f'<div class="seq-l">{lbl} · {tx("toplam", "total")} {tot}</div>'
+            f'<div class="pills">{" <span class=arr>→</span> ".join(parts)}</div>')
+
+
+def wide_button(col, label: str) -> bool:
+    """Sütunu dolduran birincil düğme (eski Streamlit sürümlerinde use_container_width ile)."""
+    try:
+        return col.button(label, type="primary", width="stretch")
+    except TypeError:
+        return col.button(label, type="primary", use_container_width=True)
+
+
 TRUTH_TR = {"utu": "ütü", "isitici": "oda ısıtıcısı"}
 TRUTH_EN = {"utu": "iron", "isitici": "space heater"}
 TRUTH_NAMES = TRUTH_EN if LANG_EN else TRUTH_TR
@@ -414,32 +472,45 @@ def play(scen, seed, honest, scale=1.0, only230=True):
 
 
 with tab_c:
-    preset = st.selectbox(tx("Hazır senaryo", "Preset scenario"), list(PRESETS), key=f"c_preset_{LK}",
-                          format_func=lambda k: PRESETS[k][1] if LANG_EN else PRESETS[k][0])
+    card = st.container(border=True)
+    r1a, r1b, r1c = card.columns([3.2, 0.9, 1.9], vertical_alignment="bottom")
+    preset = r1a.selectbox(tx("Hazır senaryo", "Preset scenario"), list(PRESETS), key=f"c_preset_{LK}",
+                           format_func=lambda k: PRESETS[k][1] if LANG_EN else PRESETS[k][0])
     _, _, p_scen, p_scale = PRESETS[preset]
-    c1, c2, c3, c4 = st.columns([3, 1, 1.3, 1.4])
-    scen = c1.text_input(tx("Senaryo", "Scenario"), p_scen, key=f"scen_{preset}_{LK}",
-                         help=tx("sınıf:saniye, virgülle ayrılmış. bos = priz boş. utu ve isitici termostatla açılıp kapanır.",
-                                 "class:seconds, comma separated. bos = socket empty. Classes: rezistif (kettle), "
-                                 "sac_kurutma (hair dryer), laptop, vantilator (fan), akkor_ampul (bulb), supurge "
-                                 "(vacuum). utu (iron) and isitici (space heater) cycle on a thermostat."))
-    seed = c2.number_input(tx("Tohum", "Seed"), 0, 99, 0, key=f"c_seed_{LK}")
-    honest = c3.checkbox(tx("Görülmemiş cihazlar", "Unseen devices"), True, key=f"c_honest_{LK}",
-                         help=tx("Her sınıftan 2 cihaz eğitimden çıkarılır, demo yalnızca onları oynatır.",
-                                 "Two devices per class are left out of training and the demo plays only those."))
-    only230 = c3.checkbox(tx("Yalnız 230 V cihazlar", "230 V devices only"), True, key=f"c_230_{LK}",
-                          help=tx("Yalnızca 230 V / 50 Hz'de kaydedilmiş cihazlar (WHITED, COOLL; laptoplar BLOND'dan). "
-                                  "Kapalıyken ABD kayıtları (PLAID, 120 V) da gelir.",
-                                  "Only devices recorded at 230 V / 50 Hz (WHITED, COOLL; laptops from BLOND). "
-                                  "When off, US recordings (PLAID, 120 V) are included too."))
-    scale = c4.radio(tx("Uyarı süreleri", "Warning times"), [1.0, 0.1], index=0 if p_scale == 1.0 else 1,
-                     key=f"scale_{preset}_{LK}",
-                     format_func=lambda x: (tx("gerçek (10 / 30 dk)", "real (10 / 30 min)") if x == 1.0
-                                            else tx("10 kat kısa (1 / 3 dk)", "10× shorter (1 / 3 min)")),
-                     help=tx("Yalnızca uyarı eşiklerini kısaltır, termostatın kendisi değişmez.",
-                             "Only shortens the warning thresholds; the thermostat itself is unchanged."))
-    if st.button(tx("Oynat", "Play"), type="primary"):
+    seed = r1b.number_input(tx("Tohum", "Seed"), 0, 99, 0, key=f"c_seed_{LK}")
+    scale = r1c.radio(tx("Uyarı süreleri", "Warning times"), [1.0, 0.1], index=0 if p_scale == 1.0 else 1,
+                      key=f"scale_{preset}_{LK}", horizontal=True,
+                      format_func=lambda x: (tx("gerçek (10 / 30 dk)", "real (10 / 30 min)") if x == 1.0
+                                             else tx("10 kat kısa (1 / 3 dk)", "10× shorter (1 / 3 min)")),
+                      help=tx("Yalnızca uyarı eşiklerini kısaltır, termostatın kendisi değişmez.",
+                              "Only shortens the warning thresholds; the thermostat itself is unchanged."))
+    r2a, r2b, r2c = card.columns([1.6, 4.4, 1.0], vertical_alignment="center")
+    honest = r2a.checkbox(tx("Görülmemiş cihazlar", "Unseen devices"), True, key=f"c_honest_{LK}",
+                          help=tx("Her sınıftan 2 cihaz eğitimden çıkarılır, demo yalnızca onları oynatır.",
+                                  "Two devices per class are left out of training and the demo plays only those."))
+    only230 = r2a.checkbox(tx("Yalnız 230 V cihazlar", "230 V devices only"), True, key=f"c_230_{LK}",
+                           help=tx("Yalnızca 230 V / 50 Hz'de kaydedilmiş cihazlar (WHITED, COOLL; laptoplar BLOND'dan). "
+                                   "Kapalıyken ABD kayıtları (PLAID, 120 V) da gelir.",
+                                   "Only devices recorded at 230 V / 50 Hz (WHITED, COOLL; laptops from BLOND). "
+                                   "When off, US recordings (PLAID, 120 V) are included too."))
+    scen_key = f"scen_{preset}_{LK}"
+    scen = st.session_state.get(scen_key, p_scen)          # ham metin aşağıdaki "Edit raw sequence" kutusunda
+    r2b.markdown(seq_html(scen), unsafe_allow_html=True)
+    play_clicked = wide_button(r2c, tx("▶ Oynat", "▶ Play"))
+    with card.expander(tx("Ham diziyi düzenle", "Edit raw sequence")):
+        scen = st.text_input(tx("Senaryo", "Scenario"), p_scen, key=scen_key, label_visibility="collapsed",
+                             help=tx("sınıf:saniye, virgülle ayrılmış. bos = priz boş. utu ve isitici termostatla açılıp kapanır.",
+                                     "class:seconds, comma separated. bos = socket empty. Classes: rezistif (kettle), "
+                                     "sac_kurutma (hair dryer), laptop, vantilator (fan), akkor_ampul (bulb), supurge "
+                                     "(vacuum). utu (iron) and isitici (space heater) cycle on a thermostat."))
+        st.caption(tx("Biçim: sınıf:saniye, virgülle ayrılmış. bos = priz boş. Sınıflar: rezistif, sac_kurutma, laptop, "
+                      "vantilator, akkor_ampul, supurge; termostatlı: utu, isitici.",
+                      "Format: class:seconds, comma separated. bos = socket empty. Classes: rezistif (kettle), "
+                      "sac_kurutma (hair dryer), laptop, vantilator (fan), akkor_ampul (bulb), supurge (vacuum); "
+                      "thermostat-cycled: utu (iron), isitici (space heater)."))
+    if play_clicked:
         st.session_state["demo"] = (scen, int(seed), bool(honest), float(scale), bool(only230))
+    st.divider()
     if "demo" in st.session_state and len(st.session_state["demo"]) == 5:
         scen, seed, honest, scale, only230 = st.session_state["demo"]
         with st.spinner(tx("Hazırlanıyor (ilk seferde yaklaşık 1 dakika)…", "Preparing (about 1 minute the first time)…")):

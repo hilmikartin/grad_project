@@ -32,7 +32,8 @@ python -m streamlit run panel.py
 |---|---|
 | Eğitim ve değerlendirme · Tek kayıt · Canlı demo · Testler · Kayıtlar | Training and evaluation · Single recording · Live demo · Tests · Recordings |
 | Tohum · Görülmemiş cihazlar · Yalnız 230 V cihazlar · Uyarı süreleri | Seed · Unseen devices · 230 V devices only · Warning times |
-| Oynat · Kaydı aç ve modele sor · Eğit ve değerlendir | Play · Open and classify · Train and evaluate |
+| ▶ Oynat · Kaydı aç ve modele sor · Eğit ve değerlendir | ▶ Play · Open and classify · Train and evaluate |
+| Dizi · Ham diziyi düzenle · Boş | Sequence · Edit raw sequence · Idle |
 | tanınmadı · ısıtıcı (X olabilir) · yabancılık skoru | not recognized · heater (possibly X) · novelty score |
 | takıldı · çıkarıldı · uyarı · tanıma süresi | plugged in · unplugged · warning · time to identify |
 | Güç ve enerji · Aylık fatura · Uyarılar · Isıtıcı oturumları | Power and energy · Monthly bill · Warnings · Heater sessions |
@@ -91,18 +92,20 @@ Ekranda şunlar çıkar:
 
 Simülatör kartın yerine geçer; canlı hat sunumdaki gibi çalışır (T-03, T-04).
 
-1. **Hazır senaryo** seç (senaryo kutusunu doldurur):
+Bütün ayarlar üstteki çerçeveli kartta. İlk satır: **Hazır senaryo**, **Tohum**, **Uyarı süreleri**. İkinci satır: iki onay kutusu, senaryonun renkli kutucuklarla gösterimi (**Dizi**) ve sağda **▶ Oynat** düğmesi. Kutucukların renkleri yük türünü gösterir: gri boş priz, turuncu ısıtıcılar, mor laptop, yeşil motorlar, sarı ampul. Ham metin, kartın altındaki kapalı **Ham diziyi düzenle** bölümünde.
+
+1. **Hazır senaryo** seç (diziyi doldurur):
    - **Dört cihaz:** laptop, kettle, saç kurutma, vantilatör.
    - **Altı sınıf:** altı sınıfın hepsi sırayla.
    - **Isıtıcı uyarıları (kısaltılmış süreler, ~6 dk):** ısıtıcı uyarılarını birkaç dakikada görmek için. Gerçek sürelerle denemek için senaryoya `utu:2400` ya da `isitici:2400` yaz (40 dakikalık akış ~1 dakikada işlenir).
-2. **Senaryo** kutusunda istediğin değişikliği yap: `sınıf:saniye`, virgülle ayrılmış. `bos` = priz boş. Biçim, kutunun yanındaki (?) işaretinde de yazar.
+2. Diziyi değiştirmek için **Ham diziyi düzenle**'yi aç ve metni değiştir: `sınıf:saniye`, virgülle ayrılmış. `bos` = priz boş. Enter'a basınca üstteki kutucuklar güncellenir. Metin okunamazsa kutucukların yerine kırmızı bir uyarı çıkar.
    Örnek: `bos:2,laptop:6,bos:3,rezistif:6,bos:2`
    Sınıf adları: `rezistif` (kettle), `sac_kurutma`, `laptop`, `vantilator`, `akkor_ampul`, `supurge`. Termostatlı ısıtıcılar: `utu`, `isitici` (bir kettle kaydı termostat desenine göre açılıp kapanır).
 3. **Tohum:** Aynı tohum her seferinde aynı kayıtları seçer; farklı tohum farklı cihazlar getirir.
 4. **Uyarı süreleri:** Gerçek (10 dk / 30 dk) ya da 10 kat kısa (1 dk / 3 dk).
 5. **Yalnız 230 V cihazlar** (varsayılan açık): Simülatör yalnızca prizimiz gibi 230 V / 50 Hz'de kaydedilmiş cihazları kullanır: WHITED ve COOLL; laptoplar BLOND'daki Alman laptoplarından (T-09). Kapalıyken ABD (PLAID, 120 V) cihazları da seçilebilir ve seçimlerin çoğu onlardan gelir. Bu mod `results/12_blond_kesitler.npz` dosyasına ihtiyaç duyar.
 6. **Görülmemiş cihazlar:** İşaretliyse her sınıftan 2 cihaz eğitimden çıkarılır ve simülatör yalnızca onları gösterir. Dürüst demo budur; işaretini kaldırırsan sonuç olduğundan iyi görünür.
-7. **Oynat**'a bas.
+7. **▶ Oynat**'a bas.
 
 Grafik şöyle okunur (altında lejant da var):
 - **Siyah çizgi:** akımın RMS'i,
@@ -202,4 +205,4 @@ Kart gelmeden bu sekme boştur.
 
 Ayrıntılı açıklamalar: `teori.md` (kayıt numaralarıyla, ör. D-11), `kodlar nasıl çalışıyor.md` (13p: panelin kendisi).
 
-**Görünüm:** Renkler ve tema `.streamlit/config.toml` dosyasında. Panel bu klasörden açılınca okunur.
+**Görünüm:** Renkler ve tema `.streamlit/config.toml` dosyasında. Panel bu klasörden açılınca okunur. Başlıktaki ve dizideki kutucukların stili `panel.py`'nin başındaki küçük CSS bloğunda.
