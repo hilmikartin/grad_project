@@ -761,6 +761,7 @@ Bütün araçları tarayıcıdan düğmeyle çalıştırmak için. Kendi hesabı
 - **Testler:** `receiver.self_test`, `simulator.self_test`, `calibrate --sim`. Çıktıyı yakalayıp Geçti ya da Kaldı gösterir.
 - **Kayıtlar:** `kayitlar/kayitlar.csv` özeti (T-05) ve `kalibrasyon/kal_*.json` dosyaları (T-06).
 - **Görünüm (12 Aralık):** Ekranda belge kodu (T-xx, D-xx), emoji ve uzun açıklama yok; ayrıntılar `panel-kullanim.md`'de. `human(label)` modelin ham cevabını ekrana çevirir: `UNKNOWN` → "tanınmadı", "rezistif ısıtıcı (muhtemelen sac_kurutma, %54)" → "ısıtıcı (saç kurutma olabilir)". Grafiklerin ortak stili dosyanın başında tek `plt.rcParams.update` ile; renkler ve tema `.streamlit/config.toml`'da. Hesap çağrıları değişmedi.
+- **Dil (12 Aralık):** Sağ üstte English (varsayılan) / Türkçe. Her metin `tx("türkçe", "english")` çiftiyle yazılı; sınıf adları `NAMES_TR` / `NAMES_EN`. `src/alerts.py`'den gelen Türkçe uyarı ve davranış metinleri `msg_en()` ile kalıp eşleştirerek çevriliyor (bilinmeyen biçim olduğu gibi kalır). Widget anahtarlarının sonunda dil eki var (`_en` / `_tr`): dil değişince seçim kutuları yeni dilde baştan kurulur, eski dilin etiketinde takılı kalmaz.
 - Streamlit her tıklamada betiği baştan çalıştırır. Sonuçların kaybolmaması için seçimler `st.session_state`'te tutulur; ağır hesaplar `st.cache_data` / `st.cache_resource` ile önbellekte.
 
 ## 13q. `src/energy.py` ve canlı hattın enerji sayacı — güç, enerji, fatura (T-07)

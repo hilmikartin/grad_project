@@ -11,6 +11,10 @@ Sekmeler:
                             güç, enerji ve aylık fatura etkisi
   Testler                   alıcı, simülatör ve kalibrasyonun kendini sınaması (kart gerekmez)
   Kayıtlar                  prototipten alınan kayıtlar ve kalibrasyon dosyaları
+
+Dil: sağ üstteki seçimle English (varsayılan) ya da Türkçe. Ekrandaki her metin tx("türkçe", "english") çiftiyle
+yazılı; src/ içinden gelen Türkçe mesajlar (ısıtıcı uyarıları, davranış tahmini) msg_en() ile çevriliyor.
+Hesaplar dilden bağımsız. Testlerin konsol çıktısı Türkçe kalır.
 """
 from __future__ import annotations
 
@@ -34,28 +38,89 @@ sys.path.insert(0, str(ROOT))
 from src import energy as EN, features as ft, preprocess as pp, train as T  # noqa: E402
 from src.openset import UNKNOWN  # noqa: E402
 
-st.set_page_config(page_title="Akıllı priz", layout="wide")
+st.set_page_config(page_title="Smart plug", layout="wide")
 st.markdown("<style>[data-testid='stAppDeployButton']{display:none}</style>", unsafe_allow_html=True)  # Rerun menüde kalsın
-NAMES = {"rezistif": "kettle / ısıtıcı", "sac_kurutma": "saç kurutma", "laptop": "laptop",
-         "vantilator": "vantilatör", "akkor_ampul": "akkor ampul", "supurge": "süpürge"}
+
+NAMES_TR = {"rezistif": "kettle / ısıtıcı", "sac_kurutma": "saç kurutma", "laptop": "laptop",
+            "vantilator": "vantilatör", "akkor_ampul": "akkor ampul", "supurge": "süpürge"}
+NAMES_EN = {"rezistif": "kettle / heater", "sac_kurutma": "hair dryer", "laptop": "laptop",
+            "vantilator": "fan", "akkor_ampul": "incandescent bulb", "supurge": "vacuum cleaner"}
 CO, OR, GR, RED = "#1f4fd1", "#d9531e", "#9aa3b8", "#b3261e"
 plt.rcParams.update({"font.size": 9, "axes.titlesize": 10, "axes.titlelocation": "left",
                      "axes.spines.top": False, "axes.spines.right": False,
                      "axes.edgecolor": "#555", "axes.labelcolor": "#333", "xtick.color": "#555",
                      "ytick.color": "#555", "figure.dpi": 110})
 
+# --- dil -------------------------------------------------------------------
+_h, _l = st.columns([6, 1])
+LANG_EN = _l.selectbox("Dil / Language", ["English", "Türkçe"], key="lang", label_visibility="collapsed") == "English"
+NAMES = NAMES_EN if LANG_EN else NAMES_TR
+LK = "en" if LANG_EN else "tr"   # widget anahtarlarına ek: dil değişince seçim kutuları yeni dilde baştan kurulur
+
+
+def tx(tr: str, en: str) -> str:
+    """Ekrandaki metin: seçili dile göre."""
+    return en if LANG_EN else tr
+
+
+_BEHAVIOR_EN = {
+    "ütüye benziyor": "looks like an iron",
+    "kısa termostat döngüleri": "short thermostat cycles",
+    "oda ısıtıcısına benziyor": "looks like a space heater",
+    "uzun termostat döngüleri": "long thermostat cycles",
+    "kettle'a benziyor": "looks like a kettle",
+    "tek seferlik kısa çalışma": "one short run",
+    "uzun süre kesintisiz çalışıyor": "running continuously for a long time",
+    "kettle olamaz; ısıtıcı?": "cannot be a kettle; heater?",
+    "uzun süre kesintisiz çalıştı": "ran continuously for a long time",
+    "kettle değil; ısıtıcı ya da saç kurutma?": "not a kettle; heater or hair dryer?",
+    "henüz belirsiz": "not clear yet",
+}
+
+
+def msg_en(s: str) -> str:
+    """src/alerts.py'nin Türkçe mesajlarını İngilizceye çevirir (bilinmeyen biçim olduğu gibi kalır)."""
+    s = s.replace("⚠ ", "").replace("↻ ", "")
+    for a, b in sorted(_BEHAVIOR_EN.items(), key=lambda kv: -len(kv[0])):
+        s = s.replace(a, b)
+    s = re.sub(r"(\d+) dk (\d+) s", r"\1 min \2 s", s)
+    pats = [
+        (r"Tanınmayan bir cihaz takıldı \(tanımadım\)\.", "An unrecognized device was plugged in."),
+        (r"Aynı ısıtıcı (.+) sonra yeniden açıldı \(termostat\?\)", r"The same heater switched on again after \1 (thermostat?)"),
+        (r"(\d+)\. döngü: termostatlı ısıtıcı davranışı, (.+)", r"Cycle \1: thermostat-controlled heater, \2"),
+        (r"Bir ısıtıcı (.+) süredir hiç kapanmadan çalışıyor\. Kettle bu kadar uzun çalışmaz; açık unutulmuş bir ısıtıcı olabilir\.",
+         r"A heater has been running for \1 without switching off. A kettle never runs this long; a heater may have been left on."),
+        (r"Bir ısıtıcı (.+) süredir termostatla açılıp kapanıyor \((\d+) döngü, (.+)\)\. Ütü ya da ısıtıcı açık mı unutuldu\?",
+         r"A heater has been switching on and off with its thermostat for \1 (\2 cycles, \3). Was an iron or heater left on?"),
+        (r"Isıtıcı oturumu bitti: (\d+) döngü, (.+) boyunca, toplam (.+) açık, ([\d.]+) kWh · (.+)",
+         r"Heater session ended: \1 cycles over \2, on for \3 in total, \4 kWh · \5"),
+    ]
+    for p, r in pats:
+        s, n = re.subn(p, r, s)
+        if n:
+            break
+    return s
+
+
+def msg(s: str) -> str:
+    return msg_en(s) if LANG_EN else s.replace("⚠ ", "").replace("↻ ", "")
+
 
 def human(lbl: str) -> str:
     """Modelin ham cevabını ekrana yazılacak hale getirir.
-    "rezistif ısıtıcı (muhtemelen sac_kurutma, %54)" → "ısıtıcı (saç kurutma olabilir)", UNKNOWN → "tanınmadı"."""
+    "rezistif ısıtıcı (muhtemelen sac_kurutma, %54)" → "ısıtıcı (saç kurutma olabilir)" / "heater (possibly hair dryer)",
+    UNKNOWN → "tanınmadı" / "not recognized"."""
     if not lbl:
         return ""
     if lbl == UNKNOWN:
-        return "tanınmadı"
+        return tx("tanınmadı", "not recognized")
     if lbl.startswith("rezistif ısıtıcı"):
         m = re.search(r"muhtemelen ([a-z_]+)", lbl)
         guess = NAMES.get(m.group(1), m.group(1)) if m else ""
-        return f"ısıtıcı ({guess.replace('kettle / ısıtıcı', 'kettle')} olabilir)" if guess else "ısıtıcı"
+        guess = guess.replace("kettle / ısıtıcı", "kettle").replace("kettle / heater", "kettle")
+        if not guess:
+            return tx("ısıtıcı", "heater")
+        return tx(f"ısıtıcı ({guess} olabilir)", f"heater (possibly {guess})")
     return NAMES.get(lbl, lbl)
 
 
@@ -79,10 +144,16 @@ def run_captured(fn, *a, **kw):
 
 
 # ---------------------------------------------------------------------------
-st.title("Akıllı priz")
+_h.title(tx("Akıllı priz", "Smart plug"))
 df = table()
-st.caption(f"Eğitim verisi: PLAID, WHITED ve COOLL'dan {len(df)} kayıt, {df.group.nunique()} cihaz, 6 sınıf.")
-tab_e, tab_k, tab_c, tab_t, tab_r = st.tabs(["Eğitim ve değerlendirme", "Tek kayıt", "Canlı demo", "Testler", "Kayıtlar"])
+st.caption(tx(f"Eğitim verisi: PLAID, WHITED ve COOLL'dan {len(df)} kayıt, {df.group.nunique()} cihaz, 6 sınıf.",
+              f"Training data: {len(df)} recordings of {df.group.nunique()} devices in 6 classes, "
+              "from PLAID, WHITED and COOLL."))
+tab_e, tab_k, tab_c, tab_t, tab_r = st.tabs([tx("Eğitim ve değerlendirme", "Training and evaluation"),
+                                             tx("Tek kayıt", "Single recording"), tx("Canlı demo", "Live demo"),
+                                             tx("Testler", "Tests"), tx("Kayıtlar", "Recordings")])
+FSET_EN = {"olceksiz": "shape only", "olceksiz+mutlak": "shape + magnitude",
+           "olceksiz+acilis": "shape + turn-on", "hepsi": "all"}
 
 
 # --- 1. Eğitim ve değerlendirme -------------------------------------------
@@ -99,26 +170,39 @@ with tab_e:
         models = ["RF", "XGB"]
     except ImportError:
         models = ["RF"]
-    model = c1.selectbox("Model", models, help=None if len(models) == 2 else
-                         "XGBoost kurulu değil; kurmak için: pip install xgboost")
-    fset = c2.selectbox("Öznitelik seti", list(T.FEATURE_SETS), index=list(T.FEATURE_SETS).index("hepsi"))
-    split = c3.selectbox("Bölme", ["cihaz", "rastgele"],
-                         help="cihaz: test edilen cihaz eğitimde hiç yok. rastgele: aynı cihazın kayıtları iki tarafa da düşebilir.")
-    n_seeds = c4.slider("Tohum sayısı", 1, 10, 3, help="Raporlanan sonuçlar 10 tohumla. Az tohum hızlı ama sonuç daha çok oynar.")
-    if st.button("Eğit ve değerlendir", type="primary"):
+    model = c1.selectbox("Model", models, key=f"e_model_{LK}", help=None if len(models) == 2 else
+                         tx("XGBoost kurulu değil; kurmak için: pip install xgboost",
+                            "XGBoost is not installed: pip install xgboost"))
+    fset = c2.selectbox(tx("Öznitelik seti", "Feature set"), list(T.FEATURE_SETS), key=f"e_fset_{LK}",
+                        index=list(T.FEATURE_SETS).index("hepsi"),
+                        format_func=lambda k: FSET_EN[k] if LANG_EN else k)
+    split = c3.selectbox(tx("Bölme", "Split"), ["cihaz", "rastgele"], key=f"e_split_{LK}",
+                         format_func=lambda k: {"cihaz": "by device", "rastgele": "random"}[k] if LANG_EN else k,
+                         help=tx("cihaz: test edilen cihaz eğitimde hiç yok. rastgele: aynı cihazın kayıtları iki tarafa da düşebilir.",
+                                 "by device: the tested device is never in the training set. "
+                                 "random: recordings of the same device can end up on both sides."))
+    n_seeds = c4.slider(tx("Tohum sayısı", "Seeds"), 1, 10, 3, key=f"e_seeds_{LK}",
+                        help=tx("Raporlanan sonuçlar 10 tohumla. Az tohum hızlı ama sonuç daha çok oynar.",
+                                "Reported results use 10 seeds. Fewer seeds are faster but less stable."))
+    if st.button(tx("Eğit ve değerlendir", "Train and evaluate"), type="primary"):
         st.session_state["egitim"] = (model, fset, split, n_seeds)
     if "egitim" in st.session_state:
         model, fset, split, n_seeds = st.session_state["egitim"]
-        st.caption(f"{model}, {fset} öznitelikleri, {split} bölme, {n_seeds} tohum")
-        with st.spinner("Çapraz doğrulama sürüyor…"):
+        st.caption(tx(f"{model}, {fset} öznitelikleri, {split} bölme, {n_seeds} tohum",
+                      f"{model}, {FSET_EN[fset]} features, "
+                      f"{ {'cihaz': 'by-device', 'rastgele': 'random'}[split]} split, {n_seeds} seeds"))
+        with st.spinner(tx("Çapraz doğrulama sürüyor…", "Running cross-validation…")):
             s, cm, classes, per_seed = evaluate(model, fset, split, n_seeds)
         m1, m2, m3 = st.columns(3)
-        m1.metric("Makro F1", f"{s['makro_f1_ort']:.3f}")
-        m2.metric("Tohumlar arası std", f"{s['makro_f1_std']:.3f}" if n_seeds > 1 else "–")
-        m3.metric("Doğruluk, 50 Hz kayıtlar", f"{s['dogruluk_50hz_ort']:.3f}")
-        st.caption("Karşılaştırma için: RF, hepsi, cihaz bölme, 10 tohum → 0.900 ± 0.018.")
+        m1.metric(tx("Makro F1", "Macro F1"), f"{s['makro_f1_ort']:.3f}")
+        m2.metric(tx("Tohumlar arası std", "Std across seeds"), f"{s['makro_f1_std']:.3f}" if n_seeds > 1 else "–")
+        m3.metric(tx("Doğruluk, 50 Hz kayıtlar", "Accuracy, 50 Hz recordings"), f"{s['dogruluk_50hz_ort']:.3f}")
+        st.caption(tx("Karşılaştırma için: RF, hepsi, cihaz bölme, 10 tohum → 0.900 ± 0.018.",
+                      "For reference: RF, all features, by-device split, 10 seeds → 0.900 ± 0.018."))
         if split == "rastgele":
-            st.caption("Rastgele bölmede aynı cihaz hem eğitimde hem testte olabilir, bu yüzden sonuç olduğundan iyi görünür.")
+            st.caption(tx("Rastgele bölmede aynı cihaz hem eğitimde hem testte olabilir, bu yüzden sonuç olduğundan iyi görünür.",
+                          "With a random split the same device can be in both training and test sets, "
+                          "so the result looks better than it is."))
         a, b = st.columns(2)
         f1 = pd.Series({NAMES[c]: s[f"f1_{c}"] for c in classes}).sort_values()
         fig, ax = plt.subplots(figsize=(6.5, 3.8))
@@ -126,7 +210,7 @@ with tab_e:
         for y, v in enumerate(f1.values):
             ax.text(v + 0.01, y, f"{v:.2f}", va="center", fontsize=9)
         ax.set_xlim(0, 1.1)
-        ax.set_title("Sınıf F1")
+        ax.set_title(tx("Sınıf F1", "F1 per class"))
         a.pyplot(fig, clear_figure=True)
         cmn = cm / cm.sum(1, keepdims=True)
         fig, ax = plt.subplots(figsize=(6.5, 5.0))
@@ -139,14 +223,19 @@ with tab_e:
                 if cmn[i, j] >= 0.01:
                     ax.text(j, i, f"{cmn[i, j]:.2f}", ha="center", va="center", fontsize=8,
                             color="white" if cmn[i, j] > 0.5 else "black")
-        ax.set_xlabel("tahmin")
-        ax.set_ylabel("gerçek")
-        ax.set_title("Karışıklık matrisi (satırlar 1'e tamamlanır)")
+        ax.set_xlabel(tx("tahmin", "predicted"))
+        ax.set_ylabel(tx("gerçek", "true"))
+        ax.set_title(tx("Karışıklık matrisi (satırlar 1'e tamamlanır)", "Confusion matrix (rows sum to 1)"))
         b.pyplot(fig, clear_figure=True)
-        with st.expander("Tohum başına sonuçlar"):
-            st.dataframe(per_seed.round(3), hide_index=True)
+        with st.expander(tx("Tohum başına sonuçlar", "Results per seed")):
+            ps = per_seed.round(3)
+            if LANG_EN:
+                ps = ps.rename(columns=lambda c: {"makro_f1": "macro F1", "dogruluk": "accuracy",
+                                                  "dogruluk_50hz": "accuracy, 50 Hz"}.get(c, c))
+            st.dataframe(ps, hide_index=True)
     else:
-        st.caption("RF, hepsi, cihaz bölme ve 3 tohumla yaklaşık 30–60 saniye sürer.")
+        st.caption(tx("RF, hepsi, cihaz bölme ve 3 tohumla yaklaşık 30–60 saniye sürer.",
+                      "RF, all features, by-device split and 3 seeds take about 30–60 seconds."))
 
 
 # --- 2. Tek kayıt ---------------------------------------------------------
@@ -167,29 +256,32 @@ def load_clip(dataset, rid, orig_label):
 
 with tab_k:
     c1, c2, c3 = st.columns([1, 1, 2])
-    ds = c1.selectbox("Veri seti", sorted(df.dataset.unique()))
+    ds = c1.selectbox(tx("Veri seti", "Dataset"), sorted(df.dataset.unique()), key=f"k_ds_{LK}")
     sub = df[df.dataset == ds]
-    lab = c2.selectbox("Sınıf", sorted(sub.label.unique()), format_func=lambda x: NAMES.get(x, x))
+    lab = c2.selectbox(tx("Sınıf", "Class"), sorted(sub.label.unique()), key=f"k_lab_{LK}", format_func=lambda x: NAMES.get(x, x))
     sub = sub[sub.label == lab]
-    pick = c3.selectbox("Kayıt", sub.index, format_func=lambda k: f"{sub.loc[k, 'group']} · rid {sub.loc[k, 'rid']}")
-    if st.button("Kaydı aç ve modele sor", type="primary"):
+    pick = c3.selectbox(tx("Kayıt", "Recording"), sub.index, key=f"k_pick_{LK}",
+                        format_func=lambda k: f"{sub.loc[k, 'group']} · rid {sub.loc[k, 'rid']}")
+    if st.button(tx("Kaydı aç ve modele sor", "Open and classify"), type="primary"):
         st.session_state["kayit"] = int(pick)
     if "kayit" in st.session_state:
         row = df.loc[st.session_state["kayit"]]
-        with st.spinner("Kayıt okunuyor…"):
+        with st.spinner(tx("Kayıt okunuyor…", "Reading the recording…")):
             try:
                 rec = load_clip(row.dataset, int(row.rid), row.orig_label)
             except FileNotFoundError as e:
                 st.error(str(e))
                 st.stop()
         if rec is None:
-            st.error("Ham kayıt bulunamadı (data/ klasöründe bu veri seti var mı?).")
+            st.error(tx("Ham kayıt bulunamadı (data/ klasöründe bu veri seti var mı?).",
+                        "Raw recording not found (is this dataset in the data/ folder?)."))
         else:
             v, i, fs, fg = rec
             p = pp.process_record(v, i, fs, fg)
             fv = ft.feature_vector(p.v_cycle, p.i_cycle)
             fv.update(ft.transient_features(p.I, p.steady, p.f_est))
-            with st.spinner(f"Model, bu cihaz ({row.group}) hariç eğitiliyor…"):
+            with st.spinner(tx(f"Model, bu cihaz ({row.group}) hariç eğitiliyor…",
+                               f"Training the model without this device ({row.group})…")):
                 clf = model_without(row.group)
             x = np.array([[fv.get(c, np.nan) for c in T.FEATURE_SETS["hepsi"]]])
             x[0, ~np.isfinite(x[0])] = clf.median_[~np.isfinite(x[0])]
@@ -198,16 +290,21 @@ with tab_k:
             z = float(clf.unknown_score(x)[0])
             ok = out == row.label or (out.startswith("rezistif ısıtıcı") and row.label in ("rezistif", "sac_kurutma"))
             m1, m2, m3 = st.columns(3)
-            m1.metric("Gerçek", NAMES[row.label])
-            m2.metric("Model", human(out))
-            m2.markdown(":green[doğru]" if ok else ":red[yanlış]")
-            m3.metric("Yabancılık skoru", f"{z:+.2f}",
-                      help="Kayıt, eğitimde görülen cihazlara ne kadar benzemiyor. Eşiği aşarsa model isim vermez.")
-            m3.caption(f"eşik {clf.threshold_:+.2f}")
+            m1.metric(tx("Gerçek", "True class"), NAMES[row.label])
+            m2.metric(tx("Model", "Model"), human(out))
+            m2.markdown(tx(":green[doğru]", ":green[correct]") if ok else tx(":red[yanlış]", ":red[wrong]"))
+            m3.metric(tx("Yabancılık skoru", "Novelty score"), f"{z:+.2f}",
+                      help=tx("Kayıt, eğitimde görülen cihazlara ne kadar benzemiyor. Eşiği aşarsa model isim vermez.",
+                              "How unlike the training devices this recording is. Above the threshold the model "
+                              "gives no name."))
+            m3.caption(tx(f"eşik {clf.threshold_:+.2f}", f"threshold {clf.threshold_:+.2f}"))
             h = EN.default_hours(row.label)
             kwh, tl = EN.monthly(fv["p"], h)
-            st.markdown(f"**{fv['p']:.0f} W**, {fv['irms']:.2f} A, {float(np.sqrt(np.mean(p.v_cycle ** 2))):.0f} V. "
-                        f"Günde {h:g} saat kullanılırsa ayda {kwh:.1f} kWh, yaklaşık {tl:.0f} TL.")
+            vr = float(np.sqrt(np.mean(p.v_cycle ** 2)))
+            st.markdown(tx(f"**{fv['p']:.0f} W**, {fv['irms']:.2f} A, {vr:.0f} V. "
+                           f"Günde {h:g} saat kullanılırsa ayda {kwh:.1f} kWh, yaklaşık {tl:.0f} TL.",
+                           f"**{fv['p']:.0f} W**, {fv['irms']:.2f} A, {vr:.0f} V. "
+                           f"Used {h:g} h a day: {kwh:.1f} kWh, about {tl:.0f} TL per month."))
             a, b, c = st.columns(3)
             n = int(round(fs / fg))
             on = np.argmax(np.sqrt(np.mean(p.I ** 2, 1)) > 0.1 * np.median(np.sqrt(np.mean(p.I[p.steady] ** 2, 1))))
@@ -218,7 +315,7 @@ with tab_k:
             ax.plot(t, i[seg], color=CO, lw=1)
             ax.set_xlabel("ms")
             ax.set_ylabel("A")
-            ax.set_title("Açılış (ham akım)")
+            ax.set_title(tx("Açılış (ham akım)", "Turn-on (raw current)"))
             a.pyplot(fig, clear_figure=True)
             fig, ax = plt.subplots(figsize=(4.6, 3))
             ph = np.arange(256) / 256 * 360
@@ -226,35 +323,40 @@ with tab_k:
             ax2.spines["right"].set_visible(True)
             ax.plot(ph, p.v_cycle, color=GR, lw=1)
             ax2.plot(ph, p.i_cycle, color=CO, lw=1.6)
-            ax.set_xlabel("periyot içinde açı [°]")
+            ax.set_xlabel(tx("periyot içinde açı [°]", "phase angle [°]"))
             ax.set_ylabel("V", color=GR)
             ax2.set_ylabel("A", color=CO)
-            ax.set_title("Bir periyot (10 periyot ortalaması)")
+            ax.set_title(tx("Bir periyot (10 periyot ortalaması)", "One cycle (average of 10 cycles)"))
             b.pyplot(fig, clear_figure=True)
             fig, ax = plt.subplots(figsize=(4.6, 3))
             ax.plot(p.v_cycle, p.i_cycle, color=CO, lw=1.4)
             ax.set_xlabel("V")
             ax.set_ylabel("A")
-            ax.set_title("V-I eğrisi")
+            ax.set_title(tx("V-I eğrisi", "V-I trajectory"))
             c.pyplot(fig, clear_figure=True)
             a, b = st.columns(2)
             pr = pd.Series(proba, index=[NAMES[c] for c in clf.classes]).sort_values(ascending=False)
             fig, ax = plt.subplots(figsize=(6.4, 3.4))
             ax.barh(pr.index[::-1], pr.values[::-1], color=CO, height=0.6)
             ax.set_xlim(0, 1)
-            ax.set_title("Sınıf olasılıkları")
+            ax.set_title(tx("Sınıf olasılıkları", "Class probabilities"))
             a.pyplot(fig, clear_figure=True)
-            pct = lambda v: f"%{100 * v:.1f}"  # noqa: E731
-            rows = [("irms", "Akım (RMS)", lambda v: f"{v:.2f} A"), ("p", "Aktif güç", lambda v: f"{v:.0f} W"),
-                    ("pf", "Güç faktörü", lambda v: f"{v:.3f}"), ("thd", "THD", pct),
-                    ("crest", "Tepe faktörü", lambda v: f"{v:.2f}"), ("h3_oran", "3. harmonik / temel", pct),
-                    ("h5_oran", "5. harmonik / temel", pct), ("acilis_tepe", "Açılış tepesi / kararlı", lambda v: f"{v:.2f}"),
-                    ("oturma_s", "Oturma süresi", lambda v: f"{v:.2f} s"),
-                    ("kayma_25", "25 periyot sonra fark", lambda v: f"%{100 * v:+.1f}")]
-            b.markdown("**Öznitelikler**")
-            b.dataframe(pd.DataFrame([{"": name, "değer": f(float(fv[k])), "kodda": k} for k, name, f in rows]),
-                        hide_index=True)
-            st.caption("Model bu cihazın hiçbir kaydını görmeden eğitildi.")
+            pct = lambda v: tx(f"%{100 * v:.1f}", f"{100 * v:.1f}%")  # noqa: E731
+            rows = [("irms", tx("Akım (RMS)", "Current (RMS)"), lambda v: f"{v:.2f} A"),
+                    ("p", tx("Aktif güç", "Active power"), lambda v: f"{v:.0f} W"),
+                    ("pf", tx("Güç faktörü", "Power factor"), lambda v: f"{v:.3f}"), ("thd", "THD", pct),
+                    ("crest", tx("Tepe faktörü", "Crest factor"), lambda v: f"{v:.2f}"),
+                    ("h3_oran", tx("3. harmonik / temel", "3rd harmonic / fundamental"), pct),
+                    ("h5_oran", tx("5. harmonik / temel", "5th harmonic / fundamental"), pct),
+                    ("acilis_tepe", tx("Açılış tepesi / kararlı", "Turn-on peak / steady"), lambda v: f"{v:.2f}"),
+                    ("oturma_s", tx("Oturma süresi", "Settling time"), lambda v: f"{v:.2f} s"),
+                    ("kayma_25", tx("25 periyot sonra fark", "Change after 25 cycles"),
+                     lambda v: tx(f"%{100 * v:+.1f}", f"{100 * v:+.1f}%"))]
+            b.markdown(tx("**Öznitelikler**", "**Features**"))
+            b.dataframe(pd.DataFrame([{"": name, tx("değer", "value"): f(float(fv[k])), tx("kodda", "in code"): k}
+                                      for k, name, f in rows]), hide_index=True)
+            st.caption(tx("Model bu cihazın hiçbir kaydını görmeden eğitildi.",
+                          "The model was trained without any recording of this device."))
 
 
 # --- 3. Canlı demo ---------------------------------------------------------
@@ -265,14 +367,20 @@ def live_model(holdout: bool, seed: int, only230: bool = False):
     return train_model(hold, seed), hold
 
 
-PRESETS = {
-    "Dört cihaz": ("bos:2,laptop:6,bos:3,rezistif:6,bos:3,sac_kurutma:6,bos:3,vantilator:6,bos:2", 1.0),
-    "Altı sınıf": ("bos:2,laptop:8,bos:3,vantilator:8,bos:3,akkor_ampul:8,bos:3,supurge:8,bos:3,"
-                                     "rezistif:8,bos:3,sac_kurutma:8,bos:2", 1.0),
-    "Isıtıcı uyarıları (kısaltılmış süreler, ~6 dk)": ("bos:3,rezistif:80,bos:10,utu:240,bos:5", 0.1),
+PRESETS = {          # anahtar: (Türkçe ad, İngilizce ad, senaryo, uyarı süresi ölçeği)
+    "dort": ("Dört cihaz", "Four devices",
+             "bos:2,laptop:6,bos:3,rezistif:6,bos:3,sac_kurutma:6,bos:3,vantilator:6,bos:2", 1.0),
+    "alti": ("Altı sınıf", "All six classes",
+             "bos:2,laptop:8,bos:3,vantilator:8,bos:3,akkor_ampul:8,bos:3,supurge:8,bos:3,"
+             "rezistif:8,bos:3,sac_kurutma:8,bos:2", 1.0),
+    "isitici": ("Isıtıcı uyarıları (kısaltılmış süreler, ~6 dk)", "Heater warnings (shortened times, ~6 min)",
+                "bos:3,rezistif:80,bos:10,utu:240,bos:5", 0.1),
 }
-TRUTH_NAMES = {"utu": "ütü", "isitici": "oda ısıtıcısı"}
-EVENT = {"takildi": "takıldı", "degisti": "değişti", "cikarildi": "çıkarıldı", "uyari": "uyarı"}
+TRUTH_TR = {"utu": "ütü", "isitici": "oda ısıtıcısı"}
+TRUTH_EN = {"utu": "iron", "isitici": "space heater"}
+TRUTH_NAMES = TRUTH_EN if LANG_EN else TRUTH_TR
+EVENT = ({"takildi": "plugged in", "degisti": "changed", "cikarildi": "unplugged", "uyari": "warning"} if LANG_EN else
+         {"takildi": "takıldı", "degisti": "değişti", "cikarildi": "çıkarıldı", "uyari": "uyarı"})
 
 
 @st.cache_data(show_spinner=False, max_entries=8)
@@ -306,32 +414,43 @@ def play(scen, seed, honest, scale=1.0, only230=True):
 
 
 with tab_c:
-    preset = st.selectbox("Hazır senaryo", list(PRESETS))
-    p_scen, p_scale = PRESETS[preset]
+    preset = st.selectbox(tx("Hazır senaryo", "Preset scenario"), list(PRESETS), key=f"c_preset_{LK}",
+                          format_func=lambda k: PRESETS[k][1] if LANG_EN else PRESETS[k][0])
+    _, _, p_scen, p_scale = PRESETS[preset]
     c1, c2, c3, c4 = st.columns([3, 1, 1.3, 1.4])
-    scen = c1.text_input("Senaryo", p_scen, key=f"scen_{preset}",
-                         help="sınıf:saniye, virgülle ayrılmış. bos = priz boş. utu ve isitici termostatla açılıp kapanır.")
-    seed = c2.number_input("Tohum", 0, 99, 0)
-    honest = c3.checkbox("Görülmemiş cihazlar", True,
-                         help="Her sınıftan 2 cihaz eğitimden çıkarılır, demo yalnızca onları oynatır.")
-    only230 = c3.checkbox("Yalnız 230 V cihazlar", True,
-                          help="Yalnızca 230 V / 50 Hz'de kaydedilmiş cihazlar (WHITED, COOLL; laptoplar BLOND'dan). "
-                               "Kapalıyken ABD kayıtları (PLAID, 120 V) da gelir.")
-    scale = c4.radio("Uyarı süreleri", [1.0, 0.1], index=0 if p_scale == 1.0 else 1, key=f"scale_{preset}",
-                     format_func=lambda x: "gerçek (10 / 30 dk)" if x == 1.0 else "10 kat kısa (1 / 3 dk)",
-                     help="Yalnızca uyarı eşiklerini kısaltır, termostatın kendisi değişmez.")
-    if st.button("Oynat", type="primary"):
+    scen = c1.text_input(tx("Senaryo", "Scenario"), p_scen, key=f"scen_{preset}_{LK}",
+                         help=tx("sınıf:saniye, virgülle ayrılmış. bos = priz boş. utu ve isitici termostatla açılıp kapanır.",
+                                 "class:seconds, comma separated. bos = socket empty. Classes: rezistif (kettle), "
+                                 "sac_kurutma (hair dryer), laptop, vantilator (fan), akkor_ampul (bulb), supurge "
+                                 "(vacuum). utu (iron) and isitici (space heater) cycle on a thermostat."))
+    seed = c2.number_input(tx("Tohum", "Seed"), 0, 99, 0, key=f"c_seed_{LK}")
+    honest = c3.checkbox(tx("Görülmemiş cihazlar", "Unseen devices"), True, key=f"c_honest_{LK}",
+                         help=tx("Her sınıftan 2 cihaz eğitimden çıkarılır, demo yalnızca onları oynatır.",
+                                 "Two devices per class are left out of training and the demo plays only those."))
+    only230 = c3.checkbox(tx("Yalnız 230 V cihazlar", "230 V devices only"), True, key=f"c_230_{LK}",
+                          help=tx("Yalnızca 230 V / 50 Hz'de kaydedilmiş cihazlar (WHITED, COOLL; laptoplar BLOND'dan). "
+                                  "Kapalıyken ABD kayıtları (PLAID, 120 V) da gelir.",
+                                  "Only devices recorded at 230 V / 50 Hz (WHITED, COOLL; laptops from BLOND). "
+                                  "When off, US recordings (PLAID, 120 V) are included too."))
+    scale = c4.radio(tx("Uyarı süreleri", "Warning times"), [1.0, 0.1], index=0 if p_scale == 1.0 else 1,
+                     key=f"scale_{preset}_{LK}",
+                     format_func=lambda x: (tx("gerçek (10 / 30 dk)", "real (10 / 30 min)") if x == 1.0
+                                            else tx("10 kat kısa (1 / 3 dk)", "10× shorter (1 / 3 min)")),
+                     help=tx("Yalnızca uyarı eşiklerini kısaltır, termostatın kendisi değişmez.",
+                             "Only shortens the warning thresholds; the thermostat itself is unchanged."))
+    if st.button(tx("Oynat", "Play"), type="primary"):
         st.session_state["demo"] = (scen, int(seed), bool(honest), float(scale), bool(only230))
     if "demo" in st.session_state and len(st.session_state["demo"]) == 5:
         scen, seed, honest, scale, only230 = st.session_state["demo"]
-        with st.spinner("Hazırlanıyor (ilk seferde yaklaşık 1 dakika)…"):
+        with st.spinner(tx("Hazırlanıyor (ilk seferde yaklaşık 1 dakika)…", "Preparing (about 1 minute the first time)…")):
             try:
                 res = play(scen, seed, honest, scale, only230)
             except FileNotFoundError as e:
                 st.error(str(e))
                 st.stop()
         if res is None:
-            st.error("Senaryo okunamadı. Örnek biçim: laptop:6,bos:3,kettle yerine rezistif:6")
+            st.error(tx("Senaryo okunamadı. Örnek biçim: laptop:6,bos:3,rezistif:6",
+                        "Could not read the scenario. Example: laptop:6,bos:3,rezistif:6"))
             st.stop()
         msgs, segs, rms, sess, eps = res
         m = len(rms)
@@ -364,17 +483,17 @@ with tab_c:
                 last_ans = None
             if mm.kind == "uyari":
                 ax.axvline(mm.t / u, color=RED, lw=1.8)
-                ax.text(mm.t / u, top * 1.13, " uyarı", color=RED, fontsize=9, va="bottom")
-        ax.set_xlabel("dakika" if long_ else "saniye")
-        ax.set_ylabel("akım RMS [A]")
+                ax.text(mm.t / u, top * 1.13, " " + EVENT["uyari"], color=RED, fontsize=9, va="bottom")
+        ax.set_xlabel(tx("dakika", "minutes") if long_ else tx("saniye", "seconds"))
+        ax.set_ylabel(tx("akım RMS [A]", "current RMS [A]"))
         ax.set_ylim(0, top * 1.12)
         ax.set_xlim(0, tt[-1] if len(tt) else 1)
         ax.spines["top"].set_visible(False)
-        handles = [Patch(color=CO, alpha=0.15, label="gerçekte takılı (mavi yazı)"),
-                   Line2D([], [], color=CO, ls="--", lw=1, label="modelin kararı (siyah yazı)"),
-                   Line2D([], [], color=GR, ls="--", lw=1, label="çıkarıldı")]
+        handles = [Patch(color=CO, alpha=0.15, label=tx("gerçekte takılı (mavi yazı)", "actually plugged in (blue text)")),
+                   Line2D([], [], color=CO, ls="--", lw=1, label=tx("modelin kararı (siyah yazı)", "model's decision (black text)")),
+                   Line2D([], [], color=GR, ls="--", lw=1, label=EVENT["cikarildi"])]
         if any(x.kind == "uyari" for x in msgs):
-            handles.append(Line2D([], [], color=RED, lw=1.8, label="uyarı"))
+            handles.append(Line2D([], [], color=RED, lw=1.8, label=EVENT["uyari"]))
         ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=len(handles),
                   frameon=False, fontsize=8.5)
         st.pyplot(fig, clear_figure=True)
@@ -388,111 +507,137 @@ with tab_c:
                 cur = human(x.label)
             if x.kind not in EVENT:
                 continue
-            rows.append({"zaman": mmss(x.t), "olay": EVENT[x.kind],
-                         "cihaz": x.text if x.kind == "uyari" else cur,
-                         "güç [W]": num(x.p_w, ".0f"),
-                         "açık kaldı [s]": num(x.duration_s, ".1f"), "enerji [Wh]": num(x.energy_wh, ".2f"),
-                         "tanıma süresi [s]": num(x.latency_s, ".1f")})
+            rows.append({tx("zaman", "time"): mmss(x.t), tx("olay", "event"): EVENT[x.kind],
+                         tx("cihaz", "device"): tx("ısıtıcı (Uyarılar'a bak)", "heater (see Warnings)")
+                         if x.kind == "uyari" else cur,
+                         tx("güç [W]", "power [W]"): num(x.p_w, ".0f"),
+                         tx("açık kaldı [s]", "on for [s]"): num(x.duration_s, ".1f"),
+                         tx("enerji [Wh]", "energy [Wh]"): num(x.energy_wh, ".2f"),
+                         tx("tanıma süresi [s]", "time to identify [s]"): num(x.latency_s, ".1f")})
             if x.kind == "cikarildi":
                 cur = ""
         st.dataframe(pd.DataFrame(rows), hide_index=True)
         if infos:
-            with st.expander(f"Diğer mesajlar ({len(infos)})"):
+            with st.expander(tx(f"Diğer mesajlar ({len(infos)})", f"Other messages ({len(infos)})")):
                 for x in infos:
-                    st.text(f"{mmss(x.t)}  {x.text.lstrip('↻ ')}")
-        truth = [{"cihaz": TRUTH_NAMES.get(s.tag, NAMES.get(s.label, s.label)), "kayıt": s.group,
-                  "takıldığı an [s]": round(s.onset / 12800, 1)} for s in segs if s.label != "bos"]
-        with st.expander("Gerçekte takılanlar"):
+                    st.text(f"{mmss(x.t)}  {msg(x.text)}")
+        truth = [{tx("cihaz", "device"): TRUTH_NAMES.get(s.tag, NAMES.get(s.label, s.label)),
+                  tx("kayıt", "recording"): s.group,
+                  tx("takıldığı an [s]", "plugged in at [s]"): round(s.onset / 12800, 1)} for s in segs if s.label != "bos"]
+        with st.expander(tx("Gerçekte takılanlar", "What was actually plugged in")):
             st.dataframe(pd.DataFrame(truth), hide_index=True)
 
         # --- güç, enerji ve fatura (T-07) ---
-        st.subheader("Güç ve enerji")
+        st.subheader(tx("Güç ve enerji", "Power and energy"))
         if not sess:
-            st.caption("Bu akışta takılan cihaz yok.")
+            st.caption(tx("Bu akışta takılan cihaz yok.", "No device was plugged in during this run."))
         else:
             st.dataframe(pd.DataFrame([{
-                "cihaz": human(x["cihaz"]),
-                "açık kaldı [s]": round(x["sure_s"], 1),
-                "ortalama güç [W]": round(x["p_w"]),
-                "gerilim [V]": round(x["vrms"]),
-                "enerji [Wh]": round(x["wh"], 3),
-                **({"": "hâlâ takılı" if x.get("acik") else ""} if any(y.get("acik") for y in sess) else {})}
+                tx("cihaz", "device"): human(x["cihaz"]),
+                tx("açık kaldı [s]", "on for [s]"): round(x["sure_s"], 1),
+                tx("ortalama güç [W]", "average power [W]"): round(x["p_w"]),
+                tx("gerilim [V]", "voltage [V]"): round(x["vrms"]),
+                tx("enerji [Wh]", "energy [Wh]"): round(x["wh"], 3),
+                **({"": tx("hâlâ takılı", "still plugged in") if x.get("acik") else ""}
+                   if any(y.get("acik") for y in sess) else {})}
                 for x in sess]), hide_index=True)
-            note = f"Toplam {sum(x['wh'] for x in sess):.2f} Wh."
+            note = tx(f"Toplam {sum(x['wh'] for x in sess):.2f} Wh.", f"Total {sum(x['wh'] for x in sess):.2f} Wh.")
             if any(x["vrms"] < 170 for x in sess):
-                note += " 120 V'ta kaydedilmiş cihazların gücü Türkiye'deki halinden farklıdır."
+                note += tx(" 120 V'ta kaydedilmiş cihazların gücü Türkiye'deki halinden farklıdır.",
+                           " Devices recorded at 120 V draw different power than they would at 230 V.")
             st.caption(note)
 
-            st.subheader("Aylık fatura")
+            st.subheader(tx("Aylık fatura", "Monthly bill"))
             c1, c2 = st.columns([1, 3])
-            tariff = c1.number_input("Birim fiyat [TL/kWh]", 0.0, 50.0, float(EN.TARIFE_TL_KWH), 0.01,
-                                     help=f"Mesken, vergiler dahil, tek zamanlı. {EN.TARIFE_KAYNAK}.")
-            days = c1.number_input("Ay kaç gün", 1, 31, EN.GUN_AY)
+            tariff = c1.number_input(tx("Birim fiyat [TL/kWh]", "Price [TL/kWh]"), 0.0, 50.0, float(EN.TARIFE_TL_KWH),
+                                     0.01, key=f"c_tariff_{LK}",
+                                     help=tx(f"Mesken, vergiler dahil, tek zamanlı. {EN.TARIFE_KAYNAK}.",
+                                             "Turkish residential tariff, taxes included, single rate "
+                                             "(EPDK, April 2026: 100 kWh = 323.8 TL)."))
+            days = c1.number_input(tx("Ay kaç gün", "Days per month"), 1, 31, EN.GUN_AY, key=f"c_days_{LK}")
             g = (pd.DataFrame([{"cihaz": human(x["cihaz"]), "sinif": x["cihaz"], "p": x["p_w"]} for x in sess])
                  .groupby("cihaz", sort=False).agg(sinif=("sinif", "first"), p=("p", "mean")).reset_index())
-            base = pd.DataFrame({"cihaz": g.cihaz, "güç [W]": g.p.round(0),
-                                 "günde kullanım [saat]": [EN.default_hours(c) for c in g.sinif]})
-            ed = c2.data_editor(base, hide_index=True, disabled=["cihaz"],
-                                key=f"fatura_{scen}_{seed}_{honest}")
-            c2.caption("Güç ve günlük kullanım tabloda değiştirilebilir. Kullanım süreleri tahmindir.")
+            col_d, col_p, col_h = tx("cihaz", "device"), tx("güç [W]", "power [W]"), tx("günde kullanım [saat]", "use per day [h]")
+            base = pd.DataFrame({col_d: g.cihaz, col_p: g.p.round(0),
+                                 col_h: [EN.default_hours(c) for c in g.sinif]})
+            ed = c2.data_editor(base, hide_index=True, disabled=[col_d],
+                                key=f"fatura_{scen}_{seed}_{honest}_{LANG_EN}")
+            c2.caption(tx("Güç ve günlük kullanım tabloda değiştirilebilir. Kullanım süreleri tahmindir.",
+                          "Power and daily use can be edited in the table. Daily use times are estimates."))
             res_ = [EN.monthly(float(p), float(h), tariff, int(days))
-                    for p, h in zip(ed["güç [W]"], ed["günde kullanım [saat]"])]
+                    for p, h in zip(ed[col_p], ed[col_h])]
             kwh_m, tl_m = [k for k, _ in res_], [t for _, t in res_]
             a, b = st.columns([3, 1])
             fig, ax = plt.subplots(figsize=(9, 0.6 + 0.36 * len(ed)))
-            ax.barh(ed["cihaz"][::-1], tl_m[::-1], color=CO, height=0.6)
+            ax.barh(ed[col_d][::-1], tl_m[::-1], color=CO, height=0.6)
             for yy, (tl_, kwh_) in enumerate(zip(tl_m[::-1], kwh_m[::-1])):
                 ax.text(tl_, yy, f"  {tl_:.0f} TL  ({kwh_:.1f} kWh)", va="center", fontsize=8.5, color="#333")
-            ax.set_xlabel("TL / ay")
+            ax.set_xlabel(tx("TL / ay", "TL / month"))
             ax.set_xlim(0, max(tl_m + [1]) * 1.35)
             a.pyplot(fig, clear_figure=True)
-            b.metric("Aylık toplam", f"{sum(tl_m):.0f} TL")
+            b.metric(tx("Aylık toplam", "Monthly total"), f"{sum(tl_m):.0f} TL")
             b.caption(f"{sum(kwh_m):.1f} kWh")
 
         # --- uyarılar (T-08) ---
-        st.subheader("Uyarılar")
+        st.subheader(tx("Uyarılar", "Warnings"))
         unknown = [x for x in infos if x.text.startswith("Tanınmayan")]
         for x in warns:
-            st.error(f"{mmss(x.t)}  {x.text}")
+            st.error(f"{mmss(x.t)}  {msg(x.text)}")
         for x in unknown:
-            st.markdown(f"{mmss(x.t)}  Tanınmayan bir cihaz takıldı.")
+            st.markdown(f"{mmss(x.t)}  " + tx("Tanınmayan bir cihaz takıldı.", "An unrecognized device was plugged in."))
         if not warns and not unknown:
-            st.caption("Uyarı yok.")
+            st.caption(tx("Uyarı yok.", "No warnings."))
         if scale != 1.0:
-            st.caption("Uyarı süreleri 10 kat kısaltıldı: 1 dk ve 3 dk (gerçekte 10 dk ve 30 dk).")
+            st.caption(tx("Uyarı süreleri 10 kat kısaltıldı: 1 dk ve 3 dk (gerçekte 10 dk ve 30 dk).",
+                          "Warning times are 10× shorter: 1 min and 3 min (normally 10 min and 30 min)."))
         if eps:
-            with st.expander(f"Isıtıcı oturumları ({len(eps)})", expanded=bool(warns)):
-                st.dataframe(pd.DataFrame([{"başlangıç": mmss(e["başlangıç"]), "süre": mmss(e["süre_s"]),
-                                            "döngü": e["döngü"], "toplam açık": mmss(e["açık_s"]),
-                                            "enerji [kWh]": round(e["kWh"], 3), "davranış": e["davranış"]}
+            with st.expander(tx(f"Isıtıcı oturumları ({len(eps)})", f"Heater sessions ({len(eps)})"), expanded=bool(warns)):
+                st.dataframe(pd.DataFrame([{tx("başlangıç", "start"): mmss(e["başlangıç"]),
+                                            tx("süre", "duration"): mmss(e["süre_s"]),
+                                            tx("döngü", "cycles"): e["döngü"],
+                                            tx("toplam açık", "total on"): mmss(e["açık_s"]),
+                                            tx("enerji [kWh]", "energy [kWh]"): round(e["kWh"], 3),
+                                            tx("davranış", "behaviour"): msg(e["davranış"])}
                                            for e in eps]), hide_index=True)
-                st.caption("Uyarı, bir ısıtıcı 10 dk kesintisiz çalışınca ya da 30 dk boyunca termostatla açılıp "
-                           "kapanınca verilir. Aynı güç 3 dk içinde geri gelirse aynı oturum sayılır.")
+                st.caption(tx("Uyarı, bir ısıtıcı 10 dk kesintisiz çalışınca ya da 30 dk boyunca termostatla açılıp "
+                              "kapanınca verilir. Aynı güç 3 dk içinde geri gelirse aynı oturum sayılır.",
+                              "A warning is given when a heater runs for 10 min without a break, or keeps switching "
+                              "on and off with its thermostat for 30 min. If the same power returns within 3 min, "
+                              "it counts as the same session."))
 
 
 # --- 4. Testler ------------------------------------------------------------
 with tab_t:
-    st.caption("Kart gerektirmeyen testler. Her biri birkaç saniye ile 1 dakika arası sürer.")
-    tests = {
-        "Alıcı ve paket formatı": lambda: __import__("src.receiver", fromlist=["x"]).self_test(),
-        "Simülatör, alıcı ve olay tespiti": lambda: __import__("src.simulator", fromlist=["x"]).self_test(),
-        "Kalibrasyon (kusurlu sanal kart)": lambda: __import__("src.calibrate", fromlist=["x"]).main(
-            ["--sim", "--otomatik", "--cikti", str(ROOT / "kalibrasyon" / "kal_panel_sim.json")]),
-        "Güç ve enerji hesabı": lambda: __import__("src.energy", fromlist=["x"]).self_test(),
-        "Isıtıcı uyarı kuralları": lambda: __import__("src.alerts", fromlist=["x"]).self_test(),
+    st.caption(tx("Kart gerektirmeyen testler. Her biri birkaç saniye ile 1 dakika arası sürer.",
+                  "Self-tests that need no hardware. Each takes a few seconds to a minute. "
+                  "Their console output is in Turkish."))
+    tests = {   # anahtar: (Türkçe ad, İngilizce ad, fonksiyon)
+        "alici": ("Alıcı ve paket formatı", "Receiver and packet format",
+                  lambda: __import__("src.receiver", fromlist=["x"]).self_test()),
+        "sim": ("Simülatör, alıcı ve olay tespiti", "Simulator, receiver and event detection",
+                lambda: __import__("src.simulator", fromlist=["x"]).self_test()),
+        "kal": ("Kalibrasyon (kusurlu sanal kart)", "Calibration (faulty virtual board)",
+                lambda: __import__("src.calibrate", fromlist=["x"]).main(
+                    ["--sim", "--otomatik", "--cikti", str(ROOT / "kalibrasyon" / "kal_panel_sim.json")])),
+        "enerji": ("Güç ve enerji hesabı", "Power and energy calculation",
+                   lambda: __import__("src.energy", fromlist=["x"]).self_test()),
+        "uyari": ("Isıtıcı uyarı kuralları", "Heater warning rules",
+                  lambda: __import__("src.alerts", fromlist=["x"]).self_test()),
     }
     done = st.session_state.setdefault("testler", {})
-    for name, fn in tests.items():
-        if st.button(name):
+    for key, (name_tr, name_en, fn) in tests.items():
+        name = tx(name_tr, name_en)
+        if st.button(name, key=f"t_{key}_{LK}"):
             with st.spinner(f"{name}…"):
                 out, log = run_captured(fn)
-            done[name] = (not isinstance(out, Exception) and out is not False and "KALDI" not in log
-                          and "HATA" not in log, log)
-        if name in done:
-            passed, log = done[name]
-            st.markdown(":green[Geçti]" if passed else ":red[Kaldı.] Ayrıntı aşağıdaki çıktıda.")
-            with st.expander("Çıktı", expanded=not passed):
-                st.code(log or "(çıktı yok)", language=None)
+            done[key] = (not isinstance(out, Exception) and out is not False and "KALDI" not in log
+                         and "HATA" not in log, log)
+        if key in done:
+            passed, log = done[key]
+            st.markdown(tx(":green[Geçti]", ":green[Passed]") if passed else
+                        tx(":red[Kaldı.] Ayrıntı aşağıdaki çıktıda.", ":red[Failed.] See the output below."))
+            with st.expander(tx("Çıktı", "Output"), expanded=not passed):
+                st.code(log or tx("(çıktı yok)", "(no output)"), language=None)
 
 
 # --- 5. Kayıtlar ------------------------------------------------------------
@@ -501,19 +646,25 @@ with tab_r:
     if idx.exists():
         k = pd.read_csv(idx)
         ok = k.uyari.isna() | (k.uyari == "")
-        st.metric("Prototip kayıtları", f"{len(k)}")
-        st.caption(f"{int(ok.sum())} kayıt sorunsuz")
-        st.dataframe(k.assign(sorunsuz=ok).groupby(["sinif", "cihaz", "kademe"]).agg(
+        st.metric(tx("Prototip kayıtları", "Prototype recordings"), f"{len(k)}")
+        st.caption(tx(f"{int(ok.sum())} kayıt sorunsuz", f"{int(ok.sum())} without problems"))
+        summ = k.assign(sorunsuz=ok).groupby(["sinif", "cihaz", "kademe"]).agg(
             kayit=("dosya", "size"), sorunsuz=("sorunsuz", "sum"), i_rms_a=("i_rms_a", "median"),
-            p_w=("p_w", "median")).reset_index(), hide_index=True)
-        with st.expander("Bütün kayıtlar"):
+            p_w=("p_w", "median")).reset_index()
+        if LANG_EN:
+            summ = summ.rename(columns={"sinif": "class", "cihaz": "device", "kademe": "setting", "kayit": "recordings",
+                                        "sorunsuz": "ok", "i_rms_a": "I rms [A]", "p_w": "P [W]"})
+        st.dataframe(summ, hide_index=True)
+        with st.expander(tx("Bütün kayıtlar", "All recordings")):
             st.dataframe(k, hide_index=True)
     else:
-        st.caption("Henüz prototip kaydı yok. Kart gelince: `python -m src.collect --port COMx --cihaz … --sinif …`")
+        st.caption(tx("Henüz prototip kaydı yok. Kart gelince: `python -m src.collect --port COMx --cihaz … --sinif …`",
+                      "No prototype recordings yet. Once the board is here: "
+                      "`python -m src.collect --port COMx --cihaz … --sinif …`"))
     cals = sorted((ROOT / "kalibrasyon").glob("kal_*.json"))
-    st.subheader("Kalibrasyon dosyaları")
+    st.subheader(tx("Kalibrasyon dosyaları", "Calibration files"))
     if cals:
-        f = st.selectbox("Dosya", cals, format_func=lambda p: p.name)
+        f = st.selectbox(tx("Dosya", "File"), cals, key=f"r_cal_{LK}", format_func=lambda p: p.name)
         d = json.loads(Path(f).read_text(encoding="utf-8"))
         info = d.pop("_bilgi", {})
         a, b = st.columns(2)
@@ -521,4 +672,5 @@ with tab_r:
         if info:
             b.json(info)
     else:
-        st.caption("Henüz kalibrasyon yok. Kart gelince: `python -m src.calibrate --port COMx`")
+        st.caption(tx("Henüz kalibrasyon yok. Kart gelince: `python -m src.calibrate --port COMx`",
+                      "No calibration yet. Once the board is here: `python -m src.calibrate --port COMx`"))

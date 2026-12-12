@@ -26,6 +26,19 @@ python -m streamlit run panel.py
 - Kapatmak için komut istemine dön ve **Ctrl+C**.
 - Kodu değiştirdiysen (ya da ben değiştirdiysem) sağ üstteki ⋮ menüsünden **Rerun**'a bas (ya da klavyede **R**). Paneli yeniden başlatmana gerek yok.
 
+**Dil:** Sağ üstteki kutudan **English** (varsayılan) ya da **Türkçe**. Hesaplar ve sonuçlar dilden bağımsız; değişen yalnızca ekrandaki yazılar. Dil değişince ayarlar varsayılana döner (senaryo, tohum vb.), yeniden **Play / Oynat**'a basmak gerekir. Bu belgedeki etiketler Türkçe ekrana göre; İngilizce karşılıkları:
+
+| Türkçe | English |
+|---|---|
+| Eğitim ve değerlendirme · Tek kayıt · Canlı demo · Testler · Kayıtlar | Training and evaluation · Single recording · Live demo · Tests · Recordings |
+| Tohum · Görülmemiş cihazlar · Yalnız 230 V cihazlar · Uyarı süreleri | Seed · Unseen devices · 230 V devices only · Warning times |
+| Oynat · Kaydı aç ve modele sor · Eğit ve değerlendir | Play · Open and classify · Train and evaluate |
+| tanınmadı · ısıtıcı (X olabilir) · yabancılık skoru | not recognized · heater (possibly X) · novelty score |
+| takıldı · çıkarıldı · uyarı · tanıma süresi | plugged in · unplugged · warning · time to identify |
+| Güç ve enerji · Aylık fatura · Uyarılar · Isıtıcı oturumları | Power and energy · Monthly bill · Warnings · Heater sessions |
+
+Testlerin konsol çıktısı (Çıktı / Output) iki dilde de Türkçe.
+
 **Neden `python -m streamlit`?** Anaconda'daki eski `streamlit` başlatıcısı yeni sürümle uyumsuz. `python -m` başlatıcıyı atlayıp paketi doğrudan çalıştırır.
 
 ---
