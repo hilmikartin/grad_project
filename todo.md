@@ -254,7 +254,8 @@ Aşağıdaki haftalık liste (Bölüm 3) ayrıntı ve geçmiş için duruyor. Ç
   - Kettle: `--sinif rezistif --tekrar 20 --acik 10`, ayrıca 5 uzun kayıt `--acik 60` (D-18: zamanla değişim)
   - Saç kurutma: her kademe ayrı `--kademe dusuk / yuksek`, 20'şer, `--acik 10`; ayrıca 5 uzun `--acik 30`
   - Laptop: `--sinif laptop --tekrar 20` (şarj dolu ve boş durumda yarı yarıya, `--not` ile yaz)
-  - Varsa: akkor ampul, vantilatör (her biri 10)
+  - Varsa: akkor ampul (10)
+  - **Farklı büyüklükte vantilatörler** (her biri 10): masa vantilatörü ve özellikle büyük ayaklı/yer vantilatörü. T-09'da 280 W'lık Cyclone3000 her seferinde "tanımadım" aldı; eğitimdeki 230 V vantilatörlerin hepsi küçük (jüri soruları 7.6).
   - **Isıtıcı güvenliği için uzun kayıtlar (T-08):** ütü 15 dk (fişte bırak, termostat döngüleri; `--acik 900`) ve bir kez kısa kullanım; kettle dolu su ile kaynayana kadar (2 kez); oda ısıtıcısı bulunursa 20 dk. Bunlardan termostatın açık/kapalı süreleri ölçülüp `alerts.Rules` ve `simulator.THERMO` güncellenecek.
   - **Adaptörlü cihaz örnekleri** (laptop ailesine, ayrı sınıf değil): 3–4 farklı laptop adaptörü ve hızlı telefon şarjı (≥ 20 W, telefon takılı ve şarj olurken). Telefon şarjı yavaş şarjda (5–10 W) kartın ölçebileceği sınırın altında kalabilir.
   - **Farklı kettle ve saç kurutmalar** (D-16): ödünç alınabilen her ek cihaz ayrı cihaz sayılır; hedef 4–5'er.

@@ -7,7 +7,7 @@
 - `[kayıtlardan sonra: …]` işareti olan yerler gerçek kartla ölçülünce doldurulacak.
 - Projede her yeni D-xx/T-xx maddesiyle birlikte bu dosyaya en az bir soru eklenir. Var olan cevap bir sonuç değişince güncellenir.
 
-**Son güncelleme:** 11 Aralık 2026 (T-10'a kadar, 56 soru)
+**Son güncelleme:** 11 Aralık 2026 (T-10'a kadar, 57 soru)
 
 **İçindekiler**
 1. Proje
@@ -431,6 +431,17 @@ Rastgele cihaz seçiminde bu oran %94'tü, ama o seçimin çoğu ABD cihazıydı
 <details><summary><b>7.5</b> Simülatörde çalışması gerçekte çalışacağını gösterir mi?</summary>
 
 Hayır, ama hatanın nerede aranacağını gösterir. Simülatör veriyi kartın benzetiminden geçiriyor: 12 bit, ×1/×8, gürültü ve kalibrasyon hataları. Gerçek kartın gürültüsü daha büyük çıkarsa bunu ilk sıfır yük kaydı söyleyecek. Aynı testler o zaman ölçülen gürültüyle yeniden çalıştırılacak. (T-03)
+</details>
+
+<details><summary><b>7.6</b> Demoda vantilatöre neden "tanınmadı" dedi?</summary>
+
+O vantilatör WHITED'daki Cyclone3000: 280 W çekiyor. O demoda eğitimde kalan 230 V'luk vantilatörlerin hepsi 55 W'ın altında, çünkü en büyük iki vantilatör (Cyclone3000 ve 136 W'lık Honeywell) birlikte "görülmemiş" ayrıldı.
+
+Yabancılık skoru 5.2, eşik 2.7. Fark yalnızca güçten gelmiyor: gücü ve akımı tipik bir vantilatörünkine çektiğimizde bile skor ~4.3'te kalıyor. Açılıştan sonraki yavaşlama ve 5. harmonik de eğitimdeki vantilatörlere benzemiyor.
+
+Yani "tanınmadı" demesi kapının doğru çalıştığını gösteriyor: model, gördüklerine benzemeyen bir cihaza isim uydurmuyor. Bu cihaz 7 takmanın 7'sinde "tanınmadı" aldı. Diğer iki görülmemiş vantilatör (Salco, COOLL Fan_2) 38 takmanın 38'inde doğru tanındı.
+
+Çözüm, farklı büyüklükte vantilatörleri kendi prizimizden kaydetmek. (T-09, T-10)
 </details>
 
 ---
