@@ -32,7 +32,7 @@ python -m streamlit run panel.py
 |---|---|
 | Eğitim ve değerlendirme · Tek kayıt · Canlı demo · Testler · Kayıtlar | Training and evaluation · Single recording · Live demo · Tests · Recordings |
 | Tohum · Görülmemiş cihazlar · Yalnız 230 V cihazlar · Uyarı süreleri | Seed · Unseen devices · 230 V devices only · Warning times |
-| ▶ Oynat · Kaydı aç ve modele sor · Eğit ve değerlendir | ▶ Play · Open and classify · Train and evaluate |
+| ▶ Oynat · ▶ Kaydı aç ve sor · ▶ Eğit ve değerlendir | ▶ Play · ▶ Open and classify · ▶ Train and evaluate |
 | Dizi · Ham diziyi düzenle · Boş | Sequence · Edit raw sequence · Idle |
 | tanınmadı · ısıtıcı (X olabilir) · yabancılık skoru | not recognized · heater (possibly X) · novelty score |
 | takıldı · çıkarıldı · uyarı · tanıma süresi | plugged in · unplugged · warning · time to identify |
@@ -57,7 +57,9 @@ Modeli eğitip "hiç görmediği cihazlarda ne kadar başarılı?" sorusunu öl�
 | Bölme | Veri eğitim ve test diye nasıl ayrılacak | `cihaz` (dürüst olan) |
 | Tohum sayısı | Deneyin kaç kez farklı rastgele ayrımla tekrarlanacağı | 3 (hızlı), rapor için 10 |
 
-**Eğit ve değerlendir**'e bastıktan sonra ekranda şunlar çıkar:
+Ayarlar ve **▶ Eğit ve değerlendir** düğmesi üstteki çerçeveli kartta, tek satırda. Sonuçlar ayırıcı çizginin altında; en üstte hangi ayarlarla çalıştırıldığı kutucuklarla yazar (ör. `RF` `hepsi öznitelikler` `cihaz bölme` `3 tohum`).
+
+**▶ Eğit ve değerlendir**'e bastıktan sonra ekranda şunlar çıkar:
 - **Makro F1:** Altındaki satır, karşılaştırma için T-01'deki 0.900 ± 0.018'i hatırlatır.
 - **Tohumlar arası std:** Sonucun tohumdan tohuma ne kadar oynadığı. Fark bundan küçükse gerçek bir iyileşme sayılmaz.
 - **Doğruluk, 50 Hz kayıtlar:** Yalnızca 50 Hz'de (Avrupa şebekesinde) ölçülmüş kayıtlardaki başarı.
@@ -72,8 +74,8 @@ Modeli eğitip "hiç görmediği cihazlarda ne kadar başarılı?" sorusunu öl�
 
 Bir kaydı seçip modelin o kayıt hakkında ne düşündüğünü gösterir.
 
-1. **Veri seti**, **Sınıf** ve **Kayıt**'ı seç. Kayıt listesindeki ad, cihazın kimliği: `PLAID/house13` ya da `WHITED/Kettle/Clatronic` gibi.
-2. **Kaydı aç ve modele sor**'a bas.
+1. Üstteki kartta **Veri seti**, **Sınıf** ve **Kayıt**'ı seç. Kayıt listesindeki ad, cihazın kimliği: `PLAID/house13` ya da `WHITED/Kettle/Clatronic` gibi.
+2. Kartın sağındaki **▶ Kaydı aç ve sor**'a bas.
 
 Ekranda şunlar çıkar:
 - **Gerçek / Model:** Modelin cevabının altında yeşil "doğru" ya da kırmızı "yanlış" yazar. Kettle ve saç kurutmada "ısıtıcı (… olabilir)" cevabı doğru sayılır.

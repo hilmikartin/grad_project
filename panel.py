@@ -159,6 +159,20 @@ def run_captured(fn, *a, **kw):
     return out, buf.getvalue()
 
 
+def wide_button(col, label: str) -> bool:
+    """Sütunu dolduran birincil düğme (eski Streamlit sürümlerinde use_container_width ile)."""
+    try:
+        return col.button(label, type="primary", width="stretch")
+    except TypeError:
+        return col.button(label, type="primary", use_container_width=True)
+
+
+def pills(items) -> str:
+    """Küçük bilgi kutucukları: [("1,279", "recordings"), ("PLAID · WHITED · COOLL", "")] → HTML."""
+    return '<div class="pills">' + "".join(
+        f'<span class="pill"><b>{a}</b> {b}</span>' if b else f'<span class="pill">{a}</span>' for a, b in items) + "</div>"
+
+
 # ---------------------------------------------------------------------------
 df = table()
 _n = lambda v: f"{v:,}".replace(",", "." if not LANG_EN else ",")  # noqa: E731  (1,279 / 1.279)
@@ -183,7 +197,8 @@ def evaluate(model, fset, split, n_seeds):
 
 
 with tab_e:
-    c1, c2, c3, c4 = st.columns(4)
+    card = st.container(border=True)
+    c1, c2, c3, c4, c5 = card.columns([1, 1.3, 1.1, 1.4, 1.3], vertical_alignment="bottom")
     try:
         import xgboost  # noqa: F401
         models = ["RF", "XGB"]
@@ -203,13 +218,18 @@ with tab_e:
     n_seeds = c4.slider(tx("Tohum sayısı", "Seeds"), 1, 10, 3, key=f"e_seeds_{LK}",
                         help=tx("Raporlanan sonuçlar 10 tohumla. Az tohum hızlı ama sonuç daha çok oynar.",
                                 "Reported results use 10 seeds. Fewer seeds are faster but less stable."))
-    if st.button(tx("Eğit ve değerlendir", "Train and evaluate"), type="primary"):
+    if wide_button(c5, tx("▶ Eğit ve değerlendir", "▶ Train and evaluate")):
         st.session_state["egitim"] = (model, fset, split, n_seeds)
+    card.caption(tx("Model her katta test cihazlarını görmeden eğitilir. RF, hepsi, cihaz bölme ve 3 tohumla "
+                    "yaklaşık 30–60 saniye sürer.",
+                    "In each fold the model is trained without the test devices. RF, all features, by-device "
+                    "split and 3 seeds take about 30–60 seconds."))
+    st.divider()
     if "egitim" in st.session_state:
         model, fset, split, n_seeds = st.session_state["egitim"]
-        st.caption(tx(f"{model}, {fset} öznitelikleri, {split} bölme, {n_seeds} tohum",
-                      f"{model}, {FSET_EN[fset]} features, "
-                      f"{ {'cihaz': 'by-device', 'rastgele': 'random'}[split]} split, {n_seeds} seeds"))
+        st.markdown(pills([(model, ""), (FSET_EN[fset] if LANG_EN else fset, tx("öznitelikler", "features")),
+                           ({"cihaz": "by-device", "rastgele": "random"}[split] if LANG_EN else split,
+                            tx("bölme", "split")), (n_seeds, tx("tohum", "seeds"))]), unsafe_allow_html=True)
         with st.spinner(tx("Çapraz doğrulama sürüyor…", "Running cross-validation…")):
             s, cm, classes, per_seed = evaluate(model, fset, split, n_seeds)
         m1, m2, m3 = st.columns(3)
@@ -253,8 +273,7 @@ with tab_e:
                                                   "dogruluk_50hz": "accuracy, 50 Hz"}.get(c, c))
             st.dataframe(ps, hide_index=True)
     else:
-        st.caption(tx("RF, hepsi, cihaz bölme ve 3 tohumla yaklaşık 30–60 saniye sürer.",
-                      "RF, all features, by-device split and 3 seeds take about 30–60 seconds."))
+        st.caption(tx("Sonuçlar burada görünecek.", "Results will appear here."))
 
 
 # --- 2. Tek kayıt ---------------------------------------------------------
@@ -274,15 +293,20 @@ def load_clip(dataset, rid, orig_label):
 
 
 with tab_k:
-    c1, c2, c3 = st.columns([1, 1, 2])
+    card = st.container(border=True)
+    c1, c2, c3, c4 = card.columns([1, 1.1, 2.3, 1.2], vertical_alignment="bottom")
     ds = c1.selectbox(tx("Veri seti", "Dataset"), sorted(df.dataset.unique()), key=f"k_ds_{LK}")
     sub = df[df.dataset == ds]
     lab = c2.selectbox(tx("Sınıf", "Class"), sorted(sub.label.unique()), key=f"k_lab_{LK}", format_func=lambda x: NAMES.get(x, x))
     sub = sub[sub.label == lab]
     pick = c3.selectbox(tx("Kayıt", "Recording"), sub.index, key=f"k_pick_{LK}",
                         format_func=lambda k: f"{sub.loc[k, 'group']} · rid {sub.loc[k, 'rid']}")
-    if st.button(tx("Kaydı aç ve modele sor", "Open and classify"), type="primary"):
+    if wide_button(c4, tx("▶ Kaydı aç ve sor", "▶ Open and classify")):
         st.session_state["kayit"] = int(pick)
+    card.caption(tx("Model bu cihazın hiçbir kaydını görmeden eğitilir. Bir cihaz ilk kez seçildiğinde 30–60 saniye sürer.",
+                    "The model is trained without any recording of this device. The first time a device is "
+                    "chosen this takes 30–60 seconds."))
+    st.divider()
     if "kayit" in st.session_state:
         row = df.loc[st.session_state["kayit"]]
         with st.spinner(tx("Kayıt okunuyor…", "Reading the recording…")):
@@ -374,8 +398,6 @@ with tab_k:
             b.markdown(tx("**Öznitelikler**", "**Features**"))
             b.dataframe(pd.DataFrame([{"": name, tx("değer", "value"): f(float(fv[k])), tx("kodda", "in code"): k}
                                       for k, name, f in rows]), hide_index=True)
-            st.caption(tx("Model bu cihazın hiçbir kaydını görmeden eğitildi.",
-                          "The model was trained without any recording of this device."))
 
 
 # --- 3. Canlı demo ---------------------------------------------------------
@@ -424,14 +446,6 @@ def seq_html(text: str) -> str:
     tot = f"{total:g} s" if total < 120 else f"{total / 60:.1f} {tx('dk', 'min')}"
     return (f'<div class="seq-l">{lbl} · {tx("toplam", "total")} {tot}</div>'
             f'<div class="pills">{" <span class=arr>→</span> ".join(parts)}</div>')
-
-
-def wide_button(col, label: str) -> bool:
-    """Sütunu dolduran birincil düğme (eski Streamlit sürümlerinde use_container_width ile)."""
-    try:
-        return col.button(label, type="primary", width="stretch")
-    except TypeError:
-        return col.button(label, type="primary", use_container_width=True)
 
 
 TRUTH_TR = {"utu": "ütü", "isitici": "oda ısıtıcısı"}
