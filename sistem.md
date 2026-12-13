@@ -13,6 +13,8 @@ Bu dosya prototipin tamamını anlatır: şebekeden gelen kablodan PC'deki Pytho
 
 Aynı diyagramın çizilmiş hâli: `blok_diyagram.png` / `.svg` (Graphviz, kaynağı `blok_diyagram.dot`) ve draw.io'da açılıp düzenlenebilen `blok_diyagram.drawio`.
 
+**Elektrikçi için bağlantı şeması (13 Aralık):** `baglanti_semasi.pdf` / `.png` / `.svg` (kaynağı `baglanti_semasi.py`). Kablo kablo: fişli kablo ve damar renkleri, M20 ve M12 rakorlar, WAGO'lar, 250 mA sigorta, SCT'nin geçtiği tel, iki kutu arasındaki düşük gerilim kabloları, NUCLEO ↔ kart ↔ CP2102 ↔ izolatör pinleri. Numaralı bağlantı listesi ve notlar aynı sayfada.
+
 > **Sezgi:** Kutu, araya giren bir "uzatma kablosu" gibi düşünülebilir. Prizden gelen elektrik önce bir koruma şalterinden (RCBO) geçiyor, sonra kutunun üstündeki prize gidiyor. Ölçmek istediğimiz cihaz o prize takılıyor. Aradaki yolda iki sensör var: biri faz kablosundan geçen akımı "dinliyor" (akım trafosu), diğeri faz ile nötr arasındaki gerilimi ölçüyor (gerilim trafosu modülü). İkisi de şebekeye elektriksel olarak dokunmadan, manyetik yolla ölçüyor. Böylece düşük gerilim tarafı (mikrodenetleyici, PC) şebekeden yalıtılmış kalıyor. Sensörlerden çıkan küçük sinyaller bir ara kartta düzenlenip mikrodenetleyiciye, oradan da USB ile PC'ye gidiyor.
 
 ```

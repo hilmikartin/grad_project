@@ -1,0 +1,317 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="1515" viewBox="0 0 1700 1515" font-family="DejaVu Sans" xmlns:c2pa="http://c2pa.org/manifest">
+<rect width="1700" height="1515" fill="white"/>
+<text x="850.0" y="38" font-size="22" font-weight="bold" text-anchor="middle" fill="#222">Akıllı Priz Prototipi – Bağlantı Şeması (elektrikçi için)</text>
+<text x="850.0" y="62" font-size="12" font-weight="normal" text-anchor="middle" fill="#555">Sürüm 2 · 13 Aralık 2026 · Kaynak: sistem.md ve Akilli_Priz_Alinacak_Malzemeler.pdf · Ölçekli değildir; parçaların gerçek yerleşimi farklı olabilir</text>
+<rect x="25" y="140" width="140" height="80" rx="6" fill="#F1EFE8" stroke="#666" stroke-width="1.5"/>
+<text x="95" y="165.0" font-size="12" font-weight="bold" text-anchor="middle" fill="#222">Duvar prizi</text>
+<text x="95" y="180.6" font-size="12" font-weight="normal" text-anchor="middle" fill="#222">230 V, 50 Hz</text>
+<text x="95" y="196.2" font-size="12" font-weight="normal" text-anchor="middle" fill="#222">(L, N, PE)</text>
+<path d="M 165 170 L 248 170" fill="none" stroke="#777" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="205" y="128.0" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#444">H05VV-F 3G1,5</text>
+<text x="205" y="141.65" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#444">topraklı fişli kablo</text>
+<rect x="258" y="82" width="650" height="588" rx="10" fill="#FCEBEB" stroke="#A32D2D" stroke-width="2.4"/>
+<text x="275" y="104" font-size="14" font-weight="bold" text-anchor="start" fill="#A32D2D">SİGORTA KUTUSU (8 modül, sıva üstü) – 230 V BÖLGESİ</text>
+<path d="M 295 280 L 890 280" fill="none" stroke="#999" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 6"/>
+<text x="595" y="272" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#777">DIN ray</text>
+<rect x="249" y="150" width="18" height="40" rx="3" fill="#9a9a9a" stroke="#555" stroke-width="1.3"/>
+<text x="258" y="210" font-size="11" font-weight="bold" text-anchor="middle" fill="#444">M20 rakor</text>
+<text x="258" y="223" font-size="11" font-weight="bold" text-anchor="middle" fill="#444">(giriş kablosu)</text>
+<rect x="310" y="200" width="140" height="160" rx="6" fill="#F7C1C1" stroke="#A32D2D" stroke-width="1.8"/>
+<text x="380" y="228.0" font-size="11" font-weight="bold" text-anchor="middle" fill="#222">RCBO</text>
+<text x="380" y="242.3" font-size="11" font-weight="normal" text-anchor="middle" fill="#222">Schneider A9D32616</text>
+<text x="380" y="256.6" font-size="11" font-weight="normal" text-anchor="middle" fill="#222">iDPN N Vigi, 1P+N</text>
+<text x="380" y="270.9" font-size="11" font-weight="normal" text-anchor="middle" fill="#222">16 A, C eğrisi</text>
+<text x="380" y="285.2" font-size="11" font-weight="normal" text-anchor="middle" fill="#222">30 mA, A tipi</text>
+<text x="380" y="299.5" font-size="11" font-weight="normal" text-anchor="middle" fill="#222">(2 modül)</text>
+<text x="380" y="313.8" font-size="11" font-weight="normal" text-anchor="middle" fill="#222">üst: giriş · alt: çıkış</text>
+<circle cx="345" cy="200" r="4.5" fill="white" stroke="#222" stroke-width="1.6"/>
+<circle cx="345" cy="360" r="4.5" fill="white" stroke="#222" stroke-width="1.6"/>
+<text x="345" y="190" font-size="10" font-weight="normal" text-anchor="start" fill="#222"></text>
+<circle cx="415" cy="200" r="4.5" fill="white" stroke="#222" stroke-width="1.6"/>
+<circle cx="415" cy="360" r="4.5" fill="white" stroke="#222" stroke-width="1.6"/>
+<text x="415" y="190" font-size="10" font-weight="normal" text-anchor="start" fill="#222"></text>
+<text x="334" y="216" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222">N</text>
+<text x="422" y="216" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222">L</text>
+<text x="334" y="352" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222">N</text>
+<text x="422" y="352" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222">L</text>
+<rect x="740" y="200" width="130" height="160" rx="6" fill="#F7C1C1" stroke="#A32D2D" stroke-width="1.8"/>
+<text x="805" y="226.0" font-size="11" font-weight="bold" text-anchor="middle" fill="#222">ÇIKIŞ PRİZİ</text>
+<text x="805" y="240.3" font-size="11" font-weight="normal" text-anchor="middle" fill="#222">Ray tipi Schuko</text>
+<text x="805" y="254.6" font-size="11" font-weight="normal" text-anchor="middle" fill="#222">Schneider A9A15310</text>
+<text x="805" y="268.9" font-size="11" font-weight="normal" text-anchor="middle" fill="#222">(2.5 modül)</text>
+<text x="805" y="283.2" font-size="11" font-weight="normal" text-anchor="middle" fill="#222"></text>
+<text x="805" y="297.5" font-size="11" font-weight="normal" text-anchor="middle" fill="#222">Ölçülen cihaz</text>
+<text x="805" y="311.8" font-size="11" font-weight="normal" text-anchor="middle" fill="#222">buraya takılır</text>
+<circle cx="770" cy="360" r="4.5" fill="white" stroke="#222" stroke-width="1.6"/>
+<circle cx="805" cy="360" r="4.5" fill="white" stroke="#222" stroke-width="1.6"/>
+<circle cx="840" cy="200" r="4.5" fill="white" stroke="#222" stroke-width="1.6"/>
+<text x="770" y="352" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#222">L</text>
+<text x="805" y="352" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#222">N</text>
+<text x="840" y="216" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#222">PE</text>
+<rect x="325" y="395" width="40" height="35" rx="4" fill="#FFF6D6" stroke="#B8860B" stroke-width="1.5"/>
+<text x="345" y="416" font-size="10" font-weight="bold" text-anchor="middle" fill="#7a5a00">221</text>
+<text x="345" y="444" font-size="1" font-weight="normal" text-anchor="start" fill="#222"></text>
+<rect x="395" y="395" width="40" height="35" rx="4" fill="#FFF6D6" stroke="#B8860B" stroke-width="1.5"/>
+<text x="415" y="416" font-size="10" font-weight="bold" text-anchor="middle" fill="#7a5a00">221</text>
+<text x="415" y="444" font-size="1" font-weight="normal" text-anchor="start" fill="#222"></text>
+<text x="300" y="412" font-size="10" font-weight="bold" text-anchor="end" fill="#7a5a00">WAGO-N</text>
+<text x="441" y="392" font-size="10" font-weight="bold" text-anchor="start" fill="#7a5a00">WAGO-L</text>
+<rect x="450" y="508" width="80" height="24" rx="10" fill="#F7C1C1" stroke="#A32D2D" stroke-width="1.5"/>
+<text x="490" y="524" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#222">250 mA</text>
+<text x="490" y="552.0" font-size="10" font-weight="normal" text-anchor="middle" fill="#444">sigorta (yavaş, 5×20)</text>
+<text x="490" y="565.0" font-size="10" font-weight="normal" text-anchor="middle" fill="#444">kablolu yuva</text>
+<rect x="560" y="490" width="110" height="130" rx="6" fill="#F7C1C1" stroke="#A32D2D" stroke-width="1.8"/>
+<rect x="670" y="490" width="120" height="130" rx="6" fill="#DCEBFA" stroke="#185FA5" stroke-width="1.8"/>
+<text x="615" y="512.0" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#222">ZMPT101B</text>
+<text x="615" y="525.65" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222">230 V tarafı</text>
+<text x="615" y="539.3" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222">(vida klemens</text>
+<text x="615" y="552.95" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222">açıkta: kutu</text>
+<text x="615" y="566.6" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222">içinde kalmalı)</text>
+<text x="730" y="512.0" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#222">izole çıkış</text>
+<text x="730" y="525.65" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222">LM358, 5 V ile</text>
+<text x="730" y="539.3" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222">beslenir</text>
+<text x="730" y="552.95" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222"></text>
+<text x="730" y="566.6" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222">OUT</text>
+<text x="730" y="580.25" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222">GND</text>
+<text x="730" y="593.9" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222">VCC</text>
+<circle cx="560" cy="520" r="4.5" fill="white" stroke="#222" stroke-width="1.6"/>
+<circle cx="560" cy="595" r="4.5" fill="white" stroke="#222" stroke-width="1.6"/>
+<text x="568" y="600" font-size="1" font-weight="normal" text-anchor="start" fill="#222"></text>
+<circle cx="790" cy="530" r="4.5" fill="white" stroke="#222" stroke-width="1.6"/>
+<circle cx="790" cy="555" r="4.5" fill="white" stroke="#222" stroke-width="1.6"/>
+<circle cx="790" cy="580" r="4.5" fill="white" stroke="#222" stroke-width="1.6"/>
+<text x="552" y="515" font-size="10.5" font-weight="bold" text-anchor="end" fill="#222">L</text>
+<text x="552" y="590" font-size="10.5" font-weight="bold" text-anchor="end" fill="#222">N</text>
+<path d="M 266 150 L 290 150 L 290 115 L 840 115 L 840 196" fill="none" stroke="#2E8B2E" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 266 150 L 290 150 L 290 115 L 840 115 L 840 196" fill="none" stroke="#F2D21B" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 7"/>
+<path d="M 266 165 L 415 165 L 415 196" fill="none" stroke="#7B3F12" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 266 180 L 345 180 L 345 196" fill="none" stroke="#1F5FBF" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 345 364 L 345 395" fill="none" stroke="#1F5FBF" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 415 364 L 415 395" fill="none" stroke="#7B3F12" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 355 430 L 355 445 L 805 445 L 805 364" fill="none" stroke="#1F5FBF" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 335 430 L 335 595 L 556 595" fill="none" stroke="#1F5FBF" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 435 412 L 770 412 L 770 364" fill="none" stroke="#7B3F12" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 415 430 L 415 438 A 7 7 0 0 1 415 452 L 415 520" fill="none" stroke="#7B3F12" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 415 520 L 450 520" fill="none" stroke="#7B3F12" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 530 520 L 556 520" fill="none" stroke="#7B3F12" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<ellipse cx="600" cy="412" rx="11" ry="24" fill="none" stroke="#E08A00" stroke-width="6"/>
+<text x="600" y="375.0" font-size="11" font-weight="bold" text-anchor="middle" fill="#9a5a00">SCT-013-020</text>
+<text x="640" y="393.0" font-size="1" font-weight="normal" text-anchor="start" fill="#222"></text>
+<path d="M 600 436 L 600 438" fill="none" stroke="#555" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 600 436 L 600 438 A 7 7 0 0 1 600 452 L 600 462" fill="none" stroke="#555" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 600 462 L 900 462" fill="none" stroke="#555" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="690" y="478" font-size="10.5" font-weight="normal" text-anchor="start" fill="#444">SCT kablosu (3.5 mm fişli, ~1 m)</text>
+<path d="M 794 530 L 870 530 L 880 545 L 900 545" fill="none" stroke="#0F6E56" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 794 555 L 900 555" fill="none" stroke="#111111" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 794 580 L 870 580 L 880 565 L 900 565" fill="none" stroke="#C0392B" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="899" y="442" width="18" height="40" rx="3" fill="#9a9a9a" stroke="#555" stroke-width="1.3"/>
+<text x="908" y="434" font-size="11" font-weight="bold" text-anchor="middle" fill="#444">M12 rakor</text>
+<rect x="899" y="535" width="18" height="40" rx="3" fill="#9a9a9a" stroke="#555" stroke-width="1.3"/>
+<text x="908" y="595" font-size="11" font-weight="bold" text-anchor="middle" fill="#444">M12 rakor</text>
+<path d="M 917 462 L 980 462" fill="none" stroke="#555" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 917 545 L 980 545" fill="none" stroke="#0F6E56" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 917 555 L 980 555" fill="none" stroke="#111111" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 917 565 L 980 565" fill="none" stroke="#C0392B" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="980" y="82" width="690" height="840" rx="10" fill="#E6F1FB" stroke="#185FA5" stroke-width="2.4"/>
+<text x="997" y="104" font-size="14" font-weight="bold" text-anchor="start" fill="#185FA5">PROJE KUTUSU (tahta / plastik, yalıtkan) – DÜŞÜK GERİLİM BÖLGESİ</text>
+<rect x="980" y="448" width="10" height="28" fill="#333"/>
+<rect x="980" y="535" width="10" height="40" fill="#333"/>
+<text x="1000" y="440" font-size="9.5" font-weight="normal" text-anchor="start" fill="#555">geçiş deliği</text>
+<text x="1000" y="600" font-size="9.5" font-weight="normal" text-anchor="start" fill="#555">geçiş deliği</text>
+<rect x="1015" y="447" width="55" height="30" rx="4" fill="#FAC775" stroke="#9a5a00" stroke-width="1.5"/>
+<text x="1042" y="466" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#222">jak</text>
+<text x="1042" y="497.0" font-size="10" font-weight="normal" text-anchor="middle" fill="#444">3.5 mm dişi</text>
+<text x="1042" y="510.0" font-size="10" font-weight="normal" text-anchor="middle" fill="#444">jak (şase)</text>
+<path d="M 990 462 L 1015 462" fill="none" stroke="#555" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 1070 455 L 1100 455" fill="none" stroke="#0F6E56" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 1070 469 L 1100 469" fill="none" stroke="#0F6E56" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 990 545 L 1100 545" fill="none" stroke="#0F6E56" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 990 555 L 1010 555 L 1010 660 L 1380 660" fill="none" stroke="#111111" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 990 565 L 998 565 L 998 675 L 1380 675" fill="none" stroke="#C0392B" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="1100" y="380" width="220" height="240" rx="6" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.8"/>
+<text x="1210" y="398" font-size="11" font-weight="bold" text-anchor="middle" fill="#0F6E56">SİNYAL KOŞULLANDIRMA KARTI</text>
+<text x="1210" y="412" font-size="9.5" font-weight="normal" text-anchor="middle" fill="#444">(delikli plaket, M3 distanslarla)</text>
+<rect x="1110" y="420" width="200" height="85" rx="4" fill="#9FE1CB" stroke="#0F6E56" stroke-width="1"/>
+<text x="1118" y="436.0" font-size="10" font-weight="bold" text-anchor="start" fill="#222">Akım kanalı</text>
+<text x="1118" y="449.0" font-size="10" font-weight="normal" text-anchor="start" fill="#222">Vbias 1.65 V: 10k/10k</text>
+<text x="1118" y="462.0" font-size="10" font-weight="normal" text-anchor="start" fill="#222">+ 10 µF ∥ 100 nF</text>
+<text x="1118" y="475.0" font-size="10" font-weight="normal" text-anchor="start" fill="#222">RC: 910 Ω + 68 nF</text>
+<text x="1118" y="488.0" font-size="10" font-weight="normal" text-anchor="start" fill="#222">2 × 1N5819 koruma</text>
+<rect x="1110" y="520" width="200" height="85" rx="4" fill="#9FE1CB" stroke="#0F6E56" stroke-width="1"/>
+<text x="1118" y="536.0" font-size="10" font-weight="bold" text-anchor="start" fill="#222">Gerilim kanalı</text>
+<text x="1118" y="549.0" font-size="10" font-weight="normal" text-anchor="start" fill="#222">bölücü 10k + (2 × 10k seri)</text>
+<text x="1118" y="562.0" font-size="10" font-weight="normal" text-anchor="start" fill="#222">→ 1.67 V ortalama</text>
+<text x="1118" y="575.0" font-size="10" font-weight="normal" text-anchor="start" fill="#222">+ 10 nF</text>
+<text x="1118" y="588.0" font-size="10" font-weight="normal" text-anchor="start" fill="#222">diyot yok</text>
+<circle cx="1100" cy="455" r="4.5" fill="white" stroke="#222" stroke-width="1.6"/>
+<circle cx="1100" cy="469" r="4.5" fill="white" stroke="#222" stroke-width="1.6"/>
+<circle cx="1100" cy="545" r="4.5" fill="white" stroke="#222" stroke-width="1.6"/>
+<text x="1094" y="451" font-size="1" font-weight="normal" text-anchor="start" fill="#222"></text>
+<rect x="1380" y="130" width="270" height="600" rx="8" fill="#B5D4F4" stroke="#185FA5" stroke-width="1.8"/>
+<text x="1480" y="190.0" font-size="13" font-weight="bold" text-anchor="middle" fill="#222">NUCLEO-G474RE</text>
+<text x="1480" y="206.9" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">(STM32G474RE)</text>
+<text x="1480" y="237.0" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222">Timer → 12.8 kHz tetik</text>
+<text x="1480" y="250.65" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222">ADC1 + ADC2 eşzamanlı</text>
+<text x="1480" y="264.3" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222">dahili OPAMP ×8</text>
+<text x="1480" y="277.95" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222">DMA çift tampon, USART</text>
+<text x="1480" y="291.6" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222"></text>
+<text x="1480" y="305.25" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222">JP5 = [5-6] E5V</text>
+<text x="1480" y="318.9" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222">(kart CP2102'den beslenir)</text>
+<text x="1480" y="332.55" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222"></text>
+<text x="1480" y="346.2" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222">Pin numaraları CubeMX'te</text>
+<text x="1480" y="359.85" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222">kesinleşecek; burada</text>
+<text x="1480" y="373.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222">yalnızca işlevler var.</text>
+<path d="M 1320 430 L 1380 430" fill="none" stroke="#0F6E56" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1380" cy="430" r="4.5" fill="white" stroke="#222" stroke-width="1.6"/>
+<text x="1388" y="434" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222">ADC (akım ×1)</text>
+<path d="M 1320 448 L 1380 448" fill="none" stroke="#0F6E56" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1380" cy="448" r="4.5" fill="white" stroke="#222" stroke-width="1.6"/>
+<text x="1388" y="452" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222">OPAMP giriş (akım ×8)</text>
+<path d="M 1320 466 L 1380 466" fill="none" stroke="#0F6E56" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1380" cy="466" r="4.5" fill="white" stroke="#222" stroke-width="1.6"/>
+<text x="1388" y="470" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222">OPAMP ref ← Vbias</text>
+<path d="M 1320 490 L 1380 490" fill="none" stroke="#C0392B" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1380" cy="490" r="4.5" fill="white" stroke="#222" stroke-width="1.6"/>
+<text x="1388" y="494" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222">3V3 → kart</text>
+<path d="M 1320 508 L 1380 508" fill="none" stroke="#111111" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1380" cy="508" r="4.5" fill="white" stroke="#222" stroke-width="1.6"/>
+<text x="1388" y="512" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222">GND → kart</text>
+<path d="M 1320 560 L 1380 560" fill="none" stroke="#0F6E56" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1380" cy="560" r="4.5" fill="white" stroke="#222" stroke-width="1.6"/>
+<text x="1388" y="564" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222">ADC2 (gerilim)</text>
+<circle cx="1380" cy="660" r="4.5" fill="white" stroke="#222" stroke-width="1.6"/>
+<text x="1388" y="664" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222">GND (ZMPT)</text>
+<circle cx="1380" cy="675" r="4.5" fill="white" stroke="#222" stroke-width="1.6"/>
+<text x="1388" y="679" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222">5V → ZMPT VCC</text>
+<rect x="1575" y="118" width="46" height="18" rx="3" fill="#555" stroke="#333" stroke-width="1"/>
+<text x="1598" y="152.0" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#A32D2D">ST-LINK</text>
+<text x="1598" y="164.35" font-size="9.5" font-weight="normal" text-anchor="middle" fill="#A32D2D">micro-USB</text>
+<text x="1598" y="180.0" font-size="9" font-weight="normal" text-anchor="middle" fill="#A32D2D">yalnızca fiş</text>
+<text x="1598" y="191.7" font-size="9" font-weight="normal" text-anchor="middle" fill="#A32D2D">prizden</text>
+<text x="1598" y="203.4" font-size="9" font-weight="normal" text-anchor="middle" fill="#A32D2D">çekiliyken</text>
+<text x="1598" y="215.1" font-size="9" font-weight="normal" text-anchor="middle" fill="#A32D2D">(programlama)</text>
+<circle cx="1440" cy="730" r="4.5" fill="white" stroke="#222" stroke-width="1.6"/>
+<text x="1440" y="720" font-size="10" font-weight="bold" text-anchor="middle" fill="#222">E5V</text>
+<circle cx="1490" cy="730" r="4.5" fill="white" stroke="#222" stroke-width="1.6"/>
+<text x="1490" y="720" font-size="10" font-weight="bold" text-anchor="middle" fill="#222">GND</text>
+<circle cx="1540" cy="730" r="4.5" fill="white" stroke="#222" stroke-width="1.6"/>
+<text x="1540" y="720" font-size="10" font-weight="bold" text-anchor="middle" fill="#222">TX</text>
+<circle cx="1590" cy="730" r="4.5" fill="white" stroke="#222" stroke-width="1.6"/>
+<text x="1590" y="720" font-size="10" font-weight="bold" text-anchor="middle" fill="#222">RX</text>
+<rect x="1420" y="790" width="200" height="70" rx="6" fill="#CECBF6" stroke="#534AB7" stroke-width="1.8"/>
+<text x="1520" y="820.0" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#222">CP2102 USB-UART</text>
+<text x="1520" y="833.65" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222">(HW-598, USB-A uçlu)</text>
+<circle cx="1440" cy="790" r="4.5" fill="white" stroke="#222" stroke-width="1.6"/>
+<text x="1440" y="806" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#222">5V</text>
+<path d="M 1440 734 L 1440 786" fill="none" stroke="#C0392B" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1490" cy="790" r="4.5" fill="white" stroke="#222" stroke-width="1.6"/>
+<text x="1490" y="806" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#222">GND</text>
+<path d="M 1490 734 L 1490 786" fill="none" stroke="#111111" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1540" cy="790" r="4.5" fill="white" stroke="#222" stroke-width="1.6"/>
+<text x="1540" y="806" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#222">RXD</text>
+<path d="M 1540 734 L 1540 786" fill="none" stroke="#0F6E56" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1590" cy="790" r="4.5" fill="white" stroke="#222" stroke-width="1.6"/>
+<text x="1590" y="806" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#222">TXD</text>
+<path d="M 1590 734 L 1590 786" fill="none" stroke="#0F6E56" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 1540 742 l -5 9 l 10 0 z" fill="#0F6E56"/>
+<path d="M 1590 778 l -5 -9 l 10 0 z" fill="#0F6E56"/>
+<rect x="1180" y="795" width="170" height="60" rx="6" fill="#CECBF6" stroke="#534AB7" stroke-width="1.8"/>
+<text x="1265" y="818.0" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#222">USB izolatörü</text>
+<text x="1265" y="831.65" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222">ADuM3160 (kutulu)</text>
+<text x="1352" y="790" font-size="9" font-weight="normal" text-anchor="start" fill="#534AB7">cihaz</text>
+<text x="1178" y="790" font-size="9" font-weight="normal" text-anchor="end" fill="#534AB7">PC</text>
+<path d="M 1420 825 L 1350 825" fill="none" stroke="#534AB7" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 1180 825 L 1120 825 L 1120 937" fill="none" stroke="#534AB7" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="1106" y="915" width="28" height="12" fill="#333"/>
+<text x="1140" y="902.0" font-size="9.5" font-weight="normal" text-anchor="start" fill="#444">kablo çıkışı: delik + lastik geçiş,</text>
+<text x="1140" y="914.35" font-size="9.5" font-weight="normal" text-anchor="start" fill="#444">kablo bağıyla gerilim alma</text>
+<text x="1128" y="862.0" font-size="10" font-weight="normal" text-anchor="start" fill="#534AB7">USB uzatma 1.5 m</text>
+<rect x="1035" y="947" width="200" height="70" rx="6" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.6"/>
+<text x="1135" y="972.0" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#222">PC (Python)</text>
+<text x="1135" y="985.65" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#222">laptop bataryada çalışsın</text>
+<text x="1135" y="1007" font-size="9.5" font-weight="normal" text-anchor="middle" fill="#555">dışarı çıkan tek kablo</text>
+<circle cx="370" cy="156" r="10" fill="#222"/>
+<text x="370" y="160.2" font-size="11.5" font-weight="bold" text-anchor="middle" fill="white">1</text>
+<circle cx="310" cy="191" r="10" fill="#222"/>
+<text x="310" y="195.2" font-size="11.5" font-weight="bold" text-anchor="middle" fill="white">2</text>
+<circle cx="560" cy="130" r="10" fill="#222"/>
+<text x="560" y="134.2" font-size="11.5" font-weight="bold" text-anchor="middle" fill="white">3</text>
+<circle cx="430" cy="380" r="10" fill="#222"/>
+<text x="430" y="384.2" font-size="11.5" font-weight="bold" text-anchor="middle" fill="white">4</text>
+<circle cx="330" cy="380" r="10" fill="#222"/>
+<text x="330" y="384.2" font-size="11.5" font-weight="bold" text-anchor="middle" fill="white">5</text>
+<circle cx="690" cy="401" r="10" fill="#222"/>
+<text x="690" y="405.2" font-size="11.5" font-weight="bold" text-anchor="middle" fill="white">6</text>
+<circle cx="690" cy="436" r="10" fill="#222"/>
+<text x="690" y="440.2" font-size="11.5" font-weight="bold" text-anchor="middle" fill="white">7</text>
+<circle cx="432" cy="486" r="10" fill="#222"/>
+<text x="432" y="490.2" font-size="11.5" font-weight="bold" text-anchor="middle" fill="white">8</text>
+<circle cx="450" cy="606" r="10" fill="#222"/>
+<text x="450" y="610.2" font-size="11.5" font-weight="bold" text-anchor="middle" fill="white">9</text>
+<circle cx="855" cy="450" r="10" fill="#222"/>
+<text x="855" y="454.2" font-size="11.5" font-weight="bold" text-anchor="middle" fill="white">10</text>
+<circle cx="850" cy="520" r="10" fill="#222"/>
+<text x="850" y="524.2" font-size="11.5" font-weight="bold" text-anchor="middle" fill="white">11</text>
+<circle cx="1350" cy="400" r="10" fill="#222"/>
+<text x="1350" y="404.2" font-size="11.5" font-weight="bold" text-anchor="middle" fill="white">12</text>
+<circle cx="1250" cy="650" r="10" fill="#222"/>
+<text x="1250" y="654.2" font-size="11.5" font-weight="bold" text-anchor="middle" fill="white">13</text>
+<circle cx="1625" cy="762" r="10" fill="#222"/>
+<text x="1625" y="766.2" font-size="11.5" font-weight="bold" text-anchor="middle" fill="white">14</text>
+<circle cx="1385" cy="815" r="10" fill="#222"/>
+<text x="1385" y="819.2" font-size="11.5" font-weight="bold" text-anchor="middle" fill="white">15</text>
+<text x="25" y="1045" font-size="14" font-weight="bold" text-anchor="start" fill="#A32D2D">Bağlantı listesi – 230 V tarafı</text>
+<text x="25" y="1069" font-size="12" font-weight="normal" text-anchor="start" fill="#222">1  Fişli kablo kahverengi → RCBO giriş L</text>
+<text x="25" y="1088" font-size="12" font-weight="normal" text-anchor="start" fill="#222">2  Fişli kablo mavi → RCBO giriş N</text>
+<text x="25" y="1107" font-size="12" font-weight="normal" text-anchor="start" fill="#222">3  Fişli kablo sarı-yeşil → priz PE (RCBO'ya girmez)</text>
+<text x="25" y="1126" font-size="12" font-weight="normal" text-anchor="start" fill="#222">4  RCBO çıkış L → WAGO-L</text>
+<text x="25" y="1145" font-size="12" font-weight="normal" text-anchor="start" fill="#222">5  RCBO çıkış N → WAGO-N</text>
+<text x="25" y="1164" font-size="12" font-weight="normal" text-anchor="start" fill="#222">6  WAGO-L → SCT-013'ün içinden → priz L</text>
+<text x="25" y="1183" font-size="12" font-weight="normal" text-anchor="start" fill="#222">7  WAGO-N → priz N</text>
+<text x="25" y="1202" font-size="12" font-weight="normal" text-anchor="start" fill="#222">8  WAGO-L → 250 mA sigorta → ZMPT L</text>
+<text x="25" y="1221" font-size="12" font-weight="normal" text-anchor="start" fill="#222">9  WAGO-N → ZMPT N</text>
+<text x="25" y="1240" font-size="12" font-weight="normal" text-anchor="start" fill="#222"></text>
+<text x="25" y="1259" font-size="12" font-weight="bold" text-anchor="start" fill="#222">İletkenler: 1.5 mm² tek damar (kahverengi, mavi, sarı-yeşil).</text>
+<text x="25" y="1278" font-size="12" font-weight="normal" text-anchor="start" fill="#222">Çok telli uçlarda (fişli kablo) izoleli yüksük. Her WAGO</text>
+<text x="25" y="1297" font-size="12" font-weight="normal" text-anchor="start" fill="#222">221-413'te 3 delik dolu: 1 giriş + 2 çıkış.</text>
+<text x="590" y="1045" font-size="14" font-weight="bold" text-anchor="start" fill="#185FA5">Bağlantı listesi – düşük gerilim tarafı</text>
+<text x="590" y="1069" font-size="12" font-weight="normal" text-anchor="start" fill="#222">10  SCT-013 kablosu → M12 rakor → 3.5 mm jak → kart akım girişi</text>
+<text x="590" y="1088" font-size="12" font-weight="normal" text-anchor="start" fill="#222">     (fişin bir ucu Vbias'a, öbürü filtreye; harici yük direnci yok)</text>
+<text x="590" y="1107" font-size="12" font-weight="normal" text-anchor="start" fill="#222">11  ZMPT çıkışı (OUT, GND, VCC) → M12 rakor → proje kutusu</text>
+<text x="590" y="1126" font-size="12" font-weight="normal" text-anchor="start" fill="#222">12  Kart ↔ NUCLEO: akım (ADC ×1 ve OPAMP ×8), Vbias,</text>
+<text x="590" y="1145" font-size="12" font-weight="normal" text-anchor="start" fill="#222">     gerilim (ADC2); NUCLEO 3V3 ve GND → kart</text>
+<text x="590" y="1164" font-size="12" font-weight="normal" text-anchor="start" fill="#222">13  ZMPT VCC → NUCLEO 5V · GND → GND · OUT → kart</text>
+<text x="590" y="1183" font-size="12" font-weight="normal" text-anchor="start" fill="#222">14  CP2102 → NUCLEO: 5V → E5V · GND → GND ·</text>
+<text x="590" y="1202" font-size="12" font-weight="normal" text-anchor="start" fill="#222">     TXD → RX · RXD ← TX (çapraz)</text>
+<text x="590" y="1221" font-size="12" font-weight="normal" text-anchor="start" fill="#222">15  CP2102 → ADuM3160 → USB uzatma → PC</text>
+<text x="1160" y="1045" font-size="14" font-weight="bold" text-anchor="start" fill="#222">Çizgiler</text>
+<path d="M 1160 1067 L 1205 1067" fill="none" stroke="#7B3F12" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1215" y="1071" font-size="11.5" font-weight="normal" text-anchor="start" fill="#222">L (faz) – kahverengi</text>
+<path d="M 1160 1088 L 1205 1088" fill="none" stroke="#1F5FBF" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1215" y="1092" font-size="11.5" font-weight="normal" text-anchor="start" fill="#222">N (nötr) – mavi</text>
+<path d="M 1160 1109 L 1205 1109" fill="none" stroke="#2E8B2E" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 1160 1109 L 1205 1109" fill="none" stroke="#F2D21B" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 7"/>
+<text x="1215" y="1113" font-size="11.5" font-weight="normal" text-anchor="start" fill="#222">PE (toprak) – sarı-yeşil</text>
+<path d="M 1160 1130 L 1205 1130" fill="none" stroke="#555" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1215" y="1134" font-size="11.5" font-weight="normal" text-anchor="start" fill="#222">Sensör kablosu (SCT)</text>
+<path d="M 1160 1151 L 1205 1151" fill="none" stroke="#0F6E56" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1215" y="1155" font-size="11.5" font-weight="normal" text-anchor="start" fill="#222">Sinyal / veri teli</text>
+<path d="M 1160 1172 L 1205 1172" fill="none" stroke="#C0392B" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1215" y="1176" font-size="11.5" font-weight="normal" text-anchor="start" fill="#222">5 V / 3.3 V besleme</text>
+<path d="M 1160 1193 L 1205 1193" fill="none" stroke="#111111" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1215" y="1197" font-size="11.5" font-weight="normal" text-anchor="start" fill="#222">GND (düşük gerilim şasesi)</text>
+<path d="M 1160 1214 L 1205 1214" fill="none" stroke="#534AB7" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1215" y="1218" font-size="11.5" font-weight="normal" text-anchor="start" fill="#222">USB kablosu</text>
+<path d="M 1160 1235 L 1176 1235 A 7 7 0 0 1 1190 1235 L 1205 1235" fill="none" stroke="#555" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 1183 1223 L 1183 1247" fill="none" stroke="#555" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1215" y="1239" font-size="11.5" font-weight="normal" text-anchor="start" fill="#222">köprü: kesişen teller BAĞLI DEĞİL</text>
+<circle cx="1183" cy="1259" r="4.5" fill="white" stroke="#222" stroke-width="1.6"/>
+<text x="1215" y="1263" font-size="11.5" font-weight="normal" text-anchor="start" fill="#222">klemens / bağlantı noktası</text>
+<text x="25" y="1335" font-size="14" font-weight="bold" text-anchor="start" fill="#222">Elektrikçi için notlar</text>
+<text x="25" y="1359" font-size="12" font-weight="normal" text-anchor="start" fill="#222">• Schuko fiş iki yönde takılabilir: kahverengi her zaman faz olmayabilir. Fiş prizdeyken L ve N'nin ikisi de tehlikeli kabul edilir. Sistem iki yönde de doğru ölçer.</text>
+<text x="25" y="1379" font-size="12" font-weight="normal" text-anchor="start" fill="#222">• SCT-013'ün çekirdeğinden yalnızca 6 numaralı L teli geçer (N de geçerse ölçüm sıfır çıkar). Kettle ve saç kurutma ≤ 2.2 kW ise tel çekirdekten 2 tur, değilse 1 tur geçirilir.</text>
+<text x="25" y="1399" font-size="12" font-weight="normal" text-anchor="start" fill="#222">• 230 V iletkenler proje kutusuna girmez. İki kutu arasında yalnızca sensör çıkışları var; bunlar sigorta kutusunda 230 V tellerden ayrı yönlendirilip kablo bağıyla sabitlenir.</text>
+<text x="25" y="1419" font-size="12" font-weight="normal" text-anchor="start" fill="#222">• Rakor: M20 giriş kablosu için (çekince klemens zorlanmamalı). M12 ×2 sigorta kutusundan çıkan iki sensör kablosu için; proje kutusunda delik + lastik geçiş yeterli.</text>
+<text x="25" y="1439" font-size="12" font-weight="normal" text-anchor="start" fill="#222">• ZMPT modülünün 230 V tarafındaki vida klemensleri ve lehim noktaları açıkta: modül sigorta kutusunun içinde, elle erişilemeyecek yerde, distanslarla sabitlenir.</text>
+<text x="25" y="1459" font-size="12" font-weight="normal" text-anchor="start" fill="#222">• Enerji vermeden önce sistem.md 8.1'deki multimetre kontrolleri (L/N/PE ile kart GND arası açık devre, PE süreklilik) ve RCBO test butonu. ST-LINK micro-USB, fiş prizdeyken asla takılı olmaz.</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpjM2VlYTY4My1kYTFlLTQzNTQtODIxNC04ZmY3NmRjNjhjNzgAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaEzMXfIrq3OKbtyOvxyuzkkAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDplZTI5YTIxMi1jNTdiLTQ1MWEtYjVhYi04ZGRmZjAyNTY5YmRscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNo8d2omue90CIpnZiYs65nnwAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggGd/vjISGqYrGc1U23kHNSwcWGWdAv1mknhHBJ93vhnakZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaFuW0BFeiMdD1QWwObk57yoAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIASthhePPiOMH2IZNAzDjh2huAut4Vv3InVFSPVo3N9CZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GY5yZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmMzZWVhNjgzLWRhMWUtNDM1NC04MjE0LThmZjc2ZGM2OGM3OC9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjJjNzNiMDRiLTRiNmItNDQxYi1iODIyLTgwYmIyZWU0YTk1OXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCAZ3++MhIapisZzVTbeQc1LBxYZZ0C/WaSeEcEn3e+GdqJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggIsyHkGW6LohifH0Jnq21ZkEsDdGeYHmsmRXff0k8aDWiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggKWMxzbVbuQXAiJwlshi+uXZEJL98DwW6I7qH2s0fb0x0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQKoAjWjW0swmF2QvpBonod5GwskRvAb1ykRy0YLgsg+RSb0IrRjlNi05Vr9oDjLOF+2pB5qgIf75MhzPVVRGm0s=</c2pa:manifest></metadata></svg>
