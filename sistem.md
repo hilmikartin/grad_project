@@ -65,8 +65,8 @@ Aynı diyagramın çizilmiş hâli: `blok_diyagram.png` / `.svg` (Graphviz, kayn
 | Giriş kablosu ve fiş | Topraklı fiş, 3 × 1.5 mm² (16 A için 3 × 2.5 mm² daha güvenli) | ⏳ Alınacak | Şebeke bağlantısı |
 | Klemens ve rakor | Vidasız klemens (WAGO tipi), kablo rakoru | ⏳ Alınacak | Güvenli bağlantı, kablonun çekilip çıkmaması |
 | ZMPT sigortası | 250 mA yavaş atan cam sigorta + yuva | ⏳ Alınacak | ZMPT girişini koruma |
-| USB izolatörü | ADuM3160 tabanlı, kutulu (Full-Speed, izole taraf 1 W ≈ 200 mA) | ⏳ Alınacak | PC'yi şebeke tarafından yalıtma |
-| USB-UART modülü | CP2102 (HW-598, USB-A uçlu) | ⏳ Alınacak | Ölçüm verisini STM32'nin USART'ından izolatöre taşımak, NUCLEO'yu E5V'den beslemek (Bölüm 6) |
+| USB izolatörü | ADuM3160 tabanlı, kutulu (Full-Speed, izole taraf 1 W ≈ 200 mA) | ✅ Elde | PC'yi şebeke tarafından yalıtma |
+| USB-UART modülü | CP2102 (HW-598, USB-A uçlu) | ✅ Elde | Ölçüm verisini STM32'nin USART'ından izolatöre taşımak, NUCLEO'yu E5V'den beslemek (Bölüm 6) |
 | 3.5 mm dişi jak | Panel ya da PCB tipi | ⏳ Alınacak | SCT-013-020'nin fişini sinyal kartına bağlamak |
 | Sinyal kartı parçaları | %1 dirençler, film (polyester) kondansatörler, 1N5819 Schottky diyotlar (yalnız akım kanalında), delikli pertinaks | ⏳ Alınacak | Bölüm 5 |
 
