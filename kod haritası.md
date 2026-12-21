@@ -92,7 +92,7 @@ Kod, kartının yaptığı işi bilgisayarda taklit ediyor:
  scripts/10_donanim        ──▶ hardware, preprocess, features, train + 05'in jobs()'ı
  src/calibration.py       ──▶ config
  scripts/11_kalibrasyon    ──▶ hardware, calibration, features, train
- src/protocol.py          ──▶ (yalnızca numpy; C karşılığı firmware/protocol.h)
+ src/protocol.py          ──▶ (yalnızca numpy; C karşılığı firmware/smartplug_firmware/Core/Inc/protocol.h)
  src/receiver.py          ──▶ config, protocol, calibration, hardware (+ pyserial)
  src/simulator.py         ──▶ config, loader, preprocess, protocol, hardware (+ 05'in tablosu)
  panel.py                 ──▶ train, live, simulator, receiver, calibrate, features, preprocess, energy, alerts (+ streamlit)
@@ -205,7 +205,7 @@ Hiçbir alıştırma `data/` klasörünü okumaz.
 | `features.py` | Temsilci periyodu ~30 sayıya çevirir. | `feature_vector`, `harmonic_spectrum`, `power_quantities`, `transient_features`, `resistive_residual` | FFT, harmonik, THD, PF, crest, açılış, rezistif artık (en küçük kareler) |
 | `train.py` | Sınıflandırıcıyı ölçer: cihaz bazlı 5 kat, 10 seed, makro F1 ortalama ± std. Tabloyu ve temsilci periyotları da okur. Diğer deneyler `import` eder; `python -m src.train` temel çizgiyi üretir. | `evaluate`, `summarize`, `load_table`, `add_fine_labels` | grup bazlı çapraz doğrulama, seed, standart hata, makro F1, temel çizgi, ince etiket |
 | `openset.py` | Eğitilmiş modelin yanına "tanımadım" kapısı ve "rezistif ısıtıcı (muhtemelen …)" çıktısı ekler. `OpenSetClassifier` demo için hazır paket: eşiğini kendisi seçer. | `GaussianGate`, `decide`, `OpenSetClassifier` | açık küme, Mahalanobis, Ledoit–Wolf, eşik, çalışma noktası, hiyerarşik çıktı |
-| `protocol.py` | Kart ile bilgisayarın paket formatı: kodlama, kanal seçimi, CRC ve bayt akışından paket çıkaran `Parser`. C karşılığı `firmware/protocol.h`. | `encode`, `choose_gain`, `crc16`, `Parser` | sync, CRC, örnek indeksi, kayıp paket |
+| `protocol.py` | Kart ile bilgisayarın paket formatı: kodlama, kanal seçimi, CRC ve bayt akışından paket çıkaran `Parser`. C karşılığı `firmware/smartplug_firmware/Core/Inc/protocol.h`. | `encode`, `choose_gain`, `crc16`, `Parser` | sync, CRC, örnek indeksi, kayıp paket |
 | `receiver.py` | Seri porttan paketleri okur, denetler, volta/ampere çevirir, kaydeder. `python -m src.receiver test / izle / kaydet / oku`. | `to_physical`, `Stream`, `save_recording`, `load_recording`, `read_packets` | seri port, canlı denetim, ham kayıt |
 | `simulator.py` | Kartın yerine geçer: veri setindeki kayıtlardan bir senaryo ("laptop:10,bos:3,…") kurar, kartın göndereceği paketlerin aynısını üretir (dosyaya ya da gerçek zamanlı `SimSerial`). | `ClipPool`, `cycles`, `packets`, `SimSerial`, `simulate_to_file` | senaryo, doğruluk tablosu, B planı |
 | `calibrate.py` | Kalibrasyon aracı: kartla üç kayıt (sıfır yük, lamba, kettle + multimetre), `calibration.py`'nin hesabı, sonuç `kalibrasyon/kal_<tarih>.json`. Kalibrasyon modu yoksa yedek yol. | `run`, `measure`, `report`, `SimSource`, `Replay` | ofset, ×8 kazancı, faz, referans hatası |
@@ -274,7 +274,7 @@ Rehber: `exercises/README.md`, cevaplar: `exercises/CEVAPLAR.md`.
 | `preprocess.py` | 01–04, ex03–ex07 | Aynı şekilde önbellekleri sil |
 | `features.py` | 01–04, ex05–ex07 | Aynı şekilde önbellekleri sil |
 | `loader.py` | Veri okuyan scriptler (01–05) | Önbelleğe gerek yok, ama PLAID okuma değiştiyse `data/6170897_*.npz`'yi, sınıf eşlemesi değiştiyse `results/05_oznitelikler_6sinif.csv`'yi sil |
-| `protocol.py` | `receiver.py` ve **firmware** | `firmware/protocol.h`'yi de aynı şekilde değiştir; `python -m src.receiver test` ile sına |
+| `protocol.py` | `receiver.py` ve **firmware** | `firmware/smartplug_firmware/Core/Inc/protocol.h`'yi de aynı şekilde değiştir; `python -m src.receiver test` ile sına |
 | `simulator.py` | Canlı hat testleri | `python -m src.simulator test` |
 | `live.py` | Canlı demo | `python -m src.live degerlendir`; model değiştiyse `results/canli_modeller/`'i sil |
 | `openset.py`, `train.py`, `features.py` | Canlı demonun modeli de | `results/canli_modeller/`'i sil (yeniden eğitilir) |

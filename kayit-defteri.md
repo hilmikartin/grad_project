@@ -52,7 +52,7 @@
 | 6 Ara | Kart benzetimi: 12 bit, ×1/×8 | Kart darboğaz değil (F1 0.886 → 0.894); alt sınır ~50–100 mA | `results/10_seviye.png` | D-13 | R4 |
 | 6 Ara | Kalibrasyon yazılımı (sanal kusurlu kartlarda) | P hatası %7.6 → %0.6 (medyan); **olumsuz ilk deneme:** faz düzeltmesi akıma uygulanınca kötüleştirdi, gerilime uygulanıyor | `results/11_hatalar.png`, `11_faz_ornek.png` | D-14 | R4 |
 | 6 Ara | İlk şebeke testi kontrol listesi (izolasyon trafosu olmadan) | Adım adım güvenlik prosedürü | `sistem.md` 8.1 | — | R3 |
-| 6 Ara | Paket formatı (sürüm 1) ve `receiver.py` | Kayıp ve bozuk paketler doğru yakalanıyor; C tarafı Python ile bayt bayt aynı | `src/protocol.py`, `firmware/protocol.h` | T-02 | R7 |
+| 6 Ara | Paket formatı (sürüm 1) ve `receiver.py` | Kayıp ve bozuk paketler doğru yakalanıyor; C tarafı Python ile bayt bayt aynı | `src/protocol.py`, `firmware/smartplug_firmware/Core/Inc/protocol.h` | T-02 | R7 |
 | 6 Ara | Plan değişikliği: sunum 28 Aralık; wattmetre alınmayacak | "%3 doğruluk" iddiası kaldırıldı | `todo.md` | — | R8 |
 | 7 Ara | Ek veri seti araştırması; BLOND-50 seçildi, indirme scripti ve okuyucu | 50 Hz'de 14 farklı laptop; fariddinar ve k-nut listesi uygun değil (dalga şekli yok) | `scripts/blond_indir.py`, `src/loader.py` | D-15 | R2, R6 |
 | 7 Ara | Kartın yerine geçen simülatör | %1 kayıp/bozulmayla 6/6 olay doğru; öznitelikler tablodakiyle aynı. Kural: pencere açılıştan ≥ 10 periyot önce başlamalı | `src/simulator.py` | T-03 | R7 |

@@ -660,7 +660,7 @@ Canlı akışta "cihaz şimdi takıldı / çıkarıldı / kademesi değişti" di
 
 **Çıktılar:** `11_kartlar.csv` (kart başına kusurlar ve kestirimler), `11_hatalar.csv`, `11_ozet.csv`, `11_siniflandirma.csv`, `11_hatalar.png`, `11_faz_ornek.png`, `11_log.txt`.
 
-## 13j. `src/protocol.py`, `src/receiver.py`, `firmware/protocol.h` — kart ile bilgisayar (T-02)
+## 13j. `src/protocol.py`, `src/receiver.py`, `firmware/smartplug_firmware/Core/Inc/protocol.h` — kart ile bilgisayar (T-02)
 
 **`protocol.py`: format.** Dosyanın başındaki tablo formatın kendisi.
 - `encode(type, flags, sample_index, data)`: paket baytları (simülatör ve testler için; firmware'deki karşılığı `pkt_build_normal`).
@@ -681,7 +681,7 @@ Canlı akışta "cihaz şimdi takıldı / çıkarıldı / kademesi değişti" di
 - `synthetic_bytes` + `self_test`: kart olmadan kendini sınama (kayıp, bozuk bayt, çöp).
 - Komut satırı: `test`, `izle`, `kaydet`, `oku`.
 
-**`firmware/protocol.h`: C tarafı.** `pkt_crc16`, `pkt_choose_gain` ve `pkt_build_normal`; dosyanın başında DMA geri çağırmalarına nasıl bağlanacağı yazılı. Kalibrasyon paketi aynı mantıkla, örnek başına 3 kanal.
+**`firmware/smartplug_firmware/Core/Inc/protocol.h`: C tarafı.** `pkt_crc16`, `pkt_choose_gain` ve `pkt_build_normal`; dosyanın başında DMA geri çağırmalarına nasıl bağlanacağı yazılı. Kalibrasyon paketi aynı mantıkla, örnek başına 3 kanal.
 
 ## 13k. `src/simulator.py` — kartın yerine geçen benzetici (T-03)
 

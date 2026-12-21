@@ -1,5 +1,5 @@
 """
-Kart → bilgisayar paket formatı (sürüm 1). Firmware'in C tarafı: firmware/protocol.h.
+Kart → bilgisayar paket formatı (sürüm 1). Firmware'in C tarafı: firmware/smartplug_firmware/Core/Inc/protocol.h.
 
 Neden bir format? UART bir bayt akışı: nerede bir paketin başladığını, bir baytın bozulup
 bozulmadığını, arada paket kaybolup kaybolmadığını kendisi söylemez. Bunları paketin

@@ -96,4 +96,28 @@ static inline size_t pkt_build_normal(uint8_t *out, uint8_t flags, uint32_t samp
     return (size_t)(p - out);
 }
 
+/*
+ * KALIBRASYON paketi kur: örnek başına üç kanal [I1, I8, V] (protocol.py: TYPE_CAL).
+ * volt: I1 ile aynı anda ölçülen gerilim. out en az PKT_HEADER_LEN + 6n + 2 bayt.
+ */
+static inline size_t pkt_build_cal(uint8_t *out, uint8_t flags, uint32_t sample_index,
+                                   const uint16_t *i1, const uint16_t *i8, const uint16_t *volt,
+                                   uint16_t n)
+{
+    uint8_t *p = out;
+    *p++ = PKT_SYNC0; *p++ = PKT_SYNC1;
+    *p++ = PKT_TYPE_CAL; *p++ = flags;
+    *p++ = (uint8_t)(n & 0xFF); *p++ = (uint8_t)(n >> 8);
+    *p++ = (uint8_t)(sample_index); *p++ = (uint8_t)(sample_index >> 8);
+    *p++ = (uint8_t)(sample_index >> 16); *p++ = (uint8_t)(sample_index >> 24);
+    for (uint16_t i = 0; i < n; i++) {
+        *p++ = (uint8_t)(i1[i] & 0xFF);   *p++ = (uint8_t)(i1[i] >> 8);
+        *p++ = (uint8_t)(i8[i] & 0xFF);   *p++ = (uint8_t)(i8[i] >> 8);
+        *p++ = (uint8_t)(volt[i] & 0xFF); *p++ = (uint8_t)(volt[i] >> 8);
+    }
+    uint16_t crc = pkt_crc16(out + 2, (size_t)(p - out - 2));
+    *p++ = (uint8_t)(crc & 0xFF); *p++ = (uint8_t)(crc >> 8);
+    return (size_t)(p - out);
+}
+
 #endif /* AKILLI_PRIZ_PROTOCOL_H */

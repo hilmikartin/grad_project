@@ -8,3 +8,8 @@ results/canli_modeller/
 
 # Kendi kayıtlarımız yeniden üretilemez: git'te tutulur (collect.py, T-05)
 !kayitlar/**/*.npz
+
+# Firmware: derleme çıktıları ve CubeIDE çalışma alanı (yeniden üretilebilir)
+firmware/.metadata/
+firmware/*/Debug/
+firmware/*/Release/
