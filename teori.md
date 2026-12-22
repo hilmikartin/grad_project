@@ -1799,7 +1799,8 @@ Denediğimiz her şey, olumsuz sonuç verse bile buraya yazılıyor. Amaç, rapo
 - **Ofset:** DAC'ın ortası ile Vbias arasındaki fark ×8'de 8 kat büyür. d = m₈ − m₁ = 7·(DAC − Vbias); firmware açılışta DAC'ı d/7 kaydırıyor.
 - **Sonuç (benzetim):** 30/30 takma ve çıkarma bulundu. Laptop, kettle, saç kurutma, süpürge ve 22 W'lık vantilatör 5/5 doğru; 280 W'lık Cyclone 5/5 "tanımadım".
 - **Olumsuz:** ×8 kanalı olmadan (yalnız ×1) küçük akımlı laptopların çoğu hiç algılanmadı. İki kazançlı tasarımın gerekçesi.
-- **Sınır:** Cihazlar eğitim dışı ama gösteri için seçildi; bu bir başarı ölçümü değil. Kartta henüz denenmedi.
+- **Sınır:** Cihazlar eğitim dışı ama gösteri için seçildi; bu bir başarı ölçümü değil.
+- **Kartta (22 Aralık):** 7 takmanın 7'si beklendiği gibi: laptop (2 kez, %85), kettle %74, saç kurutma %70, süpürge %97, vantilatör %90, Cyclone "tanımadım". ×8 kazancı 7.19 (4 × 4.7 kΩ bölücü; hesap 7.26). Açık konu: çıkarma mesajı ~3 s geç; boştaki gürültü "oturdu" ölçütünü sağlamayınca 3 s'lik üst sınır bekleniyor.
 - **Karar:** B planı bu; hiçbir şey olmazsa yalnız yazılımla simülatör. Ayrıntı: `firmware/demo-modu.md`.
 
 ---

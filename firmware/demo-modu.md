@@ -59,6 +59,7 @@ Eğitimdeki vantilatörler 13–136 W çekiyor. Cyclone 280 W: en büyüğünün
 
 - Benzetim (gerçek `demo.c`, kartta ölçülen gürültü, hizasız çerçeve): 30/30 takma ve çıkarma bulundu.
 - Derleme (arm-none-eabi-gcc 13.2, uyarısız): demo 341 KB (belleğin %65'i), asıl mod 32 KB.
-- **Kartta henüz denenmedi.**
+- **Kartta denendi (22 Aralık, ST-LINK VCP, bölücüde 4 × 4.7 kΩ):** 7 takmanın 7'si beklendiği gibi: laptop (2 kez, %85), kettle %74, saç kurutma %70, süpürge %97, vantilatör %90, Cyclone "tanımadım". Gerilim 223.6 V, ×8 kazancı 7.19. Güçler benzetimle ±%2 aynı.
+- Bilinen: "ÇIKARILDI" mesajı ~3 s geç geliyor (açık kalma süresi ve enerji doğru).
 
 Cihaz listesini değiştirmek için `scripts/20_demo_karti.py` → `DEVICES`, sonra `uret` ve `test`.
