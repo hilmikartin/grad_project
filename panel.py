@@ -485,7 +485,166 @@ def play(scen, seed, honest, scale=1.0, only230=True):
     return msgs, segs, np.sqrt(np.mean(ii[: m * 256].reshape(m, 256) ** 2, 1)), sess, eps
 
 
-with tab_c:
+def render_run(msgs, segs, rms, sess, eps, scale, ekey, tt=None):
+    """Canlı akışın sonuçları: grafik, olay tablosu, güç ve enerji, aylık fatura, uyarılar.
+    Simülatör ve gerçek kart aynı görünümü kullanır (segs: simülatörün "gerçekte takılı" bantları, kartta boş)."""
+    m = len(rms)
+    if tt is None:
+        tt = np.arange(m) / 50
+    long_ = m / 50 > 300                                 # 5 dk'dan uzun akış: eksen dakika
+    u = 60.0 if long_ else 1.0
+    from matplotlib.lines import Line2D
+    from matplotlib.patches import Patch
+    fig, ax = plt.subplots(figsize=(11, 3.4))
+    tt = np.asarray(tt) / u
+    top = max(float(rms.max()) if m else 0.0, 0.05)
+    prev_tag = None
+    for sgm in segs:
+        if sgm.label != "bos":
+            x0, x1 = sgm.start / 12800 / u, sgm.end / 12800 / u
+            ax.axvspan(x0, x1, color=CO, alpha=0.07, lw=0)
+            if not sgm.tag or sgm.tag != prev_tag:       # termostat döngülerinde yalnızca ilk bant
+                ax.text(x0, top * 1.13, TRUTH_NAMES.get(sgm.tag, NAMES.get(sgm.label, sgm.label)),
+                        fontsize=9, color=CO, va="bottom")
+            prev_tag = sgm.tag
+    ax.plot(tt, rms, color="#222", lw=1 if not long_ else 0.5)
+    last_ans = None
+    for mm in msgs:
+        if mm.kind in ("takildi", "degisti", "cikarildi"):
+            ax.axvline(mm.t / u, color=GR if mm.kind == "cikarildi" else CO, lw=1 if not long_ else 0.5, ls="--")
+        if mm.kind in ("takildi", "degisti") and human(mm.label) != last_ans:
+            ax.text(mm.t / u + 0.15 / u, top * 0.97, human(mm.label), fontsize=8.5, color="#111", va="top",
+                    bbox=dict(facecolor="white", edgecolor="none", alpha=0.9, pad=1.5))
+            last_ans = human(mm.label)
+        if mm.kind == "cikarildi" and not long_:
+            last_ans = None
+        if mm.kind == "uyari":
+            ax.axvline(mm.t / u, color=RED, lw=1.8)
+            ax.text(mm.t / u, top * 1.13, " " + EVENT["uyari"], color=RED, fontsize=9, va="bottom")
+    ax.set_xlabel(tx("dakika", "minutes") if long_ else tx("saniye", "seconds"))
+    ax.set_ylabel(tx("akım RMS [A]", "current RMS [A]"))
+    ax.set_ylim(0, top * 1.12)
+    ax.set_xlim(0, tt[-1] if len(tt) else 1)
+    ax.spines["top"].set_visible(False)
+    handles = ([Patch(color=CO, alpha=0.15, label=tx("gerçekte takılı (mavi yazı)", "actually plugged in (blue text)"))]
+               if segs else []) + [Line2D([], [], color=CO, ls="--", lw=1, label=tx("modelin kararı (siyah yazı)", "model's decision (black text)")),
+               Line2D([], [], color=GR, ls="--", lw=1, label=EVENT["cikarildi"])]
+    if any(x.kind == "uyari" for x in msgs):
+        handles.append(Line2D([], [], color=RED, lw=1.8, label=EVENT["uyari"]))
+    ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=len(handles),
+              frameon=False, fontsize=8.5)
+    st.pyplot(fig, clear_figure=True)
+    warns = [x for x in msgs if x.kind == "uyari"]
+    infos = [x for x in msgs if x.kind == "bilgi"]
+    mmss = lambda t: f"{int(t // 60):02d}:{int(t % 60):02d}"  # noqa: E731
+    num = lambda v, f: "" if v is None or not np.isfinite(v) else format(v, f)  # noqa: E731
+    rows, cur = [], ""
+    for x in msgs:
+        if x.kind in ("takildi", "degisti"):
+            cur = human(x.label)
+        if x.kind not in EVENT:
+            continue
+        rows.append({tx("zaman", "time"): mmss(x.t), tx("olay", "event"): EVENT[x.kind],
+                     tx("cihaz", "device"): tx("ısıtıcı (Uyarılar'a bak)", "heater (see Warnings)")
+                     if x.kind == "uyari" else cur,
+                     tx("güç [W]", "power [W]"): num(x.p_w, ".0f"),
+                     tx("açık kaldı [s]", "on for [s]"): num(x.duration_s, ".1f"),
+                     tx("enerji [Wh]", "energy [Wh]"): num(x.energy_wh, ".2f"),
+                     tx("tanıma süresi [s]", "time to identify [s]"): num(x.latency_s, ".1f")})
+        if x.kind == "cikarildi":
+            cur = ""
+    st.dataframe(pd.DataFrame(rows), hide_index=True)
+    if infos:
+        with st.expander(tx(f"Diğer mesajlar ({len(infos)})", f"Other messages ({len(infos)})")):
+            for x in infos:
+                st.text(f"{mmss(x.t)}  {msg(x.text)}")
+    truth = [{tx("cihaz", "device"): TRUTH_NAMES.get(s.tag, NAMES.get(s.label, s.label)),
+              tx("kayıt", "recording"): s.group,
+              tx("takıldığı an [s]", "plugged in at [s]"): round(s.onset / 12800, 1)} for s in segs if s.label != "bos"]
+    if truth:
+        with st.expander(tx("Gerçekte takılanlar", "What was actually plugged in")):
+            st.dataframe(pd.DataFrame(truth), hide_index=True)
+
+    # --- güç, enerji ve fatura (T-07) ---
+    st.subheader(tx("Güç ve enerji", "Power and energy"))
+    if not sess:
+        st.caption(tx("Bu akışta takılan cihaz yok.", "No device was plugged in during this run."))
+    else:
+        st.dataframe(pd.DataFrame([{
+            tx("cihaz", "device"): human(x["cihaz"]),
+            tx("açık kaldı [s]", "on for [s]"): round(x["sure_s"], 1),
+            tx("ortalama güç [W]", "average power [W]"): round(x["p_w"]),
+            tx("gerilim [V]", "voltage [V]"): round(x["vrms"]),
+            tx("enerji [Wh]", "energy [Wh]"): round(x["wh"], 3),
+            **({"": tx("hâlâ takılı", "still plugged in") if x.get("acik") else ""}
+               if any(y.get("acik") for y in sess) else {})}
+            for x in sess]), hide_index=True)
+        note = tx(f"Toplam {sum(x['wh'] for x in sess):.2f} Wh.", f"Total {sum(x['wh'] for x in sess):.2f} Wh.")
+        if any(x["vrms"] < 170 for x in sess):
+            note += tx(" 120 V'ta kaydedilmiş cihazların gücü Türkiye'deki halinden farklıdır.",
+                       " Devices recorded at 120 V draw different power than they would at 230 V.")
+        st.caption(note)
+
+        st.subheader(tx("Aylık fatura", "Monthly bill"))
+        c1, c2 = st.columns([1, 3])
+        tariff = c1.number_input(tx("Birim fiyat [TL/kWh]", "Price [TL/kWh]"), 0.0, 50.0, float(EN.TARIFE_TL_KWH),
+                                 0.01, key=f"c_tariff_{LK}",
+                                 help=tx(f"Mesken, vergiler dahil, tek zamanlı. {EN.TARIFE_KAYNAK}.",
+                                         "Turkish residential tariff, taxes included, single rate "
+                                         "(EPDK, April 2026: 100 kWh = 323.8 TL)."))
+        days = c1.number_input(tx("Ay kaç gün", "Days per month"), 1, 31, EN.GUN_AY, key=f"c_days_{LK}")
+        g = (pd.DataFrame([{"cihaz": human(x["cihaz"]), "sinif": x["cihaz"], "p": x["p_w"]} for x in sess])
+             .groupby("cihaz", sort=False).agg(sinif=("sinif", "first"), p=("p", "mean")).reset_index())
+        col_d, col_p, col_h = tx("cihaz", "device"), tx("güç [W]", "power [W]"), tx("günde kullanım [saat]", "use per day [h]")
+        base = pd.DataFrame({col_d: g.cihaz, col_p: g.p.round(0),
+                             col_h: [EN.default_hours(c) for c in g.sinif]})
+        ed = c2.data_editor(base, hide_index=True, disabled=[col_d],
+                            key=f"fatura_{ekey}_{LANG_EN}")
+        c2.caption(tx("Güç ve günlük kullanım tabloda değiştirilebilir. Kullanım süreleri tahmindir.",
+                      "Power and daily use can be edited in the table. Daily use times are estimates."))
+        res_ = [EN.monthly(float(p), float(h), tariff, int(days))
+                for p, h in zip(ed[col_p], ed[col_h])]
+        kwh_m, tl_m = [k for k, _ in res_], [t for _, t in res_]
+        a, b = st.columns([3, 1])
+        fig, ax = plt.subplots(figsize=(9, 0.6 + 0.36 * len(ed)))
+        ax.barh(ed[col_d][::-1], tl_m[::-1], color=CO, height=0.6)
+        for yy, (tl_, kwh_) in enumerate(zip(tl_m[::-1], kwh_m[::-1])):
+            ax.text(tl_, yy, f"  {tl_:.0f} TL  ({kwh_:.1f} kWh)", va="center", fontsize=8.5, color="#333")
+        ax.set_xlabel(tx("TL / ay", "TL / month"))
+        ax.set_xlim(0, max(tl_m + [1]) * 1.35)
+        a.pyplot(fig, clear_figure=True)
+        b.metric(tx("Aylık toplam", "Monthly total"), f"{sum(tl_m):.0f} TL")
+        b.caption(f"{sum(kwh_m):.1f} kWh")
+
+    # --- uyarılar (T-08) ---
+    st.subheader(tx("Uyarılar", "Warnings"))
+    unknown = [x for x in infos if x.text.startswith("Tanınmayan")]
+    for x in warns:
+        st.error(f"{mmss(x.t)}  {msg(x.text)}")
+    for x in unknown:
+        st.markdown(f"{mmss(x.t)}  " + tx("Tanınmayan bir cihaz takıldı.", "An unrecognized device was plugged in."))
+    if not warns and not unknown:
+        st.caption(tx("Uyarı yok.", "No warnings."))
+    if scale != 1.0:
+        st.caption(tx("Uyarı süreleri 10 kat kısaltıldı: 1 dk ve 3 dk (gerçekte 10 dk ve 30 dk).",
+                      "Warning times are 10× shorter: 1 min and 3 min (normally 10 min and 30 min)."))
+    if eps:
+        with st.expander(tx(f"Isıtıcı oturumları ({len(eps)})", f"Heater sessions ({len(eps)})"), expanded=bool(warns)):
+            st.dataframe(pd.DataFrame([{tx("başlangıç", "start"): mmss(e["başlangıç"]),
+                                        tx("süre", "duration"): mmss(e["süre_s"]),
+                                        tx("döngü", "cycles"): e["döngü"],
+                                        tx("toplam açık", "total on"): mmss(e["açık_s"]),
+                                        tx("enerji [kWh]", "energy [kWh]"): round(e["kWh"], 3),
+                                        tx("davranış", "behaviour"): msg(e["davranış"])}
+                                       for e in eps]), hide_index=True)
+            st.caption(tx("Uyarı, bir ısıtıcı 10 dk kesintisiz çalışınca ya da 30 dk boyunca termostatla açılıp "
+                          "kapanınca verilir. Aynı güç 3 dk içinde geri gelirse aynı oturum sayılır.",
+                          "A warning is given when a heater runs for 10 min without a break, or keeps switching "
+                          "on and off with its thermostat for 30 min. If the same power returns within 3 min, "
+                          "it counts as the same session."))
+
+
+def sim_ui():
     card = st.container(border=True)
     r1a, r1b, r1c = card.columns([3.2, 0.9, 1.9], vertical_alignment="bottom")
     preset = r1a.selectbox(tx("Hazır senaryo", "Preset scenario"), list(PRESETS), key=f"c_preset_{LK}",
@@ -538,158 +697,112 @@ with tab_c:
                         "Could not read the scenario. Example: laptop:6,bos:3,rezistif:6"))
             st.stop()
         msgs, segs, rms, sess, eps = res
-        m = len(rms)
-        long_ = m / 50 > 300                                 # 5 dk'dan uzun akış: eksen dakika
-        u = 60.0 if long_ else 1.0
-        from matplotlib.lines import Line2D
-        from matplotlib.patches import Patch
-        fig, ax = plt.subplots(figsize=(11, 3.4))
-        tt = np.arange(m) / 50 / u
-        top = rms.max()
-        prev_tag = None
-        for sgm in segs:
-            if sgm.label != "bos":
-                x0, x1 = sgm.start / 12800 / u, sgm.end / 12800 / u
-                ax.axvspan(x0, x1, color=CO, alpha=0.07, lw=0)
-                if not sgm.tag or sgm.tag != prev_tag:       # termostat döngülerinde yalnızca ilk bant
-                    ax.text(x0, top * 1.13, TRUTH_NAMES.get(sgm.tag, NAMES.get(sgm.label, sgm.label)),
-                            fontsize=9, color=CO, va="bottom")
-                prev_tag = sgm.tag
-        ax.plot(tt, rms, color="#222", lw=1 if not long_ else 0.5)
-        last_ans = None
-        for mm in msgs:
-            if mm.kind in ("takildi", "degisti", "cikarildi"):
-                ax.axvline(mm.t / u, color=GR if mm.kind == "cikarildi" else CO, lw=1 if not long_ else 0.5, ls="--")
-            if mm.kind in ("takildi", "degisti") and human(mm.label) != last_ans:
-                ax.text(mm.t / u + 0.15 / u, top * 0.97, human(mm.label), fontsize=8.5, color="#111", va="top",
-                        bbox=dict(facecolor="white", edgecolor="none", alpha=0.9, pad=1.5))
-                last_ans = human(mm.label)
-            if mm.kind == "cikarildi" and not long_:
-                last_ans = None
-            if mm.kind == "uyari":
-                ax.axvline(mm.t / u, color=RED, lw=1.8)
-                ax.text(mm.t / u, top * 1.13, " " + EVENT["uyari"], color=RED, fontsize=9, va="bottom")
-        ax.set_xlabel(tx("dakika", "minutes") if long_ else tx("saniye", "seconds"))
-        ax.set_ylabel(tx("akım RMS [A]", "current RMS [A]"))
-        ax.set_ylim(0, top * 1.12)
-        ax.set_xlim(0, tt[-1] if len(tt) else 1)
-        ax.spines["top"].set_visible(False)
-        handles = [Patch(color=CO, alpha=0.15, label=tx("gerçekte takılı (mavi yazı)", "actually plugged in (blue text)")),
-                   Line2D([], [], color=CO, ls="--", lw=1, label=tx("modelin kararı (siyah yazı)", "model's decision (black text)")),
-                   Line2D([], [], color=GR, ls="--", lw=1, label=EVENT["cikarildi"])]
-        if any(x.kind == "uyari" for x in msgs):
-            handles.append(Line2D([], [], color=RED, lw=1.8, label=EVENT["uyari"]))
-        ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=len(handles),
-                  frameon=False, fontsize=8.5)
-        st.pyplot(fig, clear_figure=True)
-        warns = [x for x in msgs if x.kind == "uyari"]
-        infos = [x for x in msgs if x.kind == "bilgi"]
-        mmss = lambda t: f"{int(t // 60):02d}:{int(t % 60):02d}"  # noqa: E731
-        num = lambda v, f: "" if v is None or not np.isfinite(v) else format(v, f)  # noqa: E731
-        rows, cur = [], ""
-        for x in msgs:
-            if x.kind in ("takildi", "degisti"):
-                cur = human(x.label)
-            if x.kind not in EVENT:
-                continue
-            rows.append({tx("zaman", "time"): mmss(x.t), tx("olay", "event"): EVENT[x.kind],
-                         tx("cihaz", "device"): tx("ısıtıcı (Uyarılar'a bak)", "heater (see Warnings)")
-                         if x.kind == "uyari" else cur,
-                         tx("güç [W]", "power [W]"): num(x.p_w, ".0f"),
-                         tx("açık kaldı [s]", "on for [s]"): num(x.duration_s, ".1f"),
-                         tx("enerji [Wh]", "energy [Wh]"): num(x.energy_wh, ".2f"),
-                         tx("tanıma süresi [s]", "time to identify [s]"): num(x.latency_s, ".1f")})
-            if x.kind == "cikarildi":
-                cur = ""
-        st.dataframe(pd.DataFrame(rows), hide_index=True)
-        if infos:
-            with st.expander(tx(f"Diğer mesajlar ({len(infos)})", f"Other messages ({len(infos)})")):
-                for x in infos:
-                    st.text(f"{mmss(x.t)}  {msg(x.text)}")
-        truth = [{tx("cihaz", "device"): TRUTH_NAMES.get(s.tag, NAMES.get(s.label, s.label)),
-                  tx("kayıt", "recording"): s.group,
-                  tx("takıldığı an [s]", "plugged in at [s]"): round(s.onset / 12800, 1)} for s in segs if s.label != "bos"]
-        with st.expander(tx("Gerçekte takılanlar", "What was actually plugged in")):
-            st.dataframe(pd.DataFrame(truth), hide_index=True)
+        render_run(msgs, segs, rms, sess, eps, scale, f"{scen}_{seed}_{honest}")
 
-        # --- güç, enerji ve fatura (T-07) ---
-        st.subheader(tx("Güç ve enerji", "Power and energy"))
-        if not sess:
-            st.caption(tx("Bu akışta takılan cihaz yok.", "No device was plugged in during this run."))
-        else:
-            st.dataframe(pd.DataFrame([{
-                tx("cihaz", "device"): human(x["cihaz"]),
-                tx("açık kaldı [s]", "on for [s]"): round(x["sure_s"], 1),
-                tx("ortalama güç [W]", "average power [W]"): round(x["p_w"]),
-                tx("gerilim [V]", "voltage [V]"): round(x["vrms"]),
-                tx("enerji [Wh]", "energy [Wh]"): round(x["wh"], 3),
-                **({"": tx("hâlâ takılı", "still plugged in") if x.get("acik") else ""}
-                   if any(y.get("acik") for y in sess) else {})}
-                for x in sess]), hide_index=True)
-            note = tx(f"Toplam {sum(x['wh'] for x in sess):.2f} Wh.", f"Total {sum(x['wh'] for x in sess):.2f} Wh.")
-            if any(x["vrms"] < 170 for x in sess):
-                note += tx(" 120 V'ta kaydedilmiş cihazların gücü Türkiye'deki halinden farklıdır.",
-                           " Devices recorded at 120 V draw different power than they would at 230 V.")
-            st.caption(note)
 
-            st.subheader(tx("Aylık fatura", "Monthly bill"))
-            c1, c2 = st.columns([1, 3])
-            tariff = c1.number_input(tx("Birim fiyat [TL/kWh]", "Price [TL/kWh]"), 0.0, 50.0, float(EN.TARIFE_TL_KWH),
-                                     0.01, key=f"c_tariff_{LK}",
-                                     help=tx(f"Mesken, vergiler dahil, tek zamanlı. {EN.TARIFE_KAYNAK}.",
-                                             "Turkish residential tariff, taxes included, single rate "
-                                             "(EPDK, April 2026: 100 kWh = 323.8 TL)."))
-            days = c1.number_input(tx("Ay kaç gün", "Days per month"), 1, 31, EN.GUN_AY, key=f"c_days_{LK}")
-            g = (pd.DataFrame([{"cihaz": human(x["cihaz"]), "sinif": x["cihaz"], "p": x["p_w"]} for x in sess])
-                 .groupby("cihaz", sort=False).agg(sinif=("sinif", "first"), p=("p", "mean")).reset_index())
-            col_d, col_p, col_h = tx("cihaz", "device"), tx("güç [W]", "power [W]"), tx("günde kullanım [saat]", "use per day [h]")
-            base = pd.DataFrame({col_d: g.cihaz, col_p: g.p.round(0),
-                                 col_h: [EN.default_hours(c) for c in g.sinif]})
-            ed = c2.data_editor(base, hide_index=True, disabled=[col_d],
-                                key=f"fatura_{scen}_{seed}_{honest}_{LANG_EN}")
-            c2.caption(tx("Güç ve günlük kullanım tabloda değiştirilebilir. Kullanım süreleri tahmindir.",
-                          "Power and daily use can be edited in the table. Daily use times are estimates."))
-            res_ = [EN.monthly(float(p), float(h), tariff, int(days))
-                    for p, h in zip(ed[col_p], ed[col_h])]
-            kwh_m, tl_m = [k for k, _ in res_], [t for _, t in res_]
-            a, b = st.columns([3, 1])
-            fig, ax = plt.subplots(figsize=(9, 0.6 + 0.36 * len(ed)))
-            ax.barh(ed[col_d][::-1], tl_m[::-1], color=CO, height=0.6)
-            for yy, (tl_, kwh_) in enumerate(zip(tl_m[::-1], kwh_m[::-1])):
-                ax.text(tl_, yy, f"  {tl_:.0f} TL  ({kwh_:.1f} kWh)", va="center", fontsize=8.5, color="#333")
-            ax.set_xlabel(tx("TL / ay", "TL / month"))
-            ax.set_xlim(0, max(tl_m + [1]) * 1.35)
-            a.pyplot(fig, clear_figure=True)
-            b.metric(tx("Aylık toplam", "Monthly total"), f"{sum(tl_m):.0f} TL")
-            b.caption(f"{sum(kwh_m):.1f} kWh")
+def list_ports():
+    """[(aygıt, etiket)]: Windows'ta COM3 · Silicon Labs CP210x … gibi."""
+    try:
+        from serial.tools import list_ports as lp
+    except ImportError:
+        return []
+    return [(q.device, f"{q.device} · {q.description}") for q in lp.comports()]
 
-        # --- uyarılar (T-08) ---
-        st.subheader(tx("Uyarılar", "Warnings"))
-        unknown = [x for x in infos if x.text.startswith("Tanınmayan")]
-        for x in warns:
-            st.error(f"{mmss(x.t)}  {msg(x.text)}")
-        for x in unknown:
-            st.markdown(f"{mmss(x.t)}  " + tx("Tanınmayan bir cihaz takıldı.", "An unrecognized device was plugged in."))
-        if not warns and not unknown:
-            st.caption(tx("Uyarı yok.", "No warnings."))
-        if scale != 1.0:
-            st.caption(tx("Uyarı süreleri 10 kat kısaltıldı: 1 dk ve 3 dk (gerçekte 10 dk ve 30 dk).",
-                          "Warning times are 10× shorter: 1 min and 3 min (normally 10 min and 30 min)."))
-        if eps:
-            with st.expander(tx(f"Isıtıcı oturumları ({len(eps)})", f"Heater sessions ({len(eps)})"), expanded=bool(warns)):
-                st.dataframe(pd.DataFrame([{tx("başlangıç", "start"): mmss(e["başlangıç"]),
-                                            tx("süre", "duration"): mmss(e["süre_s"]),
-                                            tx("döngü", "cycles"): e["döngü"],
-                                            tx("toplam açık", "total on"): mmss(e["açık_s"]),
-                                            tx("enerji [kWh]", "energy [kWh]"): round(e["kWh"], 3),
-                                            tx("davranış", "behaviour"): msg(e["davranış"])}
-                                           for e in eps]), hide_index=True)
-                st.caption(tx("Uyarı, bir ısıtıcı 10 dk kesintisiz çalışınca ya da 30 dk boyunca termostatla açılıp "
-                              "kapanınca verilir. Aynı güç 3 dk içinde geri gelirse aynı oturum sayılır.",
-                              "A warning is given when a heater runs for 10 min without a break, or keeps switching "
-                              "on and off with its thermostat for 30 min. If the same power returns within 3 min, "
-                              "it counts as the same session."))
 
+fragment = getattr(st, "fragment", None)
+
+
+def port_view():
+    """Gerçek kart akışının görünümü; st.fragment varsa saniyede bir kendini yeniler."""
+    ps = st.session_state.get("port_sess")
+    if ps is None:
+        return
+    sn = ps.snapshot()
+    if sn["error"]:
+        st.error(tx(f"Port okunamadı: {sn['error']}", f"Could not read the port: {sn['error']}"))
+    stt, last = sn["stats"], sn["last"]
+    c = st.columns(6)
+    c[0].metric(tx("Akım", "Current"), f"{last.irms:.2f} A" if last else "–")
+    c[1].metric(tx("Gerilim", "Voltage"), f"{last.vrms:.0f} V" if last else "–")
+    c[2].metric(tx("Güç", "Power"), f"{last.p_w:.0f} W" if last else "–")
+    c[3].metric(tx("Süre", "Elapsed"), f"{int(sn['sure_s'] // 60):02d}:{int(sn['sure_s'] % 60):02d}")
+    c[4].metric(tx("CRC hatası", "CRC errors"), stt.get("crc_hatasi", 0))
+    c[5].metric(tx("Kayıp örnek", "Lost samples"), stt.get("kayip_ornek", 0))
+    if len(sn["rms"]) < 50:
+        st.info(tx("Veri bekleniyor… Kart açık ve doğru port seçili mi?", "Waiting for data… Is the board on and the right port selected?"))
+        return
+    render_run(sn["msgs"], [], sn["rms"], sn["sess"], sn["eps"], st.session_state.get("port_scale", 1.0),
+               "kart", tt=sn["t"])
+
+
+if fragment is not None:
+    port_view_live = fragment(run_every=1.0)(port_view)
+else:                                                       # eski Streamlit: elle yenile
+    port_view_live = port_view
+
+
+def port_ui():
+    card = st.container(border=True)
+    ps = st.session_state.get("port_sess")
+    running = ps is not None and ps.alive
+    c1, c2, c3, c4 = card.columns([2.4, 1.8, 1.9, 1.0], vertical_alignment="bottom")
+    ports = list_ports()
+    labels = dict(ports)
+    port = c1.selectbox(tx("Seri port", "Serial port"), [d for d, _ in ports] or ["COM3"], key=f"p_port_{LK}",
+                        format_func=lambda d: labels.get(d, d), disabled=running,
+                        help=tx("Ölçümde CP2102 (Silicon Labs CP210x). ST-LINK portu yalnızca şebekesiz sınama içindir.",
+                                "For measurements use the CP2102 (Silicon Labs CP210x). The ST-LINK port is only for tests without mains."))
+    cal_dir = T.ROOT / "kalibrasyon"
+    cals = ["(nominal)"] + sorted(q.name for q in cal_dir.glob("*.json") if "sim" not in q.name)
+    cal_name = c2.selectbox(tx("Kalibrasyon", "Calibration"), cals, key=f"p_cal_{LK}", disabled=running,
+                            help=tx("python -m src.calibrate --port COMx ile üretilen dosya. Yoksa nominal değerler.",
+                                    "File made by python -m src.calibrate --port COMx. Otherwise nominal values."))
+    scale = c3.radio(tx("Uyarı süreleri", "Warning times"), [1.0, 0.1], key=f"p_scale_{LK}", horizontal=True,
+                     disabled=running,
+                     format_func=lambda x: (tx("gerçek (10 / 30 dk)", "real (10 / 30 min)") if x == 1.0
+                                            else tx("10 kat kısa (1 / 3 dk)", "10× shorter (1 / 3 min)")))
+    if running:
+        if wide_button(c4, tx("■ Durdur", "■ Stop")):
+            ps.stop()
+            st.rerun()
+    else:
+        if wide_button(c4, tx("▶ Başlat", "▶ Start")):
+            from src import alerts as AL
+            from src.calibration import load_json
+            from src.live import PortSession
+            with st.spinner(tx("Model hazırlanıyor (ilk seferde yaklaşık 1 dakika)…", "Preparing the model (about 1 minute the first time)…")):
+                clf, _ = live_model(False, 0)
+            cal = None if cal_name == "(nominal)" else load_json(cal_dir / cal_name)
+            if ps is not None:
+                ps.stop()
+            st.session_state["port_sess"] = PortSession(port, clf, cal, AL.Rules().scaled(scale))
+            st.session_state["port_scale"] = scale
+            st.rerun()
+    card.caption(tx("⚠ Kutu prizdeyken ST-LINK micro-USB'si takılı olmaz; veri CP2102 → ADuM3160 yolundan gelir. "
+                    "Model bütün veriyle eğitilmiş modeldir (görülmemiş cihaz ayrımı yok).",
+                    "⚠ While the box is plugged into the mains the ST-LINK micro-USB stays unplugged; data comes through "
+                    "CP2102 → ADuM3160. The model is trained on all data."))
+    st.divider()
+    if ps is None:
+        st.caption(tx("Portu seçip ▶ Başlat'a bas. Ekran saniyede bir yenilenir.", "Choose the port and press ▶ Start. The view refreshes every second."))
+        return
+    if not running:
+        st.caption(tx("Akış durdu. Son durum aşağıda; yeniden başlatmak için ▶ Başlat.", "Stream stopped. Last state below; press ▶ Start to restart."))
+        port_view()
+    else:
+        if fragment is None and st.button(tx("Yenile", "Refresh")):
+            pass
+        port_view_live()
+
+
+with tab_c:
+    source = st.radio(tx("Kaynak", "Source"), ["sim", "kart"], horizontal=True, key=f"c_src_{LK}",
+                      format_func=lambda k: {"sim": tx("Simülatör (veri setleri)", "Simulator (datasets)"),
+                                             "kart": tx("Gerçek kart (seri port)", "Real board (serial port)")}[k])
+    if source == "kart":
+        port_ui()
+    else:
+        sim_ui()
 
 # --- 4. Testler ------------------------------------------------------------
 with tab_t:

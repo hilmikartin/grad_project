@@ -51,6 +51,8 @@ CubeMX'te ayar değiştirince **Ctrl+S** kodu yeniden üretir; `USER CODE` blokl
 | `python -m src.receiver izle --port COMx` | Canlı: saniyede bir satır (paket/s, I, V, ×8 oranı, CRC hatası, kayıp, overrun) |
 | `python -m src.receiver kaydet --port COMx --sure 30 --cikti kayitlar/ad.npz --not "..."` | Ham paketleri dosyaya kaydeder |
 | `python -m src.receiver oku kayitlar/ad.npz` | Kaydın özeti |
+| `streamlit run panel.py` → Canlı demo → Kaynak: **Gerçek kart** | Karttan canlı tanıma, güç, fatura ve uyarılar arayüzde (panel-kullanim.md 3.3.1) |
+| `python -m src.live port --port COMx --kalibrasyon kalibrasyon/x.json` | Aynı canlı hat, terminalde |
 | `python scripts/19_kart_mod_testi.py --port COMx` | `'N'` → `'C'` → `'N'`: normal ve kalibrasyon kipini sınar |
 
 COMx: Aygıt Yöneticisi → Bağlantı noktaları. ST-LINK için "STLink Virtual COM Port", CP2102 için "Silicon Labs CP210x".

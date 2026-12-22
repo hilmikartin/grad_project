@@ -94,6 +94,18 @@ Ekranda şunlar çıkar:
 
 Simülatör kartın yerine geçer; canlı hat sunumdaki gibi çalışır (T-03, T-04).
 
+Sekmenin en üstünde **Kaynak** seçimi var: **Simülatör (veri setleri)** ya da **Gerçek kart (seri port)**. Aşağıdaki adımlar simülatör içindir; gerçek kart için Bölüm 3.3.1.
+
+#### 3.3.1 Gerçek kart
+
+1. **Seri port:** Ölçümde CP2102 ("Silicon Labs CP210x"). ST-LINK portu ("STLink Virtual COM Port") yalnızca şebekesiz sınamada. Kutu prizdeyken ST-LINK micro-USB'si takılı olmaz.
+2. **Kalibrasyon:** `python -m src.calibrate --port COMx` ile üretilen `kalibrasyon/*.json`. Yoksa **(nominal)**.
+3. **Uyarı süreleri:** gerçek ya da 10 kat kısa.
+4. **▶ Başlat.** İlk seferde model hazırlanır (~1 dk). Ekran saniyede bir yenilenir: üstte anlık akım, gerilim, güç, geçen süre, CRC hatası ve kayıp örnek; altında simülatördeki gibi grafik, olay tablosu, güç ve enerji, aylık fatura, uyarılar. Grafikte "gerçekte takılı" bandı yoktur (onu yalnız simülatör bilir).
+5. **■ Durdur** akışı keser, son durum ekranda kalır.
+
+Kullanılan model bütün veriyle eğitilmiş modeldir. Hat, komut satırındaki `python -m src.live port --port COMx` ile aynıdır.
+
 Bütün ayarlar üstteki çerçeveli kartta. İlk satır: **Hazır senaryo**, **Tohum**, **Uyarı süreleri**. İkinci satır: iki onay kutusu, senaryonun renkli kutucuklarla gösterimi (**Dizi**) ve sağda **▶ Oynat** düğmesi. Kutucukların renkleri yük türünü gösterir: gri boş priz, turuncu ısıtıcılar, mor laptop, yeşil motorlar, sarı ampul. Ham metin, kartın altındaki kapalı **Ham diziyi düzenle** bölümünde.
 
 1. **Hazır senaryo** seç (diziyi doldurur):

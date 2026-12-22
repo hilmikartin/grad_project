@@ -399,6 +399,76 @@ def replay(packets, pipe: LivePipeline, printer=print):
     return msgs
 
 
+class PortSession:
+    """
+    Gerçek karttan canlı akış (panelin "Gerçek kart" kaynağı). Arka planda portu okur, paketleri
+    LivePipeline'a verir; panel snapshot() ile o ana kadarki durumu alır. Komut satırındaki
+    `python -m src.live port` ile aynı hat, yalnızca ekran farklı.
+    """
+
+    def __init__(self, port, clf, cal=None, rules=None, baud=1_000_000, keep_min=60):
+        import threading
+        self.port, self.baud = port, baud
+        self.pipe = LivePipeline(clf, Board(), cal, status_every_s=1.0, rules=rules)
+        self.parser = P.Parser()
+        self.msgs: list[Message] = []
+        self.rms: deque = deque(maxlen=int(keep_min * 60 * F))   # (periyot no, akım RMS)
+        self.error: str | None = None
+        self._lock = threading.Lock()
+        self._stop = threading.Event()
+        self._th = threading.Thread(target=self._loop, daemon=True)
+        self._th.start()
+
+    @property
+    def alive(self) -> bool:
+        return self._th.is_alive()
+
+    def _loop(self):
+        from .receiver import open_port
+        try:
+            with open_port(self.port, self.baud) as ser:
+                ser.write(P.CMD_NORMAL)                       # kart kalibrasyon kipinde kalmışsa
+                ser.reset_input_buffer()
+                while not self._stop.is_set():
+                    chunk = ser.read(8192)
+                    if not chunk:
+                        continue
+                    pk = self.parser.feed(chunk)
+                    with self._lock:
+                        for p in pk:
+                            if p.type == P.TYPE_NORMAL:
+                                i, _ = to_physical(p, self.pipe.board, self.pipe.cal)
+                                self.rms.append((p.sample_index // N, float(np.sqrt(np.mean((i - i.mean()) ** 2)))))
+                        self.msgs += self.pipe.feed(pk)
+        except BaseException as e:                            # noqa: BLE001 (port açılamadı, kablo çekildi…)
+            self.error = f"{type(e).__name__}: {e}"
+
+    def stop(self):
+        self._stop.set()
+        self._th.join(timeout=2)
+
+    def snapshot(self) -> dict:
+        """Zamanlar akışın başından saniye (kartın açılıştan beri saydığı indeksten bağımsız)."""
+        from dataclasses import replace
+        with self._lock:
+            ks = np.array([k for k, _ in self.rms], dtype=float)
+            r = np.array([x for _, x in self.rms])
+            t0 = ks[0] / F if len(ks) else 0.0
+            now = (self.pipe.k_next or 0) / F
+            msgs = [replace(m, t=m.t - t0) for m in self.msgs]
+            sess = list(self.pipe.sessions)
+            if (o := self.pipe.open_session()) is not None:
+                sess.append(o)
+            w = self.pipe.watch
+            eps = [] if w is None else [
+                {"başlangıç": e.start - t0, "süre_s": e.elapsed(e.end or now), "döngü": e.cycles, "açık_s": e.on_total,
+                 "kWh": e.energy_wh / 1000, "davranış": AL.behavior(e, e.end or now, w.rules)} for e in w.episodes]
+            st = dict(self.parser.stats)
+        last = next((m for m in reversed(msgs) if m.kind == "durum"), None)
+        return {"t": (ks - ks[0]) / F if len(ks) else ks, "rms": r, "msgs": msgs, "sess": sess, "eps": eps,
+                "stats": st, "last": last, "sure_s": float(now - t0) if len(ks) else 0.0, "error": self.error}
+
+
 # ---------------------------------------------------------------------------
 # 4. Simülatörde toplu değerlendirme (rapor için sayı)
 # ---------------------------------------------------------------------------
