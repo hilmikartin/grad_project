@@ -1810,7 +1810,7 @@ Denediğimiz her şey, olumsuz sonuç verse bile buraya yazılıyor. Amaç, rapo
 
 > **Sezgi:** Boş bir terazinin göstergesi 1 ile 2 gram arasında oynuyorsa, "değer %5 içinde sabitlensin" diye beklersen hiç bitmez: %100 oynuyor. Ama terazinin boş olduğu ilk bakışta belli.
 
-- **Neden:** Dedektör, son 5 periyodun log RMS'i 0.05 (~%5) içinde kalınca "oturdu" diyor, olmazsa 3 s bekliyor. Priz boşken yalnız gürültü var (~0.013 A) ve küçük sayının bağıl oynaması büyük. Benzetimde gürültünün genliği sabitti; ±%20 oynatılınca aynı 3.0 s çıktı. (Kartın boştaki kaydıyla ayrıca doğrulanmadı.)
+- **Neden:** Dedektör, son 5 periyodun log RMS'i 0.05 (~%5) içinde kalınca "oturdu" diyor, olmazsa 3 s bekliyor. Priz boşken yalnız gürültü var (~0.013 A) ve küçük sayının bağıl oynaması büyük. Benzetimde gürültünün genliği sabitti; ±%20 oynatılınca aynı 3.0 s çıktı. (Kartın boştaki kaydıyla ayrıca doğrulanmadı; düzeltmeden sonra kartta gecikme görülmedi.)
 - **Düzeltme:** Canlı hatta `fast_off`: son 5 periyodun hepsi kapama seviyesindeyse ve aralarındaki fark 0.4'ten küçükse karar hemen verilir. Açma kararı değişmedi.
 - **Sonuç:** Oynayan gürültüde gecikme 3.0 → 0.08–0.12 s. Regresyon: 60 takma (deneme sürümü) ve 230 V'ta 30 takma, cevapların hepsi aynı.
 - **Yan düzeltme:** Adı kesin "saç kurutma" olan cihazın oturum özetinde artık "kettle'a benziyor" yazmıyor.
