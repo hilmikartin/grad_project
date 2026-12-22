@@ -22,6 +22,7 @@ TIM6 (12.8 kHz TRGO)
 | `Src/sampling.c`, `Inc/sampling.h` | Örnekleme zinciri: başlatma, DMA tamponu, kesmeler, çerçeveler |
 | `Src/link.c`, `Inc/link.h` | Paket kurma ve gönderme, `'C'`/`'N'` komutları |
 | `Inc/protocol.h` | Paket biçimi, CRC-16, kazanç seçimi. Python karşılığı `src/protocol.py`, bayt bayt aynı |
+| `Src/demo.c`, `Src/demo_waves.c`, `Inc/demo.h` | Demo modu (B planı): sensörsüz canlı tanıma. `DEMO_DAC` 0 iken etkisiz. Ayrıntı: `demo-modu.md` |
 | `Src/adc.c`, `tim.c`, `opamp.c`, `dma.c`, `usart.c`, `gpio.c` | CubeMX'in ürettiği başlatma kodu (elle değiştirme) |
 
 ## Ayarlar

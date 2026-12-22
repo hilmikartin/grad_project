@@ -408,6 +408,13 @@ def live_model(holdout: bool, seed: int, only230: bool = False):
     return train_model(hold, seed), hold
 
 
+@st.cache_resource(show_spinner=False)
+def demo_board_model():
+    """Kart demo modundayken (DEMO_DAC 1): kartın çaldığı cihazlar eğitim dışında."""
+    from src.live import demo_groups, train_model
+    return train_model(demo_groups(), 0)
+
+
 PRESETS = {          # anahtar: (Türkçe ad, İngilizce ad, senaryo, uyarı süresi ölçeği)
     "dort": ("Dört cihaz", "Four devices",
              "bos:2,laptop:6,bos:3,rezistif:6,bos:3,sac_kurutma:6,bos:3,vantilator:6,bos:2", 1.0),
@@ -761,6 +768,10 @@ def port_ui():
                      disabled=running,
                      format_func=lambda x: (tx("gerçek (10 / 30 dk)", "real (10 / 30 min)") if x == 1.0
                                             else tx("10 kat kısa (1 / 3 dk)", "10× shorter (1 / 3 min)")))
+    demo = card.checkbox(tx("Demo kartı (sinyal kayıttan, sensör yok)", "Demo board (recorded signal, no sensors)"),
+                         key=f"p_demo_{LK}", disabled=running,
+                         help=tx("Firmware DEMO_DAC 1 ile yüklüyse işaretle. Kartın çaldığı cihazlar modelin eğitiminden çıkarılır.",
+                                 "Tick when the firmware is built with DEMO_DAC 1. The devices it plays are left out of training."))
     if running:
         if wide_button(c4, tx("■ Durdur", "■ Stop")):
             ps.stop()
@@ -771,7 +782,7 @@ def port_ui():
             from src.calibration import load_json
             from src.live import PortSession
             with st.spinner(tx("Model hazırlanıyor (ilk seferde yaklaşık 1 dakika)…", "Preparing the model (about 1 minute the first time)…")):
-                clf, _ = live_model(False, 0)
+                clf = demo_board_model() if demo else live_model(False, 0)[0]
             cal = None if cal_name == "(nominal)" else load_json(cal_dir / cal_name)
             if ps is not None:
                 ps.stop()
@@ -779,9 +790,9 @@ def port_ui():
             st.session_state["port_scale"] = scale
             st.rerun()
     card.caption(tx("⚠ Kutu prizdeyken ST-LINK micro-USB'si takılı olmaz; veri CP2102 → ADuM3160 yolundan gelir. "
-                    "Model bütün veriyle eğitilmiş modeldir (görülmemiş cihaz ayrımı yok).",
+                    "Demo kartı işaretli değilse model bütün veriyle eğitilmiştir.",
                     "⚠ While the box is plugged into the mains the ST-LINK micro-USB stays unplugged; data comes through "
-                    "CP2102 → ADuM3160. The model is trained on all data."))
+                    "CP2102 → ADuM3160. Unless Demo board is ticked, the model is trained on all data."))
     st.divider()
     if ps is None:
         st.caption(tx("Portu seçip ▶ Başlat'a bas. Ekran saniyede bir yenilenir.", "Choose the port and press ▶ Start. The view refreshes every second."))

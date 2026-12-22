@@ -1,0 +1,50 @@
+[
+ {
+  "sira": 1,
+  "sinif": "laptop",
+  "ad": "Laptop (ASUS N750JV)",
+  "veri": "BLOND",
+  "kayit": 327,
+  "grup": "BLOND/ASUS N750JV"
+ },
+ {
+  "sira": 2,
+  "sinif": "rezistif",
+  "ad": "Kettle (Alaska)",
+  "veri": "WHITED",
+  "kayit": 560,
+  "grup": "WHITED/Kettle/AlaskaWK2209N"
+ },
+ {
+  "sira": 3,
+  "sinif": "sac_kurutma",
+  "ad": "Sac kurutma (Valera)",
+  "veri": "WHITED",
+  "kayit": 432,
+  "grup": "WHITED/HairDryer/Valera54206"
+ },
+ {
+  "sira": 4,
+  "sinif": "supurge",
+  "ad": "Supurge (Maximus)",
+  "veri": "WHITED",
+  "kayit": 1241,
+  "grup": "WHITED/VacuumCleaner/Maximus"
+ },
+ {
+  "sira": 5,
+  "sinif": "vantilator",
+  "ad": "Vantilator (Salco, 22 W)",
+  "veri": "WHITED",
+  "kayit": 262,
+  "grup": "WHITED/Fan/Salco-STT23-1"
+ },
+ {
+  "sira": 6,
+  "sinif": "vantilator",
+  "ad": "Vantilator (Cyclone3000, 280 W)",
+  "veri": "WHITED",
+  "kayit": 232,
+  "grup": "WHITED/Fan/Cyclone3000"
+ }
+]

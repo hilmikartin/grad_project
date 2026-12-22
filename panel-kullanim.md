@@ -98,6 +98,8 @@ Sekmenin en üstünde **Kaynak** seçimi var: **Simülatör (veri setleri)** ya 
 
 #### 3.3.1 Gerçek kart
 
+**Demo kartı** kutusu: firmware `DEMO_DAC 1` ile yüklüyse işaretle. Kartın çaldığı cihazlar modelin eğitiminden çıkarılır (`firmware/demo-modu.md`).
+
 1. **Seri port:** Ölçümde CP2102 ("Silicon Labs CP210x"). ST-LINK portu ("STLink Virtual COM Port") yalnızca şebekesiz sınamada. Kutu prizdeyken ST-LINK micro-USB'si takılı olmaz.
 2. **Kalibrasyon:** `python -m src.calibrate --port COMx` ile üretilen `kalibrasyon/*.json`. Yoksa **(nominal)**.
 3. **Uyarı süreleri:** gerçek ya da 10 kat kısa.

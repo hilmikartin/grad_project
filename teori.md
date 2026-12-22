@@ -1787,6 +1787,21 @@ Denediğimiz her şey, olumsuz sonuç verse bile buraya yazılıyor. Amaç, rapo
   3. Kullanıcının tek bir ekran görüntüsü, 600 takmalık ölçümün göstermediği bir şeyi gösterdi. Ölçüm cevaplara bakıyordu, gücün ve güvenlik katmanının neye dayandığına bakmıyordu.
 - **Dosyalar:** `src/live.py` (`MAX_WAIT`, `RECHECK`, `_classify(may_wait)`, kapanışta bekleyen olay); `src/preprocess.py` (`steady_state_slice` alt sınırı); `scripts/17b_iki_kademe_sekil.py` (etiket); `results/20_*`
 
+### T-11 · Demo modu: kart kendi DAC'ını dinliyor (B planı)
+
+- **Soru:** Sensör kutusu sunuma yetişmezse, yalnız NUCLEO ile canlı tanıma gösterilebilir mi?
+- **Tarih:** 22 Aralık 2026
+
+> **Sezgi:** Kart hem hoparlör hem mikrofon. Hoparlör laptopun kaydını çalıyor, mikrofon onu gerçekten dinliyor.
+
+- **Yöntem:** DAC1 gerilimi, DAC2 akımı 12.8 kHz'de üretir. DAC'ın saati (TIM7) ADC'ninkinden (TIM6) yarım örnek kaydırıldı: çıkış, ADC örnek almadan 39 µs önce değişip oturuyor. Her cihaz için açılıştan 40 periyot ve dönen 10 kararlı periyot saklanıyor (51 KB).
+- **Kazanç hesabı:** ×8 yükselteci PB2'ye ~10 kΩ üzerinden bağlı; bölücünün iç direnci buna ekleniyor. G = 1 + 70 / (10 + R_iç). 10k/10k'da R_iç = 5 kΩ → 5.7; 910/910'da 0.455 kΩ → 7.7. (70k/10k ağ değerleri veri sayfasından doğrulanmalı.)
+- **Ofset:** DAC'ın ortası ile Vbias arasındaki fark ×8'de 8 kat büyür. d = m₈ − m₁ = 7·(DAC − Vbias); firmware açılışta DAC'ı d/7 kaydırıyor.
+- **Sonuç (benzetim):** 30/30 takma ve çıkarma bulundu. Laptop, kettle, saç kurutma, süpürge ve 22 W'lık vantilatör 5/5 doğru; 280 W'lık Cyclone 5/5 "tanımadım".
+- **Olumsuz:** ×8 kanalı olmadan (yalnız ×1) küçük akımlı laptopların çoğu hiç algılanmadı. İki kazançlı tasarımın gerekçesi.
+- **Sınır:** Cihazlar eğitim dışı ama gösteri için seçildi; bu bir başarı ölçümü değil. Kartta henüz denenmedi.
+- **Karar:** B planı bu; hiçbir şey olmazsa yalnız yazılımla simülatör. Ayrıntı: `firmware/demo-modu.md`.
+
 ---
 
 ## Kaynakça

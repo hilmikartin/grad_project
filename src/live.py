@@ -49,6 +49,7 @@ MIN_AFTER = 60                  # açılıştan sonra en az bu kadar periyot bek
 MAX_WAIT = 200                  # T-10: akım oturmadıysa açılıştan en fazla bu kadar periyot (4 s) bekle
 RECHECK = 5                     # T-10: oturmadıysa bu kadar periyot sonra yeniden bak
 MODEL_DIR = T.ROOT / "results" / "canli_modeller"
+DEMO_JSON = T.ROOT / "results" / "20_demo_cihazlar.json"      # demo kartının çaldığı cihazlar (scripts/20)
 
 NAMES = {"rezistif": "kettle", "sac_kurutma": "saç kurutma", "laptop": "laptop",
          "vantilator": "vantilatör", "akkor_ampul": "akkor ampul", "supurge": "süpürge", UNKNOWN: "TANIMADIM"}
@@ -110,6 +111,11 @@ def demo_pool(hold, seed=0, only_230=False):
         return S.ClipPool(groups=hold or None, seed=seed)
     groups = list(hold) or [g for g, v in group_vrms().items() if v >= V_230]
     return S.ClipPool(groups=groups, seed=seed, blond_labels=S.BLOND_230)
+
+
+def demo_groups() -> list[str]:
+    """Demo modunda kartın çaldığı cihazlar: eğitimden çıkarılır ki model onları önceden görmüş olmasın."""
+    return sorted({d["grup"] for d in json.loads(DEMO_JSON.read_text(encoding="utf-8"))})
 
 
 def train_model(exclude_groups=(), seed=0, cache=True) -> OpenSetClassifier:
@@ -534,6 +540,7 @@ def main(argv=None):
     po.add_argument("--baud", type=int, default=1_000_000)
     po.add_argument("--kalibrasyon", default=None, help="kalibrasyon .json (yoksa nominal değerler)")
     po.add_argument("--durum", type=float, default=1.0)
+    po.add_argument("--demo", action="store_true", help="kart demo modunda (DEMO_DAC 1): çalınan cihazlar eğitim dışı")
     d = sub.add_parser("dosya")
     d.add_argument("dosya")
     e = sub.add_parser("degerlendir")
@@ -559,7 +566,7 @@ def main(argv=None):
                 print(f"  {g.onset / FS:6.1f} s  {pretty(g.label):16s} {g.group}")
     elif args.komut == "port":
         from .receiver import open_port
-        clf = train_model([], 0)
+        clf = train_model(demo_groups() if args.demo else [], 0)
         board = Board()
         cal = load_json(args.kalibrasyon) if args.kalibrasyon else None
         with open_port(args.port, args.baud) as ser:

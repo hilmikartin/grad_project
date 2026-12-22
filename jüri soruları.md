@@ -442,6 +442,13 @@ Yabancılık skoru 5.2, eşik 2.7. Fark yalnızca güçten gelmiyor: gücü ve a
 Yani "tanınmadı" demesi kapının doğru çalıştığını gösteriyor: model, gördüklerine benzemeyen bir cihaza isim uydurmuyor. Bu cihaz 7 takmanın 7'sinde "tanınmadı" aldı. Diğer iki görülmemiş vantilatör (Salco, COOLL Fan_2) 38 takmanın 38'inde doğru tanındı.
 
 Çözüm, farklı büyüklükte vantilatörleri kendi prizimizden kaydetmek. (T-09, T-10)
+
+136 W'lık Honeywell eğitime geri konunca da sonuç değişmiyor (skor ~5, eşik 2.4): Cyclone bilinen en büyük vantilatörün iki katı güç çekiyor. (T-11)
+</details>
+
+<details><summary><b>7.7</b> Yalnız kartla yaptığınız demoda cihaz gerçekten takılı mı?</summary>
+
+Hayır. Kart, veri setinden bir kaydın gerilim ve akımını kendi DAC'ından üretiyor, jumper'la kendi ADC'sine veriyor. Örnekleme, ×1/×8 seçimi, aktarım, olay tespiti ve tanıma gerçek zamanlı ve asıl sistemin aynısı. Akım trafosu, ZMPT ve sinyal kartı bu demoda sınanmıyor. Çalınan altı cihaz eğitimde yok, ama gösteri için seçildi; başarı oranımız T-04 ve T-09'daki ölçümler. (T-11)
 </details>
 
 ---

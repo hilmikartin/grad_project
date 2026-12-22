@@ -29,6 +29,7 @@
 /* USER CODE BEGIN Includes */
 #include "sampling.h"
 #include "link.h"
+#include "demo.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -102,6 +103,7 @@ int main(void)
   /* USER CODE BEGIN 2 */
   link_start();       /* PC bağlantısı: link.c */
   sampling_start();   /* örnekleme zinciri: sampling.c */
+  demo_start();       /* yalnız demo.h DEMO_DAC = 1 iken bir şey yapar */
 
   /* USER CODE END 2 */
 
@@ -116,7 +118,8 @@ int main(void)
     if (f != NULL) {
       frame_count++;
       /* frame sayıyorsa led 1 sn yanacak, 1 sn sönecek. */
-      if (frame_count % 50u == 0u)
+      demo_on_frame(f->i1, f->i8, f->v1);
+      if (!demo_led(frame_count) && frame_count % 50u == 0u)
         HAL_GPIO_TogglePin(LD2_GPIO_Port, LD2_Pin);
       /* frame hesabı doğruysa sonraki adıma geç protocol.h'ı kullan ve uart'a gönder. */
       link_send_frame(f);   /* paketi kur ve iki porttan gönder: link.c */
