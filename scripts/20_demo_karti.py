@@ -165,7 +165,7 @@ def kontrol(port, baud):
             x1, x8 = d[:, 0] - d[:, 0].mean(), d[:, 1] - d[:, 1].mean()
             ok = np.abs(x8) < 1800                                      # ×8'in doymadığı örnekler
             g = float((x1[ok] * x8[ok]).sum() / (x1[ok] ** 2).sum()) if ok.any() and x1.std() > 8 else float("nan")
-            print(f"  ×8 kazancı {g:.2f}   {'TAMAM' if 7.0 < g < 8.5 else 'HATA: 910R bölücü ya da akım jumperları'}")
+            print(f"  ×8 kazancı {g:.2f}   {'TAMAM' if 6.2 < g < 8.5 else 'HATA: bölücü dirençleri ya da akım jumperları'}")
         finally:
             ser.write(P.CMD_NORMAL)
 

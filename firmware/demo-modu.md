@@ -17,6 +17,8 @@
 
 **Bölücü 10k/10k olmasın.** ×8 yükseltecinin kazanç ağı PB2'ye çipin içindeki ~10 kΩ üzerinden bağlı. 10k/10k bölücünün 5 kΩ'luk iç direnci buna eklenir ve kazanç 8 yerine ~5.7 olur. 910 Ω'larla ~7.7.
 
+**910 Ω yoksa 2 × 4.7 kΩ yeterli:** kazanç ~6.7, küçük akımlı cihazların gücü ~%15 düşük görünür (laptop 72 yerine ~62 W). Benzetimde altı cihazın cevabı değişmedi (30/30 olay). Her kola iki 4.7 kΩ paralel konursa kazanç ~7.3.
+
 ## 2. Yükleme
 
 Ayrı bir CubeIDE projesi gerekmiyor:
