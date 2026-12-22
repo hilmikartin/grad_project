@@ -1794,7 +1794,7 @@ Denediğimiz her şey, olumsuz sonuç verse bile buraya yazılıyor. Amaç, rapo
 
 > **Sezgi:** Kart hem hoparlör hem mikrofon. Hoparlör laptopun kaydını çalıyor, mikrofon onu gerçekten dinliyor.
 
-- **Yöntem:** DAC1 gerilimi, DAC2 akımı 12.8 kHz'de üretir. DAC'ın saati (TIM7) ADC'ninkinden (TIM6) yarım örnek kaydırıldı: çıkış, ADC örnek almadan 39 µs önce değişip oturuyor. Her cihaz için açılıştan 40 periyot ve dönen 10 kararlı periyot saklanıyor (51 KB).
+- **Yöntem:** DAC1 gerilimi, DAC2 akımı 12.8 kHz'de üretir. DAC'ın saati (TIM7) ADC'ninkinden (TIM6) yarım örnek kaydırıldı: çıkış, ADC örnek almadan 39 µs önce değişip oturuyor. Her cihaz için açılıştan 40–110 periyot ve dönen 10 kararlı periyot saklanıyor (periyot başına 1 KB). İlk sürümde hepsi 40'tı; laptop 0.8 s'de oturmadığı için kayıtta olmayan bir basamak çıktı (grafikte kullanıcı fark etti), süre cihaza göre uzatıldı.
 - **Kazanç hesabı:** ×8 yükselteci PB2'ye ~10 kΩ üzerinden bağlı; bölücünün iç direnci buna ekleniyor. G = 1 + 70 / (10 + R_iç). 10k/10k'da R_iç = 5 kΩ → 5.7; 910/910'da 0.455 kΩ → 7.7. (70k/10k ağ değerleri veri sayfasından doğrulanmalı.)
 - **Ofset:** DAC'ın ortası ile Vbias arasındaki fark ×8'de 8 kat büyür. d = m₈ − m₁ = 7·(DAC − Vbias); firmware açılışta DAC'ı d/7 kaydırıyor.
 - **Sonuç (benzetim):** 30/30 takma ve çıkarma bulundu. Laptop, kettle, saç kurutma, süpürge ve 22 W'lık vantilatör 5/5 doğru; 280 W'lık Cyclone 5/5 "tanımadım".

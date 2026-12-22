@@ -42,7 +42,7 @@ Mavi buton takar, tekrar basınca çıkarır. Her cihazı en az 5 s takılı, ar
 | --- | --- | --- |
 | 1 | Laptop (ASUS N750JV) | laptop 5/5 |
 | 2 | Kettle (Alaska) | kettle 5/5 |
-| 3 | Saç kurutma (Valera) | saç kurutma 5/5 |
+| 3 | Saç kurutma (Valera) | saç kurutma 4/5, rezistif ısıtıcı 1/5 |
 | 4 | Süpürge (Maximus) | süpürge 5/5 |
 | 5 | Vantilatör (Salco, 22 W) | vantilatör 5/5 |
 | 6 | Vantilatör (Cyclone3000, 280 W) | **tanımadım 5/5** (bilerek) |
@@ -57,8 +57,9 @@ Eğitimdeki vantilatörler 13–136 W çekiyor. Cyclone 280 W: en büyüğünün
 
 ## 5. Durum
 
+- **Dalga sürümü 2 (22 Aralık):** İlk sürüm her cihazın açılışından yalnız 0.8 s saklayıp kararlı kısma atlıyordu; laptopun ~1.7 s süren yükselişi grafikte dik basamak olmuştu. Açılış artık cihaza göre 0.8–2.2 s. Aşağıdaki kart denemeleri ilk sürümle yapıldı.
 - Benzetim (gerçek `demo.c`, kartta ölçülen gürültü, hizasız çerçeve): 30/30 takma ve çıkarma bulundu.
-- Derleme (arm-none-eabi-gcc 13.2, uyarısız): demo 341 KB (belleğin %65'i), asıl mod 32 KB.
+- Derleme (arm-none-eabi-gcc 13.2, uyarısız): demo ~483 KB (belleğin %94'ü, hesap; ilk sürüm 341 KB), asıl mod 32 KB.
 - **Kartta denendi (22 Aralık, ST-LINK VCP, bölücüde 4 × 4.7 kΩ):** 7 takmanın 7'si beklendiği gibi: laptop (2 kez, %85), kettle %74, saç kurutma %70, süpürge %97, vantilatör %90, Cyclone "tanımadım". Gerilim 223.6 V, ×8 kazancı 7.19. Güçler benzetimle ±%2 aynı.
 - Bu denemede "ÇIKARILDI" mesajı ~3 s geç geliyordu; sonra düzeltildi (T-12). Panelde ikinci deneme (22 Aralık, 101 s): 7/7 takma yine beklendiği gibi, çıkarma mesajı gecikmiyor, CRC hatası 0, kayıp 0.
 

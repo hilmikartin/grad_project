@@ -26,17 +26,19 @@ from src import live as L, protocol as P, simulator as S, train as T   # noqa: E
 from src.hardware import Board                                         # noqa: E402
 
 CORE = ROOT / "firmware" / "smartplug_firmware" / "Core"
-N, N_ONSET, N_LOOP = 256, 40, 10
+N = 256
 DAC_LO, DAC_HI = 248, 3847
 
-# (sınıf, görünen ad, veri seti, kayıt no). Sıra = butona her basışta gelen sıra. BLOND'da no = kesit indeksi.
+# (sınıf, görünen ad, veri seti, kayıt no, açılış periyodu). Sıra = butona her basışta gelen sıra. BLOND'da no =
+# kesit indeksi. Açılış periyodu: kaydın başından kaç periyot olduğu gibi çalınır; sonra kararlı 10 periyot döner.
+# Akım oturmadan kesilirse grafikte kayıtta olmayan bir basamak çıkar. Bellek: periyot başına 1 KB, toplam ≤ ~450.
 DEVICES = [
-    ("laptop", "Laptop (ASUS N750JV)", "BLOND", 327),
-    ("rezistif", "Kettle (Alaska)", "WHITED", 560),
-    ("sac_kurutma", "Sac kurutma (Valera)", "WHITED", 432),
-    ("supurge", "Supurge (Maximus)", "WHITED", 1241),
-    ("vantilator", "Vantilator (Salco, 22 W)", "WHITED", 262),
-    ("vantilator", "Vantilator (Cyclone3000, 280 W)", "WHITED", 232),   # bilerek: "tanımadım" örneği
+    ("laptop", "Laptop (ASUS N750JV)", "BLOND", 327, 110),
+    ("rezistif", "Kettle (Alaska)", "WHITED", 560, 40),
+    ("sac_kurutma", "Sac kurutma (Valera)", "WHITED", 432, 60),
+    ("supurge", "Supurge (Maximus)", "WHITED", 1241, 80),
+    ("vantilator", "Vantilator (Salco, 22 W)", "WHITED", 262, 40),
+    ("vantilator", "Vantilator (Cyclone3000, 280 W)", "WHITED", 232, 60),   # bilerek: "tanımadım" örneği
 ]
 
 
@@ -47,11 +49,11 @@ def clip_of(label, ds, rid):
     return S.fetch_clip(df[(df.dataset == ds) & (df.rid == rid)].iloc[0])
 
 
-def wave_codes(c):
-    """Klip → DAC kodları: açılıştan 2 periyot önce başlayan 40 periyot + kararlı 10 periyot."""
+def wave_codes(c, n_onset):
+    """Klip → DAC kodları: açılıştan 2 periyot önce başlayan n_onset periyot + kararlı 10 periyot."""
     a = max(c.onset - 2, 0)
-    idx = np.r_[np.arange(a, a + N_ONSET), np.arange(c.steady.start, c.steady.stop)]
-    if c.steady.start < a + N_ONSET:
+    idx = np.r_[np.arange(a, a + n_onset), np.arange(c.steady.start, c.steady.stop)]
+    if c.steady.start < a + n_onset:
         raise ValueError(f"{c.group}: kararlı blok açılışa çok yakın")
     b = Board()
     s = b.sens_per_turn * b.turns
@@ -63,15 +65,15 @@ def uret():
     out = ["/* scripts/20_demo_karti.py üretti, elle değiştirme. */", '#include "demo.h"', "#if DEMO_DAC",
            '#include "demo_waves.h"', ""]
     table, info = [], []
-    for k, (label, name, ds, rid) in enumerate(DEVICES):
+    for k, (label, name, ds, rid, n_on) in enumerate(DEVICES):
         c = clip_of(label, ds, rid)
-        v, i = wave_codes(c)
+        v, i = wave_codes(c, n_on)
         for ch, x in (("v", v), ("i", i)):
             out.append(f"static const uint16_t w{k}_{ch}[{x.size}] = {{")
             flat = x.ravel()
             out += [",".join(map(str, flat[j: j + 32])) + "," for j in range(0, flat.size, 32)]
             out.append("};")
-        table.append(f'    {{"{name}", w{k}_v, w{k}_i, {len(v)}u, {N_ONSET}u}},')
+        table.append(f'    {{"{name}", w{k}_v, w{k}_i, {len(v)}u, {n_on}u}},')
         info.append({"sira": k + 1, "sinif": label, "ad": name, "veri": ds, "kayit": rid, "grup": c.group})
         print(f"{k + 1}. {name:34s} {c.group}, {v.nbytes + i.nbytes} bayt")
     out += ["", "const demo_wave_t demo_waves[] = {", *table, "};",
