@@ -2,7 +2,7 @@
 # Çalıştır: python pin_semasi.py  →  pin_semasi.svg
 # PNG/PDF:  rsvg-convert -z 2 -f png -o pin_semasi.png pin_semasi.svg ; rsvg-convert -f pdf -o pin_semasi.pdf pin_semasi.svg
 # Kaynak: firmware/smartplug_firmware/smartplug_firmware.ioc (pinler), sistem.md Bölüm 5–6 (sinyal kartı değerleri)
-W, H = 1640, 1290
+W, H = 1640, 1560
 out = []
 def a(s): out.append(s)
 def esc(t): return t.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
@@ -48,7 +48,7 @@ for c in colors:
 a("</defs>")
 a(f'<rect width="{W}" height="{H}" fill="white"/>')
 text(W / 2, 38, "Akıllı Priz Prototipi – NUCLEO Pin Şeması (düşük gerilim tarafı)", 22, "bold", "middle")
-text(W / 2, 62, "Sürüm 1 · 22 Aralık 2026 · Firmware: smartplug_firmware (commit 8ab6470) · Pinler .ioc dosyasından, sinyal kartı değerleri sistem.md Bölüm 5'ten · Ölçekli değildir",
+text(W / 2, 62, "Sürüm 2 · 22 Aralık 2026 · Firmware: smartplug_firmware (commit 8ab6470) · Pinler .ioc dosyasından, sinyal kartı değerleri sistem.md Bölüm 5'ten · Ölçekli değildir",
      11.5, "normal", "middle", "#555")
 
 # ================= Sensörler (230 V bölgesinden gelen uçlar) =================
@@ -197,7 +197,31 @@ text(CX + 165, 540, "USB-A", 10.5, "bold", "start", UART)
 poly([(CX + 155, 645), (CX + 155, 688)], UART, 2.4, arrow=True)
 
 # ================= Alt: pin tablosu =================
-TY = 920
+# ================= Besleme ve JP5 =================
+BY = 915
+rect(15, BY, W - 30, 250, "#FFF4E5", "#C0392B", 2.4, 10)
+text(30, BY + 28, "⚠ BESLEME VE ÇALIŞMA MODLARI: JP5 jumper'ı (NUCLEO'da ST-LINK konnektörünün yakınında; kart üstündeki STLK / E5V yazısını esas al)", 14, "bold", "start", "#C0392B")
+mc = [30, 270, 450, 640, 860, 1080]
+mh = ["Mod", "Kutunun fişi", "JP5", "ST-LINK micro-USB", "CP2102 5V teli", "Veri yolu"]
+mr = [["Programlama / şebekesiz test", "Prizden ÇEKİLİ", "STLK", "Takılı (besler + programlar)", "E5V'ye BAĞLI DEĞİL", "ST-LINK sanal COM portu"],
+      ["Ölçüm (canlı demo)", "Prizde", "E5V (5-6)", "TAKILI DEĞİL", "E5V'ye bağlı", "USART1 → CP2102 → ADuM3160 → PC"]]
+yy = BY + 58
+rect(25, yy - 18, W - 50, 26, "#F7DCC8", "#E0B89A", 1, 3)
+for x, h in zip(mc, mh): text(x, yy, h, 12, "bold")
+for r in mr:
+    yy += 28
+    for x, c in zip(mc, r):
+        col = "#C0392B" if c in ("Prizden ÇEKİLİ", "TAKILI DEĞİL", "E5V'ye BAĞLI DEĞİL") else "#111"
+        text(x, yy, c, 12, "bold" if col != "#111" else "normal", "start", col)
+lines(30, yy + 36, [
+    "1. JP5'i değiştirmeden önce BÜTÜN beslemeleri ayır: micro-USB çıkar, CP2102'yi PC'den çek, kutunun fişi prizden çekili olsun.",
+    "2. Fiş prizdeyken micro-USB ASLA takılmaz: ST-LINK yolu izolatörden geçmez, PC şebeke tarafına yalıtımsız bağlanır.",
+    "3. Ölçüm moduna ilk geçişte (şebeke bağlamadan) E5V–GND gerilimini ölç: ≥ 4,75 V olmalı. İzolatörün izole tarafı ~200 mA verir (NUCLEO + ZMPT + CP2102).",
+    "   → Düşükse: NUCLEO'yu E5V'den ayrı bir 5 V adaptörle besle, CP2102'nin 5V telini çıkar; CP2102 yalnız veri taşır (sistem.md Bölüm 6).",
+    "4. Ölçüm moduna geçerken JP5'i E5V'ye almayı unutursan kart CP2102'den beslenmez ve LD2 yanıp sönmez: ilk kontrol JP5."],
+    12, lh=20, color="#222")
+
+TY = 1195
 text(20, TY, "Pin tablosu", 15, "bold")
 cols = [20, 210, 420, 640, 1000]
 hdr = ["Nucleo üstünde", "MCU pini", "Görev (firmware)", "Nereye bağlanır", "Not"]
