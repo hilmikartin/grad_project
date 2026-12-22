@@ -190,7 +190,13 @@ class ThresholdDetector(CusumDetector):
     """
     Karşılaştırma için en basit dedektör (Shewhart): tek bir periyot tabandan
     h'den fazla saparsa alarm. Biriktirme yok; oturma ve sınıflandırma CUSUM'la aynı.
+
+    fast_off (T-12, canlı hatta açık): çıkarma için "oturdu" ölçütü gevşer. Priz boşken yalnız gürültü
+    kalır; küçük bir sayının logaritması çok oynadığı için %5'lik oturma ölçütü sağlanmayabilir ve karar
+    max_settle'a (3 s) kalırdı. Bunun yerine son k_settle periyodun hepsi "kapama" seviyesindeyse ve
+    aralarındaki fark h/2'den küçükse karar hemen verilir. Varsayılan kapalı: D-12 sonuçları değişmesin.
     """
+    fast_off: bool = False
 
     def update(self, x: float) -> Event | None:
         if self.mu is not None and self.pending is None:
@@ -206,7 +212,20 @@ class ThresholdDetector(CusumDetector):
             else:
                 self.mu += self.alpha * d
             return None
-        return super().update(x)
+        waiting = self.pending
+        ev = super().update(x)
+        if self.fast_off and ev is None and waiting is not None and self.pending is waiting \
+                and len(self.buf) == self.k_settle and self.k - waiting.alarm >= self.k_settle - 1 \
+                and max(self.buf) - min(self.buf) < self.h / 2 \
+                and all(self._classify(waiting.before, b) == "kapama" for b in self.buf):
+            waiting.after = self.mu = float(np.mean(self.buf))
+            waiting.settled, waiting.kind = self.k, "kapama"
+            self.pending = None
+            self.gp = self.gm = 0.0
+            self.last_zero_p = self.last_zero_m = self.k
+            self.events.append(waiting)
+            return waiting
+        return ev
 
 
 def oracle_events(rms: np.ndarray) -> list[tuple[int, str]]:

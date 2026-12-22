@@ -171,7 +171,7 @@ class LivePipeline:
     def __post_init__(self):
         if self.cal is None:
             self.cal = Calibration.nominal(self.board)
-        self.det = E.ThresholdDetector(h=0.8)
+        self.det = E.ThresholdDetector(h=0.8, fast_off=True)   # T-12: çıkarma kararı gürültüyü beklemesin
         self.det.reset()
         self.cyc: deque = deque(maxlen=int(self.keep_s * F))   # (k, v, i)
         self.k_next = None

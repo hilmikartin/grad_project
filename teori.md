@@ -1803,6 +1803,19 @@ Denediğimiz her şey, olumsuz sonuç verse bile buraya yazılıyor. Amaç, rapo
 - **Kartta (22 Aralık):** 7 takmanın 7'si beklendiği gibi: laptop (2 kez, %85), kettle %74, saç kurutma %70, süpürge %97, vantilatör %90, Cyclone "tanımadım". ×8 kazancı 7.19 (4 × 4.7 kΩ bölücü; hesap 7.26). Açık konu: çıkarma mesajı ~3 s geç; boştaki gürültü "oturdu" ölçütünü sağlamayınca 3 s'lik üst sınır bekleniyor.
 - **Karar:** B planı bu; hiçbir şey olmazsa yalnız yazılımla simülatör. Ayrıntı: `firmware/demo-modu.md`.
 
+### T-12 · Çıkarma mesajı neden 3 saniye gecikti?
+
+- **Soru:** Kart demosunda "ÇIKARILDI" mesajı çıkarmadan ~3 s sonra geliyordu; benzetimde 0.1 s idi. Neden?
+- **Tarih:** 22 Aralık 2026
+
+> **Sezgi:** Boş bir terazinin göstergesi 1 ile 2 gram arasında oynuyorsa, "değer %5 içinde sabitlensin" diye beklersen hiç bitmez: %100 oynuyor. Ama terazinin boş olduğu ilk bakışta belli.
+
+- **Neden:** Dedektör, son 5 periyodun log RMS'i 0.05 (~%5) içinde kalınca "oturdu" diyor, olmazsa 3 s bekliyor. Priz boşken yalnız gürültü var (~0.013 A) ve küçük sayının bağıl oynaması büyük. Benzetimde gürültünün genliği sabitti; ±%20 oynatılınca aynı 3.0 s çıktı. (Kartın boştaki kaydıyla ayrıca doğrulanmadı.)
+- **Düzeltme:** Canlı hatta `fast_off`: son 5 periyodun hepsi kapama seviyesindeyse ve aralarındaki fark 0.4'ten küçükse karar hemen verilir. Açma kararı değişmedi.
+- **Sonuç:** Oynayan gürültüde gecikme 3.0 → 0.08–0.12 s. Regresyon: 60 takma (deneme sürümü) ve 230 V'ta 30 takma, cevapların hepsi aynı.
+- **Yan düzeltme:** Adı kesin "saç kurutma" olan cihazın oturum özetinde artık "kettle'a benziyor" yazmıyor.
+- **Ders:** Benzetimde gürültünün yalnız büyüklüğü değil, zamanla oynaması da önemli.
+
 ---
 
 ## Kaynakça

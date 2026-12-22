@@ -102,6 +102,8 @@ def behavior(ep: Episode, t: float, r: Rules) -> str:
     if ep.cycles >= 2 and m > r.iron_on_max_s:
         return "oda ısıtıcısına benziyor (uzun termostat döngüleri)"
     if ep.cycles == 1 and ep.on_since is None and ep.on_total <= r.kettle_on_max_s:
+        if ep.labels and ep.labels[-1] == "sac_kurutma":      # adı kesin verildi: kettle tahmini onunla çelişmesin
+            return "tek seferlik kısa çalışma"
         return "kettle'a benziyor (tek seferlik kısa çalışma)"
     if ep.cycles == 1 and ep.on_since is not None and t - ep.on_since > r.kettle_on_max_s:
         return "uzun süre kesintisiz çalışıyor (kettle olamaz; ısıtıcı?)"
@@ -257,6 +259,9 @@ def self_test() -> bool:
     # 6. laptop 20 dk: ısıtıcı değil → uyarı yok
     u, _ = run([(0, "takildi", "laptop", 60, 0.5, 1.4), (1200, "cikarildi", "", 0, 0, 0)], 1300)
     ok &= not u
+    # 7. kesin "saç kurutma" denmişse kısa çalışma "kettle'a benziyor" diye yorumlanmaz
+    u, out = run([(0, "takildi", "sac_kurutma", 1500, 1, .03), (8, "cikarildi", "", 0, 0, 0)], 300)
+    ok &= not u and "kettle" not in out[-1][2] and "kısa çalışma" in out[-1][2]
     print(f"alerts self_test: {'GEÇTİ' if ok else 'KALDI'}")
     return bool(ok)
 
