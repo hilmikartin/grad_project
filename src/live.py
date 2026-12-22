@@ -359,6 +359,7 @@ class LivePipeline:
         last = list(self.cyc)[-int(F):]
         v = np.concatenate([c[1] for c in last])
         i = np.concatenate([c[2] for c in last])
+        i, v = i - i.mean(), v - v.mean()                     # AC bileşen: merkez (ofset) hatası ekrana yansımasın
         irms, vrms, pw = np.sqrt(np.mean(i ** 2)), np.sqrt(np.mean(v ** 2)), np.mean(v * i)
         return Message(k / F, "durum", f"{irms:5.2f} A  {vrms:5.0f} V  {pw:6.0f} W  · toplam {self.total_j / 3600:.2f} Wh",
                        irms=irms, p_w=pw, vrms=vrms)
